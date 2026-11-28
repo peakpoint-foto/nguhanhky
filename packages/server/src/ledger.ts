@@ -608,13 +608,24 @@ export class Ledger {
     this.lootRng.restore(snapshot.lootRng);
   }
 
+  private deepAssign(target: Record<string, unknown>, source: Record<string, unknown>): void {
+    for (const [key, value] of Object.entries(source)) {
+      const current = target[key];
+      if (value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current)) {
+        this.deepAssign(current as Record<string, unknown>, value as Record<string, unknown>);
+      } else {
+        target[key] = value;
+      }
+    }
+  }
+
   private restoreMap<K, V extends object>(target: Map<K, V>, source: Map<K, V>): void {
     for (const key of [...target.keys()]) {
       if (!source.has(key)) target.delete(key);
     }
     for (const [key, value] of source) {
       const existing = target.get(key);
-      if (existing && typeof existing === "object") Object.assign(existing, value);
+      if (existing && typeof existing === "object") this.deepAssign(existing as Record<string, unknown>, value as Record<string, unknown>);
       else target.set(key, value);
     }
   }

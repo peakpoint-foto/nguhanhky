@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Pcg32 } from "../packages/shared/src/rng/pcg32.ts";
 import { createStreams } from "../packages/shared/src/rng/streams.ts";
-import { runBaiA, runBaiB, runBaiBForBuild, runSeedReplay } from "../packages/server/src/combat-trace.ts";
+import { compareBaiB, runBaiA, runBaiB, runBaiBForBuild, runSeedReplay } from "../packages/server/src/combat-trace.ts";
 
 test("PCG32 same seed gives same sequence", () => {
   const a = new Pcg32("123456789");
@@ -56,6 +56,7 @@ test("Bài B target is 13 vs 10 windows and heavy wins on HP", () => {
   assert.equal(fast.playerHpAfter, 15);
   assert.equal(heavy.playerHpAfter, 45);
   assert.ok(heavy.playerHpAfter > fast.playerHpAfter);
+  assert.equal(compareBaiB(fast, heavy), "heavy");
   assert.equal(fast.windows[0].impactTick, 30);
   assert.equal(fast.windows[0].playerHpAfter, 135);
   assert.equal(fast.windows.at(-1)?.playerHpAfter, 15);
@@ -69,6 +70,7 @@ test("Bài B derives hit count from build damage", () => {
   assert.equal(fast.windows.length, 13);
   assert.equal(heavy.windows.length, 10);
   assert.ok(heavy.playerHpAfter > fast.playerHpAfter);
+  assert.equal(compareBaiB(fast, heavy), "heavy");
 });
 
 test("three RNG streams diverge", () => {

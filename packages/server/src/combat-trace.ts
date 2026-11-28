@@ -106,6 +106,10 @@ export function runBaiBForBuild(input: BaiBBuildInput): BaiBResult {
   });
 }
 
+export function compareBaiB(fast: BaiBResult, heavy: BaiBResult): "fast" | "heavy" {
+  return fast.playerHpAfter >= heavy.playerHpAfter ? "fast" : "heavy";
+}
+
 export interface SeedReplay {
   seed: string;
   values: number[];

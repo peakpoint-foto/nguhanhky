@@ -445,6 +445,8 @@ test("failed apply rolls back balances, entries and revision", () => {
   assert.equal(character.balances.coin_locked, 0);
   assert.equal(character.revision, 0);
   assert.equal(ledger.entries.length, 0);
+  const balances = character.balances;
+  assert.equal(balances.coin_locked, 0);
 });
 
 test("cannot move a pending item before its claim is received", () => {
