@@ -1,6 +1,6 @@
 # Biên bản duyệt fixture
 
-**Bộ:** v0.2 · **configVersion:** `content-0.1.0` · **Trạng thái:** chờ duyệt
+**Bộ:** v0.2 · **configVersion:** `content-0.1.0` · **Trạng thái:** chờ duyệt fixture (quyết định đã chốt)
 
 ## Quy tắc
 
@@ -13,24 +13,24 @@
 
 | Tệp | Phiên bản | SHA-256 | Trạng thái | Người duyệt | Ngày | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- |
-| `arena.v0.1.json` | 0.1.0 | `3e400412df80f1aca671107cedf71b1fad879a2622643c2e390ffa55b9eb7ad3` | pending |  |  |  |
-| `attack-timing.v0.2.json` | 0.2.0 | `cca3a8e53728a1248ab8aabe6f9c28210bdd86d514f2944e26b7093414ca263a` | pending |  |  |  |
-| `content-requirements.v0.1.json` | 0.1.0 | `6ff56f922b667d53379f80286bf4141cfaa0b70c75e4973493deb35935358289` | pending |  |  |  |
+| `arena.v0.1.json` | 0.1.0 | `0599904f51731de2172d62bd9f71dc5694ba34b03e51604f2b2eca449229193e` | pending |  |  |  |
+| `attack-timing.v0.2.json` | 0.2.0 | `1037e7dccdfb780e6e151eaf171cbd75014fe5175820a13c2814df8c145aafeb` | pending |  |  |  |
+| `content-requirements.v0.1.json` | 0.1.0 | `4f5ea41f4959311d128dc401bd262efe9665780618b9093879d3ec26619c9187` | pending |  |  |  |
 | `damage.v0.1.json` | 0.1.0 | `f4c6c48d002df8834bd4f115d6240ef8e82855b77a493c35d02e9e8bcd279766` | pending |  |  |  |
 | `determinism.v0.1.json` | 0.1.0 | `1b1bc01ffb5f9039e10574096f6b6342f4d43aa38789a4c1ab87a204ff17d562` | pending |  |  |  |
-| `durability.v0.1.json` | 0.1.0 | `7b3fc24274e8c3844be1e49f818e7f1a97dd6392bd86e3171601fb443c3e5a05` | pending |  |  |  |
-| `economy.v0.1.json` | 0.1.0 | `7efdc535ea6f87a081e2dad3bbdb95fde59e2285b90920a7b319e3019b38e84c` | pending |  |  |  |
+| `durability.v0.1.json` | 0.1.0 | `fcdf70fde4d66388c909cf01153478c0eace42764a310bd11f22b4f19c24c47a` | pending |  |  |  |
+| `economy.v0.1.json` | 0.1.0 | `ffa4f71c470401aedc038838ddcdd2f1ce0683a70ebe73eebf9c303d50d41da0` | pending |  |  |  |
 | `gates.v0.1.json` | 0.1.0 | `610c18d4c1d60e98457c59dd62212ac5a7c2413091dea4b1209ef030a2f1b0d8` | pending |  |  |  |
 | `ledger.v0.1.json` | 0.1.0 | `4e9c4919a0c0ca9ad786413414fe0fce7a401474fee53b40f31ea3369072824a` | pending |  |  |  |
 | `links.v0.2.json` | 0.2.0 | `d1bf5f82faf7becf70a3eb2b8184e15a1469b2f34afeafd5c44605e111c697c8` | pending |  |  |  |
 | `lock.v0.1.json` | 0.1.0 | `3ca0b2122b053868a8e14735720fe435904255cba2b35e1ae5224ac8179db13d` | pending |  |  |  |
-| `manifest.v0.1.json` | 0.1.0 | `4ba917c65c7af42b3e39ef02444d099ce0d156d96f6132b5929a68ad50b40f0a` | pending |  |  |  |
+| `manifest.v0.1.json` | 0.1.0 | `3d82c2b4cbd67a4356e3be449e1658cd54416e75ed7cb3f2e4a86decb4aa8c95` | pending |  |  |  |
 | `palette.v0.1.json` | 0.1.0 | `3100b4da2c8e0300c2d53e1ccd14fa4b8a962388d183b3475b682db35de7088b` | pending |  |  |  |
 | `progress.v0.1.json` | 0.1.0 | `6ec5132b5af3ab3df3a4156136dcc4d2e81054238d3e1f6fb9ea7ae213657fa1` | pending |  |  |  |
 | `regen.v0.1.json` | 0.1.0 | `d21854b1f6ba64a437e20ef6994d7773d83b06f7500c4cd285845838befcddda` | pending |  |  |  |
 | `reroll.v0.1.json` | 0.1.0 | `a4d6ca279eb0cf28b87215e1de8d9623dbdcc596ee878268bf6650969333501d` | pending |  |  |  |
 | `stats.v0.1.json` | 0.1.0 | `361fe4a728e000ba05da8f083dd92028cb110188e82ea7c785b7f93e6403f9a1` | pending |  |  |  |
-| `ticks.v0.1.json` | 0.1.0 | `124ce0f7511ab8f244886341cc8b7f4e8f5c93409bcfff3735680310f3c517ec` | pending |  |  |  |
+| `ticks.v0.1.json` | 0.1.0 | `daf97c9e5736af0932f8712006d9180d605d65149b8f5d9c12b6b4e910f30bae` | pending |  |  |  |
 | `wire.v0.2.json` | 0.2.0 | `c9fd41f80f8e45ea66ea52003fc05134b68811e70353e0e8ca02ebd3b060f753` | pending |  |  |  |
 
 ## Duyệt theo nhóm

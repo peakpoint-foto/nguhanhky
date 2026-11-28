@@ -138,6 +138,7 @@ Kiểm: lượt 1 = 1 TP + 20 tiền; trần lần 15; lần 16 = lần 15. Kh�
 
 - Mỗi lần thử: 50% rơi; sau 2 lần trượt, lần thứ 3 bảo đảm; tối đa 3 lần/món.
 - Pity theo `(character_id, item_slot)`, bảng `pity_counters`.
+- Món bảo đảm của lần thắng đầu **không tăng và không reset** pity của ô đó.
 - Pool Bậc 1: Kiếm, Áo, Mũ, Dây chuyền, Hộ Tâm Kính; trọng số bằng nhau 20%.
 - Mỗi lần thử chọn **một ô** theo trọng số trước, rồi mới tung 50% cho ô đó; pity tính theo ô đã chọn. Không tung độc lập cho cả 5 ô trong cùng một lần.
 - Thắng cửa ải lần đầu: **50 tiền + 1 món bảo đảm** từ pool.
@@ -152,11 +153,12 @@ Kiểm tuyến hướng dẫn: 1 TP (phân giải món bảo đảm) + 50 tiền
 
 | Preset | Tốc đánh | Sát thương gốc | Ẩn | Sát thương sau ẩn | Ghi chú |
 | --- | ---: | ---: | --- | ---: | --- |
-| Nhanh | +43% | 48 | +10% | **53** | Vượt trần tốc đánh 12% |
+| Nhanh | +43% | 48 | +10% | **53** | Vượt trần tốc đánh 12% và trần ẩn 8% |
 | Nặng | +1% | 61 | +10% | **67** | Vượt trần ẩn 8% |
 
 - HP 145, mana 100, thể lực 100.
-- 48/61 là sát thương trước ẩn, khớp fixture C8 với bp = 1000 (Thân pháp 20). Preset cộng +10% ẩn → bp = 2000, sát thương 53/67. Fixture A/B dùng 53/67; fixture C8 giữ 48/61.
+- 48/61 là sát thương trước ẩn, khớp fixture C8 với bp = 1000 (Thân pháp 20). Preset cộng +10% ẩn → bp = 2000, sát thương 53/67.
+- **Bài A/B dùng 48/61 trước ẩn** để giữ 13/10 đòn và tick 159/174. Preset thật 53/67 dùng trong T-ARENA, không dùng cho Bài A/B.
 - Nhãn HUD: "Preset thử nghiệm — vượt đồ Bậc 1".
 - Đối chứng khóa bình, xóa hiệu lực trước tick đầu, không đổi pity, không cấp quyền.
 - Lượt có thưởng dùng đồ thật.
@@ -165,14 +167,14 @@ Kiểm tuyến hướng dẫn: 1 TP (phân giải món bảo đảm) + 50 tiền
 
 Đề xuất luật cụ thể, chờ dev duyệt và replay xác nhận:
 
-- Bia 600 HP, đứng yên, không chết trong bài; người chơi dùng đánh thường.
+- Bia 600 HP, đứng yên, **không chết**; 600 HP chỉ là mốc đo sát thương, không phải điều kiện thắng. Người chơi dùng đánh thường.
 - Mỗi đòn trúng lên bia mở một cửa sổ phản công:
   - Telegraph bắt đầu tại `hitTick + 20`, kéo dài 10 tick.
   - Impact tại `hitTick + 30`, active 2 tick.
   - Sát thương phản công 10, hitstun 3 tick.
 - Người chơi đứng trong cung phản công và không né; mọi cửa sổ đều hợp lệ.
 - Ghi timeline từng cửa sổ: `windowIndex`, `hitTick`, `telegraphStartTick`, `impactTick`, `damage`, `valid`, `playerHpAfter`.
-- Kết thúc khi bia về 0 HP hoặc người chơi chết. Nếu cả hai cùng đạt, xếp theo HP còn lại.
+- Kết thúc sau khi cửa sổ của đòn cuối kết thúc. Nếu người chơi chết trước thì thua; nếu cả hai sống, so HP còn lại. Không tính cửa sổ có impact sau khi bài kết thúc.
 - Mục tiêu cân bằng: Nhanh có **13 cửa sổ**, Nặng có **10 cửa sổ**; Nặng thắng nhờ nhận ít phản công hơn.
 - Replay cùng seed phải cho cùng timeline và cùng người thắng.
 

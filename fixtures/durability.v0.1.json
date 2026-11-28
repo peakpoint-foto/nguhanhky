@@ -37,7 +37,7 @@
     "status": "approved",
     "maxDurability": 100,
     "repairCoinPerPoint": 1,
-    "source": "05-alpha-1.0-gap-spec.md §9, chờ duyệt"
+    "source": "05-alpha-1.0-gap-spec.md §9, đã duyệt 28/11"
   },
   "cases": [
     {

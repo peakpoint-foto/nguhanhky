@@ -174,8 +174,9 @@
       }
     ],
     "granularity": {
-      "status": "blocked",
-      "decision": "D-06"
+      "status": "resolved",
+      "decision": "Q-06",
+      "pityKey": "(character_id, item_slot)"
     }
   },
   "firstReroll": {
@@ -196,18 +197,14 @@
       "tp": 0,
       "coin": 30
     },
-    "status": "derived"
+    "status": "verified"
   },
   "missing": {
-    "status": "blocked",
+    "status": "approved",
     "fields": [
-      "Drop table theo cửa ải và preset",
-      "Trọng số roll vật phẩm",
-      "Giá trị phân giải",
-      "Nguồn Tiền Vạn và Tinh Phách mở",
-      "Bảng giá tẩy đầy đủ",
-      "Bảng thưởng cửa ải"
+      "Nguồn Tiền Vạn/Tinh Phách mở",
+      "Bảng thưởng cửa ải chi tiết cho các lần thắng sau"
     ],
-    "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11"
+    "source": "05-alpha-1.0-gap-spec.md §4–5, đã duyệt 28/11"
   }
 }

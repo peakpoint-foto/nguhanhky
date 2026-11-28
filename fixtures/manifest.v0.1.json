@@ -371,10 +371,10 @@
   },
   "projection": {
     "screenX": "(wx - wy) * 0.75",
-    "screenY": "(wx + wy) * 0.375 - z * 0.9186",
+    "screenY": "(wx + wy) * 0.375 - z * 0.6495",
     "wuPerPxX": 0.75,
-    "wuPerPxZ": 0.9186,
-    "chosenSystem": "1,5× hệ Lõi/Art 1.1 trên cả ba trục",
+    "wuPerPxZ": 0.6495,
+    "chosenSystem": "x/y = 1,5× hệ Lõi; z giữ tỉ lệ z/x = 0,866 của Art 1.3",
     "art13Superseded": {
       "screenX": "(wx - wy) * 0.7071",
       "screenY": "(wx + wy) * 0.3536 - z * 0.6124",
@@ -429,15 +429,15 @@
         40
       ],
       "wu": [
-        39.2,
-        43.5
+        55.4,
+        61.6
       ]
     },
     "decision": {
       "id": "D-17",
       "status": "resolved",
       "chosen": "ô = 64 WU, tile vẽ 96×48 px (1,5×)",
-      "consequence": "Chỉ tile 96×48; nhân vật/Elite giữ 64×64/96×96. Với hệ 1,5×, thân 36–40 px tương đương 39,2–43,5 WU, nhỏ hơn tỉ lệ gốc 59–65 WU; chấp nhận để giữ ngân sách 4 MB.",
+      "consequence": "Chỉ tile 96×48; nhân vật/Elite giữ 64×64/96×96. x/y 1,5× hệ Lõi, z = 0,6495 (giữ tỉ lệ Art 1.3); thân 36–40 px ≈ 55,4–61,6 WU, gần tỉ lệ gốc nhưng trông nhỏ hơn so với tile 96×48.",
       "sourceConflict": "Lõi v1.3 và Art 1.1 nói 64×32; quyết định dev chọn 96×48 (1,5×)."
     }
   },

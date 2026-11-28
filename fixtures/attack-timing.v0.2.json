@@ -508,9 +508,11 @@
         "valid": true
       }
     ],
-    "derivation": "Nhanh 13 đòn → 13 cửa sổ, nhận 130; Nặng 10 đòn → 10 cửa sổ, nhận 100; Nặng còn nhiều HP hơn.",
+    "derivation": "Nhanh 13 đòn → 13 cửa sổ, nhận 130, còn 15 HP; Nặng 10 đòn → 10 cửa sổ, nhận 100, còn 45 HP; Nặng thắng. Bia không chết nên không cắt cửa sổ.",
     "missing": "Replay xác nhận hitstun không làm lệch số đòn; nếu lệch, chỉnh hitstun/damage trước khi khóa.",
-    "source": "05-alpha-1.0-gap-spec.md §7, đã soạn, chờ replay"
+    "source": "05-alpha-1.0-gap-spec.md §7, đã soạn, chờ replay",
+    "dummyDies": false,
+    "endCondition": "Sau cửa sổ của đòn cuối; nếu người chơi chết trước thì thua; nếu cả hai sống, so HP còn lại."
   },
   "eliteCycle": {
     "ruleIds": [

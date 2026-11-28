@@ -74,7 +74,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-EXP-03 | Cấp 10 có 27 điểm tiềm năng (9 cấp × 3) | 01 phụ lục §2 | `shared/rules` | T-EXP | `progress` | W05 | verified |
 | R-EXP-04 | HP gốc cấp 10 = `100 + 9×5 = 145` | 01 phụ lục §2 | `shared/content` | T-EXP | `progress` | W05 | verified |
 | R-EXP-05 | Trần cấp 12; chết giữ EXP; kill lặp cùng `spawn_id` không cộng | 01 §01, §6 | `shared/rules`, `server/ledger` | T-EXP | `progress` | W05 | verified |
-| R-EXP-06 | Bảng EXP theo cấp 1–12, max mana theo cấp, tăng trưởng chỉ số và cách tiêu điểm tiềm năng | Gap spec §1–2, chờ duyệt | `shared/content` | T-EXP | `progress` | W05 | proposed — D-12 |
+| R-EXP-06 | Bảng EXP theo cấp 1–12, max mana theo cấp, tăng trưởng chỉ số và cách tiêu điểm tiềm năng | Gap spec §1–2, đã duyệt 28/11 | `shared/content` | T-EXP | `progress` | W05 | approved |
 | R-EXP-07 | Mục tiêu nhịp: sân tập 3–5 phút; cấp 10 trong 8–15 phút; build 2 trong 15–25; tẩy đầu trong 60 phút | 01 phụ lục C9 | `tools/qa` | T-EXP, T-ECON | `progress` | W11 | verified |
 | R-EXP-08 | Phương án B (`12×25+140`, `12×30+180`) chỉ bật khi trung vị dưới 8 phút; giữ tổng hai khu | 01 §03 | `shared/content` | T-EXP | `progress` | W07 | open |
 
@@ -87,13 +87,13 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-LINK-03 | Ma trận 0/1/2 nguồn × hợp lệ/sai ô/thiếu cấp/bền 0; hai đích khác Hành cùng cặp | 01 §6 T-LINK | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-04 | Áo Hỏa → Mũ Thổ; dòng ẩn Áo cần Cặp 5 (Thắt lưng/Nhẫn dưới), chỉ kiểm bằng fixture GM; tooltip ghi "mở ở mốc sau" | 01 phụ lục C4 | `shared/rules`, `client/ui` | T-LINK | `links` | W05 | verified |
 | R-LINK-05 | Hộ Tâm Kính Thủy bật dòng ẩn 2 của Kiếm | 01 §6 T-LINK | `shared/rules` | T-LINK | `links` | W05 | blocked — D-10 |
-| R-LINK-06 | Bảng cặp liên kết 1–5 và định nghĩa "cùng cặp" | Lõi 1.3 §1.1 + Gap spec §3 | `shared/content` | T-LINK | `links` | W05 | partial — cặp verified, trị số chờ duyệt |
+| R-LINK-06 | Bảng cặp liên kết 1–5 và định nghĩa "cùng cặp" | Lõi 1.3 §1.1 + Gap spec §3 | `shared/content` | T-LINK | `links` | W05 | approved — cặp verified, trị số placeholder đã duyệt |
 | R-LINK-07 | Hai Dây chuyền ngẫu nhiên, mỗi món 1/5 Hỏa → xác suất ít nhất một món Hỏa = 36% | 01 phụ lục C5 | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-08 | Bền 0 tắt liên kết; sửa xong bật lại | 01 §6 T-LINK | `shared/rules` | T-LINK, T-DUR | `links`, `durability` | W05 | verified |
 | R-DUR-01 | 10 đòn trúng → −1 bền vũ khí; 10 đòn nhận → −1 bền mỗi món vòng ngoài | 01 phụ lục C3 | `shared/rules` | T-DUR | `durability` | W05 | verified |
 | R-DUR-02 | Chết không trừ bền; hao bền của đòn kết liễu vẫn tính; luật −10% của v1.3 hoãn sau Alpha | 01 phụ lục C3 | `shared/rules` | T-DUR | `durability` | W05 | verified |
 | R-DUR-03 | Bền về 0 → mất chỉ số sau tick đó; sửa miễn phí trước lần thắng cửa ải đầu | 01 §6 T-DUR, C12 | `shared/rules`, `server/ledger` | T-DUR | `durability` | W05 | verified |
-| R-DUR-04 | Độ bền gốc từng món và giá sửa | Gap spec §9, chờ duyệt | `shared/content` | T-DUR | `durability` | W05 | proposed |
+| R-DUR-04 | Độ bền gốc từng món và giá sửa | Gap spec §9, đã duyệt 28/11 | `shared/content` | T-DUR | `durability` | W05 | approved |
 
 ## 6. Tẩy và lây khóa
 
@@ -143,9 +143,9 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R-ECON-01 | Sim 1.000 nhân vật × 20 lượt, seed lưu; báo p10/50/90 số dư, số lượt tẩy khả dụng, số lượt tới TGPH ≥ 25, kể cả chưa đạt sau 20 lượt | 01 §03 | `tools/qa` | T-ECON | `economy` | W11 | verified |
 | R-ECON-02 | Kiểm cứng: mọi số dư không âm; bảo hiểm tối đa 3 lượt đủ điều kiện/món; đủ phí theo tuyến hướng dẫn | 01 §03 | `shared/rules` | T-ECON | `economy` | W11 | verified |
-| R-ECON-03 | Thắng lần đầu nhận 1 TP + 50 tiền, đủ phí tẩy lượt 1 (1 TP + 20 tiền) | 01 phụ lục §2 | `shared/content` | T-ECON | `economy` | W11 | verified |
+| R-ECON-03 | Thắng lần đầu nhận 50 tiền + 1 món bảo đảm; 1 TP đến từ phân giải món, đủ phí tẩy lượt 1 | 01 phụ lục §2, Q-23 | `shared/content` | T-ECON | `economy` | W11 | verified |
 | R-ECON-04 | Kỳ vọng 4/7 món mỗi lần thử; tối đa 3 lần/món; 50% mỗi lần, bảo đảm sau 2 lần trượt | 01 phụ lục §2 | `shared/rules` | T-ECON | `economy` | W11 | verified |
-| R-ECON-05 | Drop table, giá trị phân giải, nguồn thu, trọng số roll | Gap spec §4–6, chờ duyệt | `shared/content` | T-ECON | `economy` | W11 | proposed |
+| R-ECON-05 | Drop table, giá trị phân giải, nguồn thu, trọng số roll | Gap spec §4–6, đã duyệt 28/11 | `shared/content` | T-ECON | `economy` | W11 | approved |
 
 ## 9. Wire và giao thức
 
@@ -189,7 +189,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 
 | Module | Số luật | Test chính | Ghi chú |
 | --- | ---: | --- | --- |
-| `shared/content` | 9 | T-EXP, T-REROLL, T-CONTENT | Phần lớn chờ duyệt gap spec |
+| `shared/content` | 9 | T-EXP, T-REROLL, T-CONTENT | Phần lớn đã duyệt gap spec |
 | `shared/rules` | 34 | T-DMG, T-REGEN, T-LINK, T-DUR, T-REROLL, T-LOCK, T-EXP | Nơi chạy mutation ≥ 80% |
 | `server/world` | 12 | T-TICK, T-REGEN, T-ARENA | Instance, AI, spawn |
 | `server/ledger` | 17 | T-OWN, T-ARENA, T-REROLL | Nơi chạy mutation ≥ 80%; cần Postgres thật |
@@ -228,9 +228,9 @@ W01 ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng k
 | Nhập nguồn, ghi phiên bản/vị trí | — | Đã nhập Lõi 1.1/1.3, Art 1.1; Alpha 1.0 không có, đang duyệt gap spec |
 | Ma trận luật → module → test | tất cả | Bản này |
 | Fixture số và lịch tick | T-DMG, T-REGEN, T-EXP, T-TICK, T-DUR, T-LINK, T-REROLL, T-LOCK, T-ARENA, T-ECON | Bộ `fixtures/` v0.1 |
-| `configVersion` | R-CONTENT-01/02 | Đề xuất, chờ duyệt |
+| `configVersion` | R-CONTENT-01/02 | Đã chốt semver+hash |
 | CI | T-* | Đề xuất pipeline, chờ hạ tầng |
-| DB thử | T-OWN, T-ARENA | Đề xuất Postgres 16, chờ duyệt |
+| DB thử | T-OWN, T-ARENA | Đã chốt Postgres 16 |
 | Manifest schema | T-MANIFEST | Đã có schema + ca kiểm |
 | Trace combat tối thiểu | T-TICK, T-DMG | Chờ chốt tick/ô |
 | Replay cùng seed | T-REPLAY | Hợp đồng đã có, hash chờ code |
@@ -302,7 +302,7 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | Hạng mục | Trước | Sau |
 | --- | ---: | ---: |
 | Luật trong ma trận | 113 | 133 |
-| Nguồn gốc đã nhập | 3 | 5 (Lõi 1.1/1.3, Art 1.1; Alpha 1.0 không có, gap spec chờ duyệt) |
+| Nguồn gốc đã nhập | 3 | 5 (Lõi 1.1/1.3, Art 1.1; Alpha 1.0 không có, gap spec đã duyệt phần lớn) |
 | Cổng G0 có ngưỡng | 4 tên, rời rạc | 7/7 |
 | Kích thước gói wire có layout | 0/6 | 6/6 + 4 gói C2S + snapshot |
 | Tiêu chí asset CI | 8/14 | 14/14 |

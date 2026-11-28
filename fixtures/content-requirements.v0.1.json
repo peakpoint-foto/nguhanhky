@@ -470,7 +470,7 @@
       },
       "status": "partial",
       "missing": "Trọng số, khoảng trị số theo Bậc, thứ tự roll",
-      "source": "05 §1.2, 05-alpha-1.0-gap-spec.md §4, chờ duyệt",
+      "source": "05 §1.2, 05-alpha-1.0-gap-spec.md §4, đã duyệt 28/11",
       "usedBy": [
         "shared/rules",
         "client/ui"
@@ -571,7 +571,7 @@
       },
       "status": "partial",
       "missing": "Lượt 15, 16 và toàn bộ dải",
-      "source": "05-alpha-1.0-gap-spec.md §4, chờ duyệt",
+      "source": "05-alpha-1.0-gap-spec.md §4, đã duyệt 28/11",
       "usedBy": [
         "shared/rules",
         "server/ledger"
@@ -654,12 +654,13 @@
         "itemRoll"
       ],
       "known": {
-        "firstWinTp": 1,
         "firstWinCoin": 50,
         "pityKey": "(character_id, item_slot)",
         "pityMaxAttemptsPerItem": 3,
         "rewardTgphPerItem": 5,
-        "rewardTgphItemCount": 3
+        "rewardTgphItemCount": 3,
+        "firstWinTpFromSalvage": 1,
+        "firstWinGuaranteedItem": true
       },
       "status": "partial",
       "missing": "Bảng thưởng theo lượt, tỉ lệ item",

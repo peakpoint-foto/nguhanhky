@@ -327,6 +327,25 @@
       },
       "status": "verified",
       "decision": "Q-06 = theo món"
+    },
+    {
+      "id": "ARENA-FIRST-WIN-PITY",
+      "ruleIds": [
+        "R-ARENA-02",
+        "R-ARENA-08"
+      ],
+      "input": {
+        "firstWin": true,
+        "guaranteedItemSlot": "weapon",
+        "pityMissesBefore": 2
+      },
+      "expected": {
+        "pityMissesAfter": 2,
+        "pityReset": false,
+        "pityIncremented": false
+      },
+      "status": "verified",
+      "note": "Món bảo đảm của lần thắng đầu không tăng và không reset pity."
     }
   ],
   "firstWinReward": {

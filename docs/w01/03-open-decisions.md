@@ -1,6 +1,6 @@
 # W01 · Quyết định cần dev chốt
 
-**Trạng thái:** chờ duyệt · **Cập nhật:** 28/11/2026 · **Quy tắc:** mỗi quyết định có một khuyến nghị; dev có thể chọn khác. Quyết định đã chốt ghi ngày và người chốt, sau đó không đổi nếu không có phiên bản mới.
+**Trạng thái:** đã chốt phần lớn 28/11/2026 · **Cập nhật:** 28/11/2026 · **Quy tắc:** mỗi quyết định có một khuyến nghị; dev có thể chọn khác. Quyết định đã chốt ghi ngày và người chốt, sau đó không đổi nếu không có phiên bản mới.
 
 ## Cập nhật sau khi nhập Lõi v1.3 và Art 1.1
 
@@ -37,12 +37,10 @@ Các mục D-02, D-03, D-06, D-09, D-13, D-15, D-16, D-17, D-18, D-19, D-20, D-2
 
 | Mức | Quyết định | Chặn |
 | --- | --- | --- |
-| P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
-| P1 | Q-02b đã chốt chỉ tile; kiểm lại tỉ lệ hiển thị khi dựng map | W03, art |
-| P1 | D-04 | T-REROLL |
-| P1 | D-04 | T-REROLL |
-| P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
-| P3 | D-08, D-10, D-11, D-12, D-14, D-20 | W04–W11 |
+| P0 | D-00 gap spec: duyệt nốt Bài B sau replay | W04 |
+| P1 | Q-02b: kiểm tỉ lệ hiển thị khi dựng map | W03, art |
+| P1 | T-ECON và metrics sau khi có code | W11 |
+| P2 | Không còn quyết định thiết kế mở | — |
 
 ---
 
@@ -368,7 +366,7 @@ Các mục D-02, D-03, D-06, D-09, D-13, D-15, D-16, D-17, D-18, D-19, D-20, D-2
 
 **Lựa chọn:**
 
-1. Ô = 64 WU; tile vẽ 90×45 px; thân ~1 ô (khuyến nghị nếu ưu tiên "một ô").
+1. (lịch sử) Ô = 64 WU; tile vẽ 90×45 px; thân ~1 ô.
 2. Ô = 45,25 WU; tile 64×32 px; thân ~1,3–1,4 ô (khuyến nghị nếu ưu tiên ngân sách pixel).
 3. Giữ tile 64×32 px và đổi hệ số WU/px (phải vẽ lại toàn bộ tham chiếu).
 
@@ -427,7 +425,7 @@ Các mục D-02, D-03, D-06, D-09, D-13, D-15, D-16, D-17, D-18, D-19, D-20, D-2
 
 **Lựa chọn:**
 
-1. Có → giữ 0x0200.
+1. (lịch sử) Có → giữ 0x0200.
 2. Không → lên 0x0201, cập nhật serializer, byte fixtures, handshake (khuyến nghị nếu thiếu).
 3. Không đổi wire, tính lại pha từ `phaseTicksLeft` (không khuyến nghị: hitstun biến thiên làm mất thông tin).
 
@@ -496,7 +494,7 @@ Các mục D-02, D-03, D-06, D-09, D-13, D-15, D-16, D-17, D-18, D-19, D-20, D-2
 
 **Lựa chọn:**
 
-1. Giữ `nhk.v1.2`, chỉ kiểm version field `0x0200` (khuyến nghị nếu muốn tương thích tên cũ).
+1. (lịch sử) Giữ `nhk.v1.2`, chỉ kiểm version field `0x0200`.
 2. Đổi `nhk.v2.0` cho khớp version.
 3. Bỏ subprotocol, chỉ dùng version field.
 

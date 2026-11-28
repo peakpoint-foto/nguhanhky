@@ -7,7 +7,7 @@
 Đã nhập thêm ba tài liệu gốc: **Thiết Kế Lõi v1.3**, **Thiết Kế Lõi v1.1** (lịch sử) và **Art Bible 1.1**. Ba tài liệu này giải quyết phần lớn hạng mục kế thừa của 03 §03:
 
 - **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
-- **Alpha 1.0 không có**: đã lập đặc tả thay thế cho bảng EXP, max mana, pool trị số/trọng số, giá tẩy, drop table, preset cửa ải, Bài B; đang chờ duyệt.
+- **Alpha 1.0 không có**: đã lập đặc tả thay thế cho bảng EXP, max mana, pool trị số/trọng số, giá tẩy, drop table, preset cửa ải, Bài B; đã duyệt phần lớn 28/11.
 - **Đã chốt**: tile 96×48 px (1,5×), protocol 0x0201, trừ bền khi chết theo Alpha 1.2.
 - **Đã chốt thêm**: manifest 1.2.0, CI/DB/benchmark, RNG, configVersion, mã lỗi, TGPH, độ bền, lan khóa. Chỉ còn Bài B chờ replay và T-ECON chờ code.
 
@@ -72,7 +72,7 @@ Thứ tự quyền lực:
 
 | Mảng | Thiếu | Gói bị chặn |
 | --- | --- | --- |
-| Alpha 1.0 | **Không có tài liệu**; gap spec đã soạn, chờ duyệt | W05, W07–W09, W11 |
+| Alpha 1.0 | **Không có tài liệu**; gap spec đã duyệt phần lớn | W05, W07–W09, W11 |
 | Bài B | Timeline từng cơ hội phản công, điều kiện đòn hợp lệ | W04 |
 | Tẩy | Bảng giá đầy đủ theo `reroll_count`; biết tăng lũy tiến và chạm trần lần 15 | W05, W09 |
 | Trang bị | Trị số/trọng số dòng hiện và ẩn; độ bền gốc; giá sửa | W05, W09 |
@@ -176,7 +176,7 @@ W01 vẫn có thể đóng phần lớn:
 2. **G0**: đã có 7 cổng; còn máy benchmark.
 3. **Fixture số**: C8, nhịp đánh, hitstun, thể lực, tiến trình, liên kết, palette, manifest đã có.
 4. **Hợp đồng ledger/arena**: không đổi.
-5. **Content**: đã có cấu trúc; giá trị trị số/EXP/pool chờ duyệt gap spec.
+5. **Content**: đã có cấu trúc; giá trị trị số/EXP/pool đã duyệt gap spec.
 6. **Art**: đã có palette, 14 tiêu chí, frame size/pivot; còn chốt tile/projection và font.
 
 ## 7. Việc cần dev quyết ngay
