@@ -26,6 +26,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 14 | W03 slice: 11 WU/tick, BLOCKED/LOW_OBS, sliding, bounds | `tests/world.test.ts` |
 | 15 | Wire codec: encode/decode 14 packet khớp byte fixture | `tests/codec.test.ts` |
 | 16 | Combat FSM: basic 48, Trảm 140/60 chill, dash 240 WU | `tests/combat.test.ts` |
+| 17 | Gateway `ws`: 2 client, move, hit dummy, reject cast | `tests/gateway.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -85,6 +86,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | CI | xong |
 | Wire codec 0x0201 | xong: 14 packet, khớp byte fixture |
 | Combat FSM/hitbox | xong: basic/Trảm/Khinh Công, hitstun, safe zone |
+| WebSocket gateway | xong: 2 client, move, cast, snapshot, action result |
 | Client render thật | W04 |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |

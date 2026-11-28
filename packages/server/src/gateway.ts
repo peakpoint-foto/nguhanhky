@@ -1,0 +1,221 @@
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { WebSocketServer, type WebSocket } from "ws";
+import { CombatSystem, SKILL } from "./combat.ts";
+import { World } from "./world.ts";
+import {
+  OPCODE,
+  PROTOCOL_VERSION,
+  decodePacket,
+  encodeActionResult,
+  encodeCombatEvent,
+  encodePong,
+  encodeSnapshotDelta,
+  encodeWelcome,
+  type EntitySnapshot,
+} from "../../shared/src/protocol/codec.ts";
+
+export interface GatewayOptions {
+  autoTick?: boolean;
+  tickMs?: number;
+}
+
+interface ClientState {
+  id: number;
+  socket: WebSocket;
+  sessionId: string;
+  lastMoveSeq: number;
+  lastResolvedMoveSeq: number;
+}
+
+const SPAWN_X = 2048;
+const SPAWN_Y = 2048;
+const DUMMY_ID = 1000;
+
+export class GameGateway {
+  readonly combat: CombatSystem;
+  readonly clients = new Map<number, ClientState>();
+  private server?: WebSocketServer;
+  private timer?: NodeJS.Timeout;
+  private nextId = 1;
+  private tick = 0;
+
+  constructor(world = new World()) {
+    this.combat = new CombatSystem(world);
+    this.combat.addEntity({
+      id: DUMMY_ID,
+      x: SPAWN_X + 92,
+      y: SPAWN_Y,
+      hp: 600,
+      maxHp: 600,
+      defensePercent: 20,
+      flat: 8,
+      bp: 1000,
+    });
+  }
+
+  async start(port = 0, options: GatewayOptions = {}): Promise<number> {
+    this.server = new WebSocketServer({ port });
+    this.server.on("connection", (socket) => this.attach(socket));
+    await once(this.server, "listening");
+    if (options.autoTick ?? true) {
+      this.timer = setInterval(() => this.step(), options.tickMs ?? 50);
+    }
+    return (this.server.address() as AddressInfo).port;
+  }
+
+  async stop(): Promise<void> {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = undefined;
+    for (const client of this.clients.values()) client.socket.close();
+    this.clients.clear();
+    if (this.server) {
+      const closing = this.server;
+      this.server = undefined;
+      await new Promise<void>((resolve) => closing.close(() => resolve()));
+    }
+  }
+
+  step(): void {
+    this.tick += 1;
+    this.combat.world.tickOnce();
+    this.combat.syncFromWorld();
+    const events = this.combat.tickOnce();
+    for (const client of this.clients.values()) {
+      client.lastResolvedMoveSeq = client.lastMoveSeq;
+      this.send(client, this.snapshotFor(client));
+    }
+    for (const event of events) {
+      const packet = encodeCombatEvent(event);
+      for (const client of this.clients.values()) this.send(client, packet);
+    }
+  }
+
+  private attach(socket: WebSocket): void {
+    const id = this.nextId++;
+    const entity = this.combat.addEntity({
+      id,
+      x: SPAWN_X,
+      y: SPAWN_Y,
+      hp: 145,
+      maxHp: 145,
+      mana: 100,
+      maxMana: 100,
+      stamina: 100,
+      maxStamina: 100,
+      flat: 8,
+      bp: 1000,
+      defensePercent: 20,
+      atkSpeedPct: 43,
+    });
+    const client: ClientState = {
+      id,
+      socket,
+      sessionId: `sess-${id}`,
+      lastMoveSeq: 0,
+      lastResolvedMoveSeq: 0,
+    };
+    this.clients.set(id, client);
+    this.send(client, encodeWelcome({
+      version: PROTOCOL_VERSION,
+      selfId: id,
+      serverTick: this.tick,
+      mapId: 1,
+      x: entity.x,
+      y: entity.y,
+    }));
+    socket.on("message", (data) => this.onMessage(client, data as Buffer));
+    socket.on("close", () => {
+      this.clients.delete(id);
+      this.combat.entities.delete(id);
+      this.combat.world.removeEntity(String(id));
+    });
+    socket.on("error", () => {
+      this.clients.delete(id);
+    });
+  }
+
+  private onMessage(client: ClientState, data: Buffer): void {
+    let packet;
+    try {
+      packet = decodePacket(new Uint8Array(data));
+    } catch {
+      client.socket.close(1002, "bad-packet");
+      return;
+    }
+    if (packet.type === "PING") {
+      this.send(client, encodePong({ clientTimeMs: packet.clientTimeMs, serverTick: this.tick }));
+      return;
+    }
+    if (packet.type === "MOVE_TO") {
+      if (packet.seq <= client.lastMoveSeq) return;
+      client.lastMoveSeq = packet.seq;
+      this.combat.world.setTarget(String(client.id), packet.x, packet.y);
+      const entity = this.combat.entities.get(client.id);
+      if (entity) entity.aimRad = Math.atan2(packet.y - entity.y, packet.x - entity.x);
+      return;
+    }
+    if (packet.type === "CAST_SKILL") {
+      const result = this.combat.startCast(client.id, packet.skillId, packet.aimQ / 10000);
+      this.send(client, encodeActionResult({
+        seq: packet.seq,
+        resolutionTick: this.tick,
+        outcome: result.ok ? 0 : 1,
+      }));
+      return;
+    }
+    if (packet.type === "DASH") {
+      const result = this.combat.startDash(client.id, packet.dirQ / 10000);
+      this.send(client, encodeActionResult({
+        seq: packet.seq,
+        resolutionTick: this.tick,
+        outcome: result.ok ? 0 : 1,
+      }));
+    }
+  }
+
+  private snapshotFor(client: ClientState): Uint8Array {
+    const entities: EntitySnapshot[] = [...this.combat.entities.values()]
+      .sort((a, b) => a.id - b.id)
+      .map((entity) => {
+        const isSelf = entity.id === client.id;
+        const snapshot: EntitySnapshot = {
+          entityId: entity.id,
+          x: Math.max(0, Math.min(4095, Math.round(entity.x))),
+          y: Math.max(0, Math.min(4095, Math.round(entity.y))),
+          dirQ: quantize(entity.aimRad),
+          flags: 0,
+          hp: entity.hp,
+          maxHp: entity.maxHp,
+          skillId: entity.skillId,
+          phaseTicksLeft: entity.phaseTicksLeft,
+          entityType: entity.id === DUMMY_ID ? 2 : 1,
+        };
+        if (entity.phase !== "IDLE" && entity.phaseDuration > 0) {
+          snapshot.phaseStartTick = Math.max(0, this.tick - (entity.phaseDuration - entity.phaseTicksLeft));
+          snapshot.phaseDurationTicks = entity.phaseDuration;
+        }
+        if (isSelf) {
+          snapshot.mana = entity.mana;
+          snapshot.stamina = entity.stamina;
+        }
+        return snapshot;
+      });
+    return encodeSnapshotDelta({
+      serverTick: this.tick,
+      ackSeq: client.lastResolvedMoveSeq,
+      lastResolvedMoveSeq: client.lastResolvedMoveSeq,
+      entities,
+    });
+  }
+
+  private send(client: ClientState, bytes: Uint8Array): void {
+    if (client.socket.readyState === 1) client.socket.send(bytes);
+  }
+}
+
+function quantize(rad: number): number {
+  return Math.max(-128, Math.min(127, Math.round(rad * 40)));
+}
+
+export { OPCODE, SKILL };

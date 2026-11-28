@@ -114,6 +114,16 @@ export class CombatSystem {
     return entity;
   }
 
+  syncFromWorld(): void {
+    for (const entity of this.entities.values()) {
+      const worldEntity = this.world.entities.get(String(entity.id));
+      if (worldEntity) {
+        entity.x = worldEntity.x;
+        entity.y = worldEntity.y;
+      }
+    }
+  }
+
   startCast(id: number, skillId: number, aimRad: number): CastResult {
     const entity = this.require(id);
     if (entity.hitstunTicks > 0) return { ok: false, error: "HITSTUNNED" };

@@ -10,5 +10,11 @@
     "test:fixtures": "node tools/qa/verify-fixtures.mjs",
     "test:rules": "node --test tests/*.test.ts",
     "db:check": "psql \"$DATABASE_URL\" -c 'select 1'"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
   }
 }
