@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `51c7f33` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `34cb13d` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 62
-pass 62
+tests 64
+pass 64
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 62 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 64 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
