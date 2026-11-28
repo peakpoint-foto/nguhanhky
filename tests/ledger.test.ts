@@ -190,6 +190,22 @@ test("pity is per item slot and guaranteed item does not change it", () => {
   assert.equal(ledger.getPity("c1", "weapon")?.guaranteedNext, false);
 });
 
+test("first win bonus does not repeat on later wins", () => {
+  const { ledger } = setup();
+  const firstRun = ledger.startArena("c1", "reward");
+  ledger.finishArena(firstRun.id, "WON");
+  const firstClaim = ledger.findClaim("c1", firstRun.id)!;
+  assert.equal(firstClaim.coins, 50);
+  assert.equal(firstClaim.itemIds.length, 1);
+
+  const secondRun = ledger.startArena("c1", "reward");
+  ledger.finishArena(secondRun.id, "WON");
+  const secondClaim = ledger.findClaim("c1", secondRun.id)!;
+  assert.equal(secondClaim.coins, 0);
+  assert.equal(secondClaim.itemIds.length, 0);
+  assert.equal(ledger.characters.get("c1")!.firstArenaWin, true);
+});
+
 test("reconcile reports balances and locations", () => {
   const { ledger } = setup();
   fillBag(ledger, "c1");

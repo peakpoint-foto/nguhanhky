@@ -269,22 +269,27 @@ export class Ledger {
     const existing = this.findClaim(run.characterId, run.id);
     if (existing) return existing;
     const character = this.requireCharacter(run.characterId);
-    const item = this.addItem({
-      ownerId: run.characterId,
-      location: "pending",
-      slot: 0,
-      templateId: "tier1_weapon",
-    });
+    const isFirstWin = !character.firstArenaWin;
+    const item = isFirstWin
+      ? this.addItem({
+          ownerId: run.characterId,
+          location: "pending",
+          slot: 0,
+          templateId: "tier1_weapon",
+        })
+      : null;
+    const coins = isFirstWin ? FIRST_WIN.coin : 0;
+    const itemIds = item ? [item.id] : [];
     const claim: RewardClaimState = {
       id: this.nextId("claim"),
       characterId: run.characterId,
       sourceKey: run.id,
       status: "pending",
-      coins: FIRST_WIN.coin,
-      itemIds: [item.id],
-      result: { coins: FIRST_WIN.coin, itemIds: [item.id] },
+      coins,
+      itemIds,
+      result: { coins, itemIds },
     };
-    character.firstArenaWin = true;
+    if (isFirstWin) character.firstArenaWin = true;
     this.claims.set(claim.id, claim);
     return claim;
   }

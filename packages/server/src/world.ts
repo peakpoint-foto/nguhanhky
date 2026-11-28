@@ -66,7 +66,7 @@ export class World {
 
   tickOnce(): void {
     this.tick += 1;
-    const ordered = [...this.entities.values()].sort((a, b) => a.id.localeCompare(b.id));
+    const ordered = [...this.entities.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     for (const entity of ordered) {
       if (entity.targetX === undefined || entity.targetY === undefined) continue;
       const dx = entity.targetX - entity.x;
@@ -115,7 +115,7 @@ export class World {
     return {
       tick: this.tick,
       entities: [...this.entities.values()]
-        .sort((a, b) => a.id.localeCompare(b.id))
+        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
         .map((entity) => ({ ...entity })),
     };
   }
