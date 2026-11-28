@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Pcg32 } from "../packages/shared/src/rng/pcg32.ts";
-import { runBaiA, runBaiB, runSeedReplay } from "../packages/server/src/combat-trace.ts";
+import { runBaiA, runBaiB, runBaiBForBuild, runSeedReplay } from "../packages/server/src/combat-trace.ts";
 
 test("PCG32 same seed gives same sequence", () => {
   const a = new Pcg32("123456789");
@@ -9,6 +9,12 @@ test("PCG32 same seed gives same sequence", () => {
   for (let i = 0; i < 32; i += 1) {
     assert.equal(a.nextUint32(), b.nextUint32(), `step ${i}`);
   }
+});
+
+test("PCG32 matches the reference vector seed 42 stream 54", () => {
+  const rng = new Pcg32(42n, 54n);
+  assert.equal(rng.nextUint32(), 0xa15c02b7);
+  assert.equal(rng.nextUint32(), 0x7b47f409);
 });
 
 test("PCG32 different seed diverges", () => {
@@ -51,4 +57,12 @@ test("Bài B target is 13 vs 10 windows and heavy wins on HP", () => {
   assert.ok(heavy.playerHpAfter > fast.playerHpAfter);
   assert.equal(fast.windows[0].impactTick, 30);
   assert.equal(fast.windows.at(-1)?.impactTick, 186);
+});
+
+test("Bài B derives hit count from build damage", () => {
+  const fast = runBaiBForBuild({ targetHp: 600, base: 45, flat: 8, bp: 1000, def: 20, cycleTicks: 13, playerHp: 145, counterDamage: 10 });
+  const heavy = runBaiBForBuild({ targetHp: 600, base: 45, flat: 22, bp: 1000, def: 20, cycleTicks: 19, playerHp: 145, counterDamage: 10 });
+  assert.equal(fast.windows.length, 13);
+  assert.equal(heavy.windows.length, 10);
+  assert.ok(heavy.playerHpAfter > fast.playerHpAfter);
 });

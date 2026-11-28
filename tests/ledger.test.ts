@@ -16,11 +16,16 @@ function fillBag(ledger: Ledger, characterId: string) {
   }
 }
 
+function winRun(ledger: Ledger) {
+  const run = ledger.startArena("c1", "reward");
+  ledger.finishArena(run.id, "WON");
+  return run;
+}
+
 test("full bag keeps reward in pending and claim is idempotent", () => {
   const { ledger, session } = setup();
   fillBag(ledger, "c1");
-  const run = ledger.startArena("c1", "reward");
-  ledger.finishArena(run.id, "WON");
+  const run = winRun(ledger);
   const character = ledger.characters.get("c1")!;
   const first = ledger.claimReward({
     characterId: "c1",
@@ -29,12 +34,14 @@ test("full bag keeps reward in pending and claim is idempotent", () => {
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
   });
   assert.equal(first.ok, true);
   assert.equal(first.result?.pending, 1);
   assert.equal(first.result?.placed, 0);
   assert.equal(character.balances.coin_locked, 50);
   const coinsAfterFirst = character.balances.coin_locked;
+  const revisionAfterFirst = character.revision;
 
   const retry = ledger.claimReward({
     characterId: "c1",
@@ -43,10 +50,41 @@ test("full bag keeps reward in pending and claim is idempotent", () => {
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: 0,
+    configVersion: CONFIG_VERSION,
   });
   assert.equal(retry.ok, true);
   assert.equal(retry.replayed, true);
   assert.equal(character.balances.coin_locked, coinsAfterFirst);
+  assert.equal(character.revision, revisionAfterFirst);
+});
+
+test("old session cannot replay a request after takeover", () => {
+  const { ledger, session } = setup();
+  const run = winRun(ledger);
+  const character = ledger.characters.get("c1")!;
+  const first = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    sourceKey: run.id,
+    requestId: "req-1",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(first.ok, true);
+
+  ledger.login("c1", "s2", 200);
+  const stale = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    sourceKey: run.id,
+    requestId: "req-1",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(stale.ok, false);
+  assert.equal(stale.error, "SESSION_INVALID");
 });
 
 test("retry with same request id and different hash conflicts", () => {
@@ -81,7 +119,7 @@ test("retry with same request id and different hash conflicts", () => {
   assert.equal(character.balances.coin_locked, 1);
 });
 
-test("revision mismatch does not charge", () => {
+test("revision mismatch does not charge and asks reload", () => {
   const { ledger, session } = setup();
   const character = ledger.characters.get("c1")!;
   const result = ledger.applyRpc({
@@ -99,34 +137,32 @@ test("revision mismatch does not charge", () => {
   });
   assert.equal(result.ok, false);
   assert.equal(result.error, "REVISION_MISMATCH");
+  assert.equal(result.reloadRequired, true);
   assert.equal(character.balances.coin_locked, 0);
 });
 
-test("config mismatch does not mutate", () => {
+test("claim rejects wrong config without mutating", () => {
   const { ledger, session } = setup();
+  const run = winRun(ledger);
   const character = ledger.characters.get("c1")!;
-  const result = ledger.applyRpc({
+  const result = ledger.claimReward({
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    sourceKey: run.id,
     requestId: "req-cfg",
-    contentHash: "h",
     expectedRevision: character.revision,
     configVersion: "content-9.9.9",
-    apply: (state) => {
-      state.balances.tp_locked += 1;
-      return { ok: true };
-    },
   });
   assert.equal(result.ok, false);
   assert.equal(result.error, "CONFIG_MISMATCH");
-  assert.equal(character.balances.tp_locked, 0);
+  assert.equal(result.reloadRequired, true);
+  assert.equal(character.balances.coin_locked, 0);
 });
 
 test("takeover invalidates old session and claim once", () => {
   const { ledger, session } = setup();
-  const run = ledger.startArena("c1", "reward");
-  ledger.finishArena(run.id, "WON");
+  const run = winRun(ledger);
   const character = ledger.characters.get("c1")!;
   const newer = ledger.login("c1", "s2", 200);
   assert.equal(newer.generation, session.generation + 1);
@@ -138,6 +174,7 @@ test("takeover invalidates old session and claim once", () => {
     sourceKey: run.id,
     requestId: "req-old",
     expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
   });
   assert.equal(oldSession.error, "SESSION_INVALID");
 
@@ -148,6 +185,7 @@ test("takeover invalidates old session and claim once", () => {
     sourceKey: run.id,
     requestId: "req-new",
     expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
   });
   assert.equal(fresh.ok, true);
   assert.equal(character.balances.coin_locked, 50);
@@ -159,9 +197,42 @@ test("takeover invalidates old session and claim once", () => {
     sourceKey: run.id,
     requestId: "req-new-2",
     expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
   });
   assert.equal(again.ok, true);
+  assert.equal(again.replayed, true);
   assert.equal(character.balances.coin_locked, 50);
+});
+
+test("lease expiry and logout follow the owner", () => {
+  const { ledger, session } = setup();
+  const run = winRun(ledger);
+  const character = ledger.characters.get("c1")!;
+  const expired = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 1000,
+    sourceKey: run.id,
+    requestId: "req-expired",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(expired.error, "SESSION_INVALID");
+
+  const newer = ledger.login("c1", "s2", 1100);
+  assert.equal(ledger.logout("c1", "s1", session.generation), false);
+  const stillValid = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s2",
+    generation: newer.generation,
+    tick: 1100,
+    sourceKey: run.id,
+    requestId: "req-valid",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(stillValid.ok, true);
 });
 
 test("one RUNNING per character and control has no reward", () => {
@@ -173,55 +244,137 @@ test("one RUNNING per character and control has no reward", () => {
   assert.equal(ledger.characters.get("c1")!.firstArenaWin, false);
 });
 
-test("pity is per item slot and guaranteed item does not change it", () => {
+test("pity is per item slot, capped and untouched by first win", () => {
   const { ledger } = setup();
-  ledger.recordPity("c1", "weapon", false);
-  ledger.recordPity("c1", "weapon", false);
+  for (let index = 0; index < 4; index += 1) ledger.recordPity("c1", "weapon", false);
+  assert.equal(ledger.getPity("c1", "weapon")?.misses, 2);
   assert.equal(ledger.getPity("c1", "weapon")?.guaranteedNext, true);
   assert.equal(ledger.getPity("c1", "armor"), undefined);
 
-  const run = ledger.startArena("c1", "reward");
-  ledger.finishArena(run.id, "WON");
+  winRun(ledger);
   assert.equal(ledger.getPity("c1", "weapon")?.misses, 2);
   assert.equal(ledger.getPity("c1", "weapon")?.guaranteedNext, true);
 
-  ledger.recordPity("c1", "weapon", true);
+  const drop = ledger.rollDrop("c1", "weapon");
+  assert.equal(drop.hit, true);
+  assert.ok(drop.itemId);
   assert.equal(ledger.getPity("c1", "weapon")?.misses, 0);
-  assert.equal(ledger.getPity("c1", "weapon")?.guaranteedNext, false);
 });
 
 test("first win bonus does not repeat on later wins", () => {
   const { ledger } = setup();
-  const firstRun = ledger.startArena("c1", "reward");
-  ledger.finishArena(firstRun.id, "WON");
+  const firstRun = winRun(ledger);
   const firstClaim = ledger.findClaim("c1", firstRun.id)!;
   assert.equal(firstClaim.coins, 50);
   assert.equal(firstClaim.itemIds.length, 1);
 
-  const secondRun = ledger.startArena("c1", "reward");
-  ledger.finishArena(secondRun.id, "WON");
+  const secondRun = winRun(ledger);
   const secondClaim = ledger.findClaim("c1", secondRun.id)!;
   assert.equal(secondClaim.coins, 0);
-  assert.equal(secondClaim.itemIds.length, 0);
   assert.equal(ledger.characters.get("c1")!.firstArenaWin, true);
 });
 
-test("reconcile reports balances and locations", () => {
+test("duplicate bag slot is rejected", () => {
   const { ledger } = setup();
+  ledger.addItem({ ownerId: "c1", location: "bag", slot: 0, templateId: "a" });
+  assert.throws(
+    () => ledger.addItem({ ownerId: "c1", location: "bag", slot: 0, templateId: "b" }),
+    /SLOT_OCCUPIED/,
+  );
+});
+
+test("pending moves to bag when a slot opens", () => {
+  const { ledger, session } = setup();
   fillBag(ledger, "c1");
-  const run = ledger.startArena("c1", "reward");
-  ledger.finishArena(run.id, "WON");
+  const run = winRun(ledger);
+  const character = ledger.characters.get("c1")!;
+  const claim = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    sourceKey: run.id,
+    requestId: "req-claim",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(claim.result?.pending, 1);
+  const pendingItem = [...ledger.items.values()].find((item) => item.location === "pending")!;
+  const bagItem = [...ledger.items.values()].find((item) => item.ownerId === "c1" && item.location === "bag")!;
+  ledger.items.delete(bagItem.id);
+  const moved = ledger.movePendingToBag({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    itemId: pendingItem.id,
+    requestId: "req-move",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(moved.ok, true);
+  assert.equal(moved.result?.placed, true);
+  assert.equal(pendingItem.location, "bag");
+});
+
+test("arena RPC validates session and revision", () => {
+  const { ledger, session } = setup();
+  const character = ledger.characters.get("c1")!;
+  const started = ledger.startArenaRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    requestId: "req-start",
+    contentHash: "start",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+    mode: "reward",
+  });
+  assert.equal(started.ok, true);
+  assert.ok(started.result?.id);
+
+  const finished = ledger.finishArenaRpc(started.result!.id, "WON", {
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    requestId: "req-finish",
+    contentHash: "finish",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(finished.ok, true);
+  assert.equal(ledger.findClaim("c1", started.result!.id)?.coins, 50);
+
+  ledger.login("c1", "s2", 200);
+  const stale = ledger.startArenaRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    requestId: "req-stale",
+    contentHash: "stale",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+    mode: "reward",
+  });
+  assert.equal(stale.error, "SESSION_INVALID");
+});
+
+test("reconcile matches ledger entries", () => {
+  const { ledger, session } = setup();
+  fillBag(ledger, "c1");
+  const run = winRun(ledger);
   const character = ledger.characters.get("c1")!;
   ledger.claimReward({
     characterId: "c1",
     sessionId: "s1",
-    generation: 1,
+    generation: session.generation,
     sourceKey: run.id,
     requestId: "req-reconcile",
     expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
   });
   const state = ledger.reconcile("c1");
   assert.equal(state.balances.coin_locked, 50);
+  assert.equal(state.ledger.coin_locked, 50);
+  assert.equal(state.balanced, true);
   assert.equal(state.bag, 24);
   assert.equal(state.pending, 1);
   assert.equal(state.claimed, 1);

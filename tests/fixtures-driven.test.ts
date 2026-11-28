@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { fixture } from "./helpers.ts";
+import { firstRegenTick, inCombat, potionHeal, potionWindow } from "../packages/shared/src/rules/regen.ts";
+import { pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
+import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, staminaRegen } from "../packages/shared/src/rules/stats.ts";
+import { durabilityAfterHits } from "../packages/shared/src/rules/durability.ts";
+import { levelForExp, potentialPoints } from "../packages/shared/src/rules/progress.ts";
+import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, rerollPrice } from "../packages/shared/src/rules/economy.ts";
+
+test("regen fixture canonical timeline", () => {
+  const data = fixture<any>("regen.v0.1.json");
+  const scenario = data.scenarios.find((item: any) => item.id === "REGEN-CANON-T200");
+  for (const check of scenario.checks) {
+    assert.equal(inCombat(check.tick, 200), check.inCombat, `combat ${check.tick}`);
+    const scheduled = check.tick >= 360 && (check.tick - 360) % 20 === 0;
+    assert.equal(scheduled, check.regenApplied, `regen ${check.tick}`);
+  }
+  assert.equal(firstRegenTick(200), 360);
+});
+
+test("potion fixture window and heal", () => {
+  const data = fixture<any>("regen.v0.1.json");
+  const scenario = data.scenarios.find((item: any) => item.id === "POTION-CANON");
+  assert.deepEqual(potionWindow(scenario.use.tick), { startTick: 101, endTick: 160 });
+  assert.equal(potionHeal(85, 145, 60), 145);
+  assert.equal(scenario.expected.totalHeal, 60);
+});
+
+test("links fixture weapon and pair cases", () => {
+  const data = fixture<any>("links.v0.2.json");
+  for (const item of data.weaponHiddenLine1) {
+    assert.equal(weaponLine1Active("Thủy", item.input.weaponElement), item.expected.active, item.id);
+  }
+  for (const item of data.weaponHiddenLine2) {
+    assert.equal(
+      weaponLine2Active(item.input.heartMirrorFunctional, item.input.heartMirrorElement, "Thủy"),
+      item.expected.active,
+      item.id,
+    );
+  }
+  for (const item of data.pairActivationCases) {
+    if (item.input.previousPairValidMatchingItems === undefined || item.expected.line1 === undefined) continue;
+    assert.deepEqual(pairLines(item.input.previousPairValidMatchingItems), {
+      line1: item.expected.line1,
+      line2: item.expected.line2,
+    }, item.id);
+  }
+});
+
+test("stats fixture clamp, caps and stamina", () => {
+  const data = fixture<any>("stats.v0.1.json");
+  for (const item of data.clampFormula.cases) {
+    assert.equal(
+      clampStat(item.input.base, [item.input.sumFlat], [item.input.sumPct], item.input.min, item.input.max),
+      item.expected,
+      item.id,
+    );
+  }
+  assert.equal(capResistance(90), 75);
+  assert.equal(capResistance(-60), -50);
+  assert.equal(capAttackSpeed(250), 200);
+  assert.equal(capEffectDurationReduction(90), 80);
+  for (const item of data.stamina.cases) {
+    assert.equal(
+      staminaRegen(item.input.current, Boolean(item.input.chilled), item.input.remainder ?? 0).value,
+      item.expected,
+      item.id,
+    );
+  }
+});
+
+test("durability fixture cases", () => {
+  const data = fixture<any>("durability.v0.1.json");
+  const byId = new Map(data.cases.map((item: any) => [item.id, item]));
+  assert.equal(durabilityAfterHits(100, 10), (byId.get("DUR-WEAPON-10-LANDED") as any).expected.durabilityAfter);
+  assert.equal(durabilityAfterHits(100, 9), (byId.get("DUR-WEAPON-9-LANDED") as any).expected.durabilityAfter);
+  assert.equal(durabilityAfterHits(100, 100), (byId.get("DUR-WEAPON-100-LANDED") as any).expected.durabilityAfter);
+  assert.equal(durabilityAfterHits(1, 10), 0);
+});
+
+test("progress fixture checkpoints", () => {
+  const data = fixture<any>("progress.v0.1.json");
+  for (const item of data.checkpoints) {
+    assert.equal(levelForExp(item.cumulativeExp), item.level, item.id);
+    assert.equal(potentialPoints(item.level), item.potentialPoints, item.id);
+  }
+});
+
+test("economy and reroll fixtures", () => {
+  const economy = fixture<any>("economy.v0.1.json");
+  const reroll = fixture<any>("reroll.v0.1.json");
+  for (const item of reroll.prices) {
+    assert.deepEqual(rerollPrice(item.rerollCount), { tp: item.tp, coin: item.coin }, `reroll ${item.rerollCount}`);
+  }
+  assert.equal(EXPECTED_ITEMS_PER_ATTEMPT, economy.lootModel.expectedItemsPerAttempt);
+  assert.equal(firstWinAffordable(), true);
+});

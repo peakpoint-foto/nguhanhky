@@ -1,4 +1,5 @@
-import { CONFIG_VERSION, DURABILITY, FIRST_WIN } from "../../shared/src/content/index.ts";
+import { CONFIG_VERSION, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
+import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
 
 export type Currency = "coin_locked" | "coin_open" | "tp_locked" | "tp_open";
 export type ItemLocation = "bag" | "equip" | "pending";
@@ -59,17 +60,30 @@ export interface OperationState {
   revision: number;
 }
 
+export interface LedgerEntryState {
+  characterId: string;
+  asset: string;
+  delta: number;
+  source: string;
+  sink: string;
+  refOperationId?: string;
+  revision: number;
+}
+
 export interface RpcResult<T> {
   ok: boolean;
   result?: T;
   error?: string;
   replayed?: boolean;
+  reloadRequired?: boolean;
+  revision?: number;
 }
 
 export interface RpcInput<T> {
   characterId: string;
   sessionId: string;
   generation: number;
+  tick?: number;
   requestId: string;
   contentHash: string;
   expectedRevision: number;
@@ -77,11 +91,40 @@ export interface RpcInput<T> {
   apply: (character: CharacterState) => T;
 }
 
+export interface ClaimInput {
+  characterId: string;
+  sessionId: string;
+  generation: number;
+  tick?: number;
+  sourceKey: string;
+  requestId: string;
+  expectedRevision: number;
+  configVersion: string;
+}
+
 export interface ClaimResult {
   claimId: string;
   coins: number;
   placed: number;
   pending: number;
+}
+
+export interface ArenaRpcInput {
+  characterId: string;
+  sessionId: string;
+  generation: number;
+  tick?: number;
+  requestId: string;
+  contentHash: string;
+  expectedRevision: number;
+  configVersion: string;
+  mode: RunMode;
+}
+
+export interface DropResult {
+  hit: boolean;
+  itemId?: string;
+  itemSlot: string;
 }
 
 const BAG_SIZE = 24;
@@ -94,7 +137,13 @@ export class Ledger {
   readonly runs = new Map<string, ArenaRunState>();
   readonly pity = new Map<string, PityState>();
   readonly operations = new Map<string, OperationState>();
+  readonly entries: LedgerEntryState[] = [];
   private sequence = 0;
+  private readonly lootRng: Pcg32;
+
+  constructor(lootSeed = "loot-seed") {
+    this.lootRng = new Pcg32(lootSeed, 3n);
+  }
 
   createCharacter(id: string, balances: Partial<Record<Currency, number>> = {}): CharacterState {
     const character: CharacterState = {
@@ -117,6 +166,12 @@ export class Ledger {
   }
 
   addItem(input: Omit<ItemState, "id" | "locked" | "durability"> & Partial<Pick<ItemState, "id" | "locked" | "durability">>): ItemState {
+    if (input.location === "bag" || input.location === "equip") {
+      const existing = [...this.items.values()].find(
+        (item) => item.ownerId === input.ownerId && item.location === input.location && item.slot === input.slot,
+      );
+      if (existing) throw new Error("SLOT_OCCUPIED");
+    }
     const item: ItemState = {
       id: input.id ?? this.nextId("item"),
       ownerId: input.ownerId,
@@ -140,7 +195,20 @@ export class Ledger {
     return { generation: character.leaseGeneration, owner: sessionId };
   }
 
+  logout(characterId: string, sessionId: string, generation: number): boolean {
+    const character = this.requireCharacter(characterId);
+    if (character.sessionOwner !== sessionId || character.leaseGeneration !== generation) return false;
+    character.sessionOwner = null;
+    character.leaseUntilTick = 0;
+    return true;
+  }
+
   applyRpc<T>(input: RpcInput<T>): RpcResult<T> {
+    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation, input.tick);
+    if (sessionError) {
+      return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
+    }
+
     const operationKey = `${input.characterId}:${input.requestId}`;
     const existing = this.operations.get(operationKey);
     if (existing) {
@@ -150,15 +218,22 @@ export class Ledger {
       return { ok: true, result: existing.result as T, replayed: true };
     }
 
-    const character = this.characters.get(input.characterId);
-    if (!character) return { ok: false, error: "CHARACTER_NOT_FOUND" };
-    if (character.sessionOwner !== input.sessionId || character.leaseGeneration !== input.generation) {
-      return { ok: false, error: "SESSION_INVALID" };
+    const character = this.requireCharacter(input.characterId);
+    if (input.configVersion !== CONFIG_VERSION) {
+      return { ok: false, error: "CONFIG_MISMATCH", reloadRequired: true, revision: character.revision };
     }
-    if (input.configVersion !== CONFIG_VERSION) return { ok: false, error: "CONFIG_MISMATCH" };
-    if (character.revision !== input.expectedRevision) return { ok: false, error: "REVISION_MISMATCH" };
+    if (character.revision !== input.expectedRevision) {
+      return { ok: false, error: "REVISION_MISMATCH", reloadRequired: true, revision: character.revision };
+    }
 
-    const result = input.apply(character);
+    const snapshot = this.snapshotState();
+    let result: T;
+    try {
+      result = input.apply(character);
+    } catch (error) {
+      this.restoreState(snapshot);
+      throw error;
+    }
     character.revision += 1;
     this.operations.set(operationKey, {
       characterId: input.characterId,
@@ -167,15 +242,12 @@ export class Ledger {
       result,
       revision: character.revision,
     });
-    return { ok: true, result };
+    return { ok: true, result, revision: character.revision };
   }
 
   startArena(characterId: string, mode: RunMode): ArenaRunState {
-    const character = this.requireCharacter(characterId);
-    const running = [...this.runs.values()].find(
-      (run) => run.characterId === characterId && run.state === "RUNNING",
-    );
-    if (running) throw new Error("RUN_ALREADY_RUNNING");
+    this.requireCharacter(characterId);
+    if (this.getRunning(characterId)) throw new Error("RUN_ALREADY_RUNNING");
     const run: ArenaRunState = {
       id: this.nextId("run"),
       characterId,
@@ -183,8 +255,21 @@ export class Ledger {
       state: "RUNNING",
     };
     this.runs.set(run.id, run);
-    character.revision += 1;
     return run;
+  }
+
+  startArenaRpc(input: ArenaRpcInput): RpcResult<ArenaRunState> {
+    return this.applyRpc({
+      characterId: input.characterId,
+      sessionId: input.sessionId,
+      generation: input.generation,
+      tick: input.tick,
+      requestId: input.requestId,
+      contentHash: input.contentHash,
+      expectedRevision: input.expectedRevision,
+      configVersion: input.configVersion,
+      apply: () => this.startArena(input.characterId, input.mode),
+    });
   }
 
   finishArena(runId: string, outcome: Exclude<RunState, "RUNNING">): ArenaRunState {
@@ -192,33 +277,79 @@ export class Ledger {
     if (!run) throw new Error("RUN_NOT_FOUND");
     if (run.state !== "RUNNING") throw new Error("RUN_NOT_RUNNING");
     run.state = outcome;
-    const character = this.requireCharacter(run.characterId);
-    character.revision += 1;
     if (run.mode === "reward" && outcome === "WON") {
       this.createRewardClaim(run);
     }
     return run;
   }
 
-  claimReward(input: {
-    characterId: string;
-    sessionId: string;
-    generation: number;
-    sourceKey: string;
-    requestId: string;
-    expectedRevision: number;
-  }): RpcResult<ClaimResult> {
-    const claim = this.findClaim(input.characterId, input.sourceKey);
-    if (!claim) return { ok: false, error: "CLAIM_NOT_FOUND" };
+  finishArenaRpc(runId: string, outcome: Exclude<RunState, "RUNNING">, input: Omit<ArenaRpcInput, "mode">): RpcResult<ArenaRunState> {
     return this.applyRpc({
       characterId: input.characterId,
       sessionId: input.sessionId,
       generation: input.generation,
+      tick: input.tick,
+      requestId: input.requestId,
+      contentHash: input.contentHash,
+      expectedRevision: input.expectedRevision,
+      configVersion: input.configVersion,
+      apply: () => this.finishArena(runId, outcome),
+    });
+  }
+
+  claimReward(input: ClaimInput): RpcResult<ClaimResult> {
+    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation, input.tick);
+    if (sessionError) {
+      return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
+    }
+    const claim = this.findClaim(input.characterId, input.sourceKey);
+    if (!claim) return { ok: false, error: "CLAIM_NOT_FOUND" };
+    if (claim.status === "claimed") {
+      return { ok: true, result: claim.result as ClaimResult, replayed: true };
+    }
+    return this.applyRpc({
+      characterId: input.characterId,
+      sessionId: input.sessionId,
+      generation: input.generation,
+      tick: input.tick,
       requestId: input.requestId,
       contentHash: `claim:${input.sourceKey}`,
       expectedRevision: input.expectedRevision,
-      configVersion: CONFIG_VERSION,
+      configVersion: input.configVersion,
       apply: (character) => this.applyClaim(character, claim),
+    });
+  }
+
+  movePendingToBag(input: {
+    characterId: string;
+    sessionId: string;
+    generation: number;
+    tick?: number;
+    itemId: string;
+    requestId: string;
+    expectedRevision: number;
+    configVersion: string;
+  }): RpcResult<{ placed: boolean; slot?: number }> {
+    return this.applyRpc({
+      characterId: input.characterId,
+      sessionId: input.sessionId,
+      generation: input.generation,
+      tick: input.tick,
+      requestId: input.requestId,
+      contentHash: `move:${input.itemId}`,
+      expectedRevision: input.expectedRevision,
+      configVersion: input.configVersion,
+      apply: (character) => {
+        const item = this.items.get(input.itemId);
+        if (!item || item.ownerId !== character.id || item.location !== "pending") {
+          throw new Error("ITEM_NOT_PENDING");
+        }
+        const slot = this.firstFreeBagSlot(character.id);
+        if (slot === null) return { placed: false };
+        item.location = "bag";
+        item.slot = slot;
+        return { placed: true, slot };
+      },
     });
   }
 
@@ -229,11 +360,40 @@ export class Ledger {
       current.misses = 0;
       current.guaranteedNext = false;
     } else {
-      current.misses += 1;
-      current.guaranteedNext = current.misses >= 2;
+      current.misses = Math.min(DROP.guaranteeAfterMisses, current.misses + 1);
+      current.guaranteedNext = current.misses >= DROP.guaranteeAfterMisses;
     }
     this.pity.set(key, current);
     return current;
+  }
+
+  rollDrop(characterId: string, itemSlot: string): DropResult {
+    const pity = this.getPity(characterId, itemSlot);
+    const guaranteed = pity?.guaranteedNext ?? false;
+    const hit = guaranteed || this.lootRng.nextFloat() < DROP.pDropPerAttempt;
+    if (!hit) {
+      this.recordPity(characterId, itemSlot, false);
+      return { hit: false, itemSlot };
+    }
+    const item = this.addItem({
+      ownerId: characterId,
+      location: "pending",
+      slot: 0,
+      templateId: `tier1_${itemSlot}`,
+    });
+    this.recordPity(characterId, itemSlot, true);
+    return { hit: true, itemId: item.id, itemSlot };
+  }
+
+  pickRewardSlot(): string {
+    const slots = Object.entries(DROP.slotWeights);
+    const roll = this.lootRng.nextFloat();
+    let cumulative = 0;
+    for (const [slot, weight] of slots) {
+      cumulative += weight;
+      if (roll < cumulative) return slot;
+    }
+    return slots[slots.length - 1][0];
   }
 
   getPity(characterId: string, itemSlot: string): PityState | undefined {
@@ -252,11 +412,32 @@ export class Ledger {
     );
   }
 
-  reconcile(characterId: string): { balances: Record<Currency, number>; bag: number; pending: number; claimed: number } {
+  recordEntry(input: Omit<LedgerEntryState, "revision"> & { revision?: number }): void {
+    this.entries.push({ ...input, revision: input.revision ?? 0 });
+  }
+
+  reconcile(characterId: string): {
+    balances: Record<Currency, number>;
+    ledger: Record<Currency, number>;
+    balanced: boolean;
+    bag: number;
+    pending: number;
+    claimed: number;
+  } {
     const character = this.requireCharacter(characterId);
     const owned = [...this.items.values()].filter((item) => item.ownerId === characterId);
+    const ledger: Record<Currency, number> = { coin_locked: 0, coin_open: 0, tp_locked: 0, tp_open: 0 };
+    for (const entry of this.entries) {
+      if (entry.characterId !== characterId) continue;
+      if (entry.asset in ledger) ledger[entry.asset as Currency] += entry.delta;
+    }
+    const balanced = (Object.keys(character.balances) as Currency[]).every(
+      (currency) => character.balances[currency] === ledger[currency],
+    );
     return {
       balances: { ...character.balances },
+      ledger,
+      balanced,
       bag: owned.filter((item) => item.location === "bag" || item.location === "equip").length,
       pending: owned.filter((item) => item.location === "pending").length,
       claimed: [...this.claims.values()].filter(
@@ -270,16 +451,24 @@ export class Ledger {
     if (existing) return existing;
     const character = this.requireCharacter(run.characterId);
     const isFirstWin = !character.firstArenaWin;
-    const item = isFirstWin
-      ? this.addItem({
-          ownerId: run.characterId,
-          location: "pending",
-          slot: 0,
-          templateId: "tier1_weapon",
-        })
-      : null;
-    const coins = isFirstWin ? FIRST_WIN.coin : 0;
-    const itemIds = item ? [item.id] : [];
+    let itemIds: string[] = [];
+    let coins = 0;
+    if (isFirstWin) {
+      const slot = this.pickRewardSlot();
+      const item = this.addItem({
+        ownerId: run.characterId,
+        location: "pending",
+        slot: 0,
+        templateId: `tier1_${slot}`,
+      });
+      itemIds = [item.id];
+      coins = FIRST_WIN.coin;
+      character.firstArenaWin = true;
+    } else {
+      const slot = this.pickRewardSlot();
+      const drop = this.rollDrop(run.characterId, slot);
+      if (drop.itemId) itemIds = [drop.itemId];
+    }
     const claim: RewardClaimState = {
       id: this.nextId("claim"),
       characterId: run.characterId,
@@ -289,16 +478,23 @@ export class Ledger {
       itemIds,
       result: { coins, itemIds },
     };
-    if (isFirstWin) character.firstArenaWin = true;
     this.claims.set(claim.id, claim);
     return claim;
   }
 
   private applyClaim(character: CharacterState, claim: RewardClaimState): ClaimResult {
-    if (claim.status === "claimed") {
-      return claim.result as ClaimResult;
-    }
+    if (claim.status === "claimed") return claim.result as ClaimResult;
     character.balances.coin_locked += claim.coins;
+    if (claim.coins !== 0) {
+      this.recordEntry({
+        characterId: character.id,
+        asset: "coin_locked",
+        delta: claim.coins,
+        source: "reward_claim",
+        sink: "claim",
+        revision: character.revision,
+      });
+    }
     let placed = 0;
     let pending = 0;
     for (const itemId of claim.itemIds) {
@@ -322,12 +518,20 @@ export class Ledger {
   private firstFreeBagSlot(characterId: string): number | null {
     const used = new Set(
       [...this.items.values()]
-        .filter((item) => item.ownerId === characterId && (item.location === "bag" || item.location === "equip"))
-        .map((item) => (item.location === "bag" ? item.slot : -1)),
+        .filter((item) => item.ownerId === characterId && item.location === "bag")
+        .map((item) => item.slot),
     );
     for (let slot = 0; slot < BAG_SIZE; slot += 1) {
       if (!used.has(slot)) return slot;
     }
+    return null;
+  }
+
+  private sessionError(characterId: string, sessionId: string, generation: number, tick?: number): string | null {
+    const character = this.characters.get(characterId);
+    if (!character) return "CHARACTER_NOT_FOUND";
+    if (character.sessionOwner !== sessionId || character.leaseGeneration !== generation) return "SESSION_INVALID";
+    if (tick !== undefined && character.leaseUntilTick < tick) return "SESSION_INVALID";
     return null;
   }
 
@@ -340,5 +544,28 @@ export class Ledger {
   private nextId(prefix: string): string {
     this.sequence += 1;
     return `${prefix}-${this.sequence}`;
+  }
+
+  private snapshotState() {
+    return {
+      characters: structuredClone(this.characters),
+      items: structuredClone(this.items),
+      claims: structuredClone(this.claims),
+      runs: structuredClone(this.runs),
+      pity: structuredClone(this.pity),
+    };
+  }
+
+  private restoreState(snapshot: ReturnType<Ledger["snapshotState"]>): void {
+    this.replaceMap(this.characters, snapshot.characters);
+    this.replaceMap(this.items, snapshot.items);
+    this.replaceMap(this.claims, snapshot.claims);
+    this.replaceMap(this.runs, snapshot.runs);
+    this.replaceMap(this.pity, snapshot.pity);
+  }
+
+  private replaceMap<K, V>(target: Map<K, V>, source: Map<K, V>): void {
+    target.clear();
+    for (const [key, value] of source) target.set(key, value);
   }
 }

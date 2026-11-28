@@ -87,6 +87,21 @@ export function runBaiB(input: BaiBInput): BaiBResult {
   return { ...body, hash: hashObject(body) };
 }
 
+export interface BaiBBuildInput extends BaiAInput {
+  playerHp: number;
+  counterDamage: number;
+}
+
+export function runBaiBForBuild(input: BaiBBuildInput): BaiBResult {
+  const baiA = runBaiA(input);
+  return runBaiB({
+    hitCount: baiA.hitCount,
+    cycleTicks: input.cycleTicks,
+    playerHp: input.playerHp,
+    counterDamage: input.counterDamage,
+  });
+}
+
 export interface SeedReplay {
   seed: string;
   values: number[];

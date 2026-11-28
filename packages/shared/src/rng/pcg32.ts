@@ -15,9 +15,10 @@ export class Pcg32 {
   }
 
   nextUint32(): number {
-    this.state = (this.state * MULTIPLIER + this.increment) & MASK64;
-    const xorshifted = Number(((this.state >> 18n) ^ this.state) >> 27n) >>> 0;
-    const rot = Number(this.state >> 59n);
+    const oldState = this.state;
+    this.state = (oldState * MULTIPLIER + this.increment) & MASK64;
+    const xorshifted = Number(((oldState >> 18n) ^ oldState) >> 27n) >>> 0;
+    const rot = Number(oldState >> 59n);
     return ((xorshifted >>> rot) | (xorshifted << ((-rot) & 31))) >>> 0;
   }
 
