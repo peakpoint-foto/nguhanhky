@@ -10,11 +10,23 @@ import {
   decodePacket,
   encodeActionResult,
   encodeCombatEvent,
+  encodeItemResult,
   encodePong,
   encodeSnapshotDelta,
   encodeWelcome,
   type EntitySnapshot,
+  type ItemRpc,
 } from "../../shared/src/protocol/codec.ts";
+import { CONFIG_VERSION_FULL } from "../../shared/src/content/index.ts";
+import type {
+  RepairApplyInput,
+  RepairApplyResponse,
+  RepairPreviewResponse,
+  RerollApplyInput,
+  RerollApplyResponse,
+  RerollPreviewInput,
+  RerollPreviewResponse,
+} from "./postgres-ownership.ts";
 
 export interface GatewayOptions {
   autoTick?: boolean;
@@ -27,6 +39,21 @@ interface ClientState {
   sessionId: string;
   lastMoveSeq: number;
   lastResolvedMoveSeq: number;
+  itemQueue: Promise<void>;
+}
+
+export interface ItemRpcStore {
+  previewReroll(input: RerollPreviewInput): Promise<RerollPreviewResponse>;
+  applyReroll(input: RerollApplyInput): Promise<RerollApplyResponse>;
+  previewRepair(input: RerollPreviewInput): Promise<RepairPreviewResponse>;
+  applyRepair(input: RepairApplyInput): Promise<RepairApplyResponse>;
+}
+
+export interface ItemBinding {
+  store: ItemRpcStore;
+  characterId: string;
+  sessionId: string;
+  generation: number;
 }
 
 const SPAWN_X = 2048;
@@ -37,6 +64,7 @@ export class GameGateway {
   readonly combat: CombatSystem;
   readonly vitals = new VitalsSystem();
   readonly clients = new Map<number, ClientState>();
+  readonly bindings = new Map<number, ItemBinding>();
   private server?: WebSocketServer;
   private timer?: NodeJS.Timeout;
   private nextId = 1;
@@ -141,6 +169,7 @@ export class GameGateway {
       sessionId: `sess-${id}`,
       lastMoveSeq: 0,
       lastResolvedMoveSeq: 0,
+      itemQueue: Promise.resolve(),
     };
     this.clients.set(id, client);
     this.vitals.add(String(id), { hpMax: 145, manaMax: 100, hp: 145, mana: 100, potionHp: 5, potionMana: 5, clockStartTick: this.tick });
@@ -158,10 +187,16 @@ export class GameGateway {
       this.combat.entities.delete(id);
       this.combat.world.removeEntity(String(id));
       this.vitals.states.delete(String(id));
+      this.bindings.delete(id);
     });
     socket.on("error", () => {
       this.clients.delete(id);
     });
+  }
+
+  bindCharacter(clientId: number, binding: ItemBinding): void {
+    if (!this.clients.has(clientId)) throw new Error("CLIENT_NOT_FOUND");
+    this.bindings.set(clientId, binding);
   }
 
   private onMessage(client: ClientState, data: Buffer): void {
@@ -193,6 +228,17 @@ export class GameGateway {
       }));
       return;
     }
+    if (
+      packet.type === "PREVIEW_REROLL"
+      || packet.type === "APPLY_REROLL"
+      || packet.type === "PREVIEW_REPAIR"
+      || packet.type === "APPLY_REPAIR"
+    ) {
+      client.itemQueue = client.itemQueue
+        .then(() => this.processItemRpc(client, packet))
+        .catch(() => undefined);
+      return;
+    }
     if (packet.type === "DASH") {
       const result = this.combat.startDash(client.id, packet.dirQ / 10000);
       this.send(client, encodeActionResult({
@@ -201,6 +247,70 @@ export class GameGateway {
         outcome: result.ok ? 0 : 1,
       }));
     }
+  }
+
+  private async processItemRpc(client: ClientState, packet: ItemRpc): Promise<void> {
+    const binding = this.bindings.get(client.id);
+    const requestOpcode = opcodeForItemRpc(packet.type);
+    if (!binding) {
+      this.replyItem(client, packet, requestOpcode, false, { error: "CHARACTER_NOT_BOUND" }, 0);
+      return;
+    }
+    const base = {
+      characterId: binding.characterId,
+      sessionId: binding.sessionId,
+      generation: binding.generation,
+      itemId: packet.itemId,
+      affixIndex: packet.affixIndex,
+      expectedRevision: packet.expectedRevision,
+      configVersion: CONFIG_VERSION_FULL,
+    };
+    try {
+      if (packet.type === "PREVIEW_REROLL") {
+        const response = await binding.store.previewReroll(base);
+        this.replyItem(client, packet, requestOpcode, response.ok, response.preview ?? { error: response.error }, response.preview?.revision ?? 0);
+        return;
+      }
+      if (packet.type === "PREVIEW_REPAIR") {
+        const response = await binding.store.previewRepair(base);
+        this.replyItem(client, packet, requestOpcode, response.ok, response.preview ?? { error: response.error }, response.preview?.revision ?? 0);
+        return;
+      }
+      const requestId = `${binding.sessionId}:${packet.seq}`;
+      if (packet.type === "APPLY_REROLL") {
+        const response = await binding.store.applyReroll({ ...base, requestId, feeSource: packet.feeSource });
+        const payload = response.result ? { ...response.result, replayed: response.replayed ?? false } : { error: response.error, replayed: response.replayed ?? false };
+        this.replyItem(client, packet, requestOpcode, response.ok, payload, response.revision ?? 0);
+        return;
+      }
+      const response = await binding.store.applyRepair({ ...base, requestId, feeSource: packet.feeSource });
+      const payload = response.result ? { ...response.result, replayed: response.replayed ?? false } : { error: response.error, replayed: response.replayed ?? false };
+      this.replyItem(client, packet, requestOpcode, response.ok, payload, response.revision ?? 0);
+    } catch (error) {
+      this.replyItem(client, packet, requestOpcode, false, { error: "INTERNAL", detail: String(error) }, 0);
+    }
+  }
+
+  private replyItem(
+    client: ClientState,
+    packet: ItemRpc,
+    requestOpcode: number,
+    ok: boolean,
+    payload: unknown,
+    revision: number,
+  ): void {
+    this.send(client, encodeItemResult({
+      seq: packet.seq,
+      requestOpcode,
+      ok,
+      revision,
+      payload: JSON.stringify(payload ?? {}),
+    }));
+    this.send(client, encodeActionResult({
+      seq: packet.seq,
+      resolutionTick: this.tick,
+      outcome: ok ? 0 : 1,
+    }));
   }
 
   private snapshotFor(client: ClientState): Uint8Array {
@@ -241,6 +351,13 @@ export class GameGateway {
   private send(client: ClientState, bytes: Uint8Array): void {
     if (client.socket.readyState === 1) client.socket.send(bytes);
   }
+}
+
+function opcodeForItemRpc(type: ItemRpc["type"]): number {
+  if (type === "PREVIEW_REROLL") return OPCODE.PREVIEW_REROLL;
+  if (type === "APPLY_REROLL") return OPCODE.APPLY_REROLL;
+  if (type === "PREVIEW_REPAIR") return OPCODE.PREVIEW_REPAIR;
+  return OPCODE.APPLY_REPAIR;
 }
 
 function quantize(rad: number): number {

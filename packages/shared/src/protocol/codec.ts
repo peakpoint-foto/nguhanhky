@@ -3,6 +3,10 @@ export const OPCODE = {
   CAST_SKILL: 0x02,
   DASH: 0x03,
   PING: 0x04,
+  PREVIEW_REROLL: 0x05,
+  APPLY_REROLL: 0x06,
+  PREVIEW_REPAIR: 0x07,
+  APPLY_REPAIR: 0x08,
   WELCOME: 0x10,
   SNAPSHOT_DELTA: 0x11,
   TELEGRAPH_SPAWN: 0x12,
@@ -11,6 +15,7 @@ export const OPCODE = {
   TELEGRAPH_CANCEL: 0x15,
   ACTION_RESULT: 0x16,
   SNAPSHOT_FULL: 0x17,
+  ITEM_RESULT: 0x18,
 } as const;
 
 export const PROTOCOL_VERSION = 0x0201;
@@ -97,6 +102,26 @@ export interface ActionResult {
   outcome: number;
 }
 
+export type ItemRpcType = "PREVIEW_REROLL" | "APPLY_REROLL" | "PREVIEW_REPAIR" | "APPLY_REPAIR";
+
+export interface ItemRpc {
+  type: ItemRpcType;
+  seq: number;
+  itemId: string;
+  affixIndex: number;
+  expectedRevision: number;
+  feeSource: "locked" | "open";
+}
+
+export interface ItemResult {
+  type: "ITEM_RESULT";
+  seq: number;
+  requestOpcode: number;
+  ok: boolean;
+  revision: number;
+  payload: string;
+}
+
 export interface EntitySnapshot {
   entityId: number;
   x?: number;
@@ -142,6 +167,8 @@ export type Packet =
   | Pong
   | TelegraphCancel
   | ActionResult
+  | ItemRpc
+  | ItemResult
   | SnapshotDelta
   | SnapshotFull;
 
@@ -269,6 +296,40 @@ export function encodeActionResult(packet: Omit<ActionResult, "type">): Uint8Arr
   return bytes;
 }
 
+const ITEM_RPC_OPCODES: Record<ItemRpcType, number> = {
+  PREVIEW_REROLL: OPCODE.PREVIEW_REROLL,
+  APPLY_REROLL: OPCODE.APPLY_REROLL,
+  PREVIEW_REPAIR: OPCODE.PREVIEW_REPAIR,
+  APPLY_REPAIR: OPCODE.APPLY_REPAIR,
+};
+
+export function encodeItemRpc(packet: Omit<ItemRpc, "type"> & { type: ItemRpcType }): Uint8Array {
+  if (!/^[0-9a-f-]{36}$/i.test(packet.itemId)) throw new Error("INVALID_ITEM_ID");
+  const bytes = new Uint8Array(47);
+  const view = new DataView(bytes.buffer);
+  view.setUint8(0, ITEM_RPC_OPCODES[packet.type]);
+  view.setUint32(1, packet.seq, true);
+  for (let index = 0; index < 36; index += 1) view.setUint8(5 + index, packet.itemId.charCodeAt(index));
+  view.setUint8(41, packet.affixIndex);
+  view.setUint32(42, packet.expectedRevision, true);
+  view.setUint8(46, packet.feeSource === "open" ? 1 : 0);
+  return bytes;
+}
+
+export function encodeItemResult(packet: Omit<ItemResult, "type">): Uint8Array {
+  const payload = new TextEncoder().encode(packet.payload);
+  const bytes = new Uint8Array(13 + payload.length);
+  const view = new DataView(bytes.buffer);
+  view.setUint8(0, OPCODE.ITEM_RESULT);
+  view.setUint32(1, packet.seq, true);
+  view.setUint8(5, packet.requestOpcode);
+  view.setUint8(6, packet.ok ? 1 : 0);
+  view.setUint32(7, packet.revision, true);
+  view.setUint16(11, payload.length, true);
+  bytes.set(payload, 13);
+  return bytes;
+}
+
 export function encodeEntity(entity: EntitySnapshot): Uint8Array {
   let mask = 0;
   if (entity.x !== undefined && entity.y !== undefined) mask |= 1 << ENTITY_BITS.POSITION;
@@ -388,6 +449,22 @@ export function decodePacket(bytes: Uint8Array): Packet {
       return { type: "TELEGRAPH_CANCEL", castId: view.getUint32(1, true), serverTick: view.getUint32(5, true) };
     case OPCODE.ACTION_RESULT:
       return { type: "ACTION_RESULT", seq: view.getUint32(1, true), resolutionTick: view.getUint32(5, true), outcome: view.getUint8(9) };
+    case OPCODE.PREVIEW_REROLL:
+    case OPCODE.APPLY_REROLL:
+    case OPCODE.PREVIEW_REPAIR:
+    case OPCODE.APPLY_REPAIR:
+      return decodeItemRpc(bytes, view, opcode);
+    case OPCODE.ITEM_RESULT: {
+      const payloadLength = view.getUint16(11, true);
+      return {
+        type: "ITEM_RESULT",
+        seq: view.getUint32(1, true),
+        requestOpcode: view.getUint8(5),
+        ok: view.getUint8(6) === 1,
+        revision: view.getUint32(7, true),
+        payload: new TextDecoder().decode(bytes.subarray(13, 13 + payloadLength)),
+      };
+    }
     case OPCODE.SNAPSHOT_DELTA:
     case OPCODE.SNAPSHOT_FULL:
       return decodeSnapshot(bytes, view, opcode);
@@ -396,8 +473,7 @@ export function decodePacket(bytes: Uint8Array): Packet {
   }
 }
 
-export function decodeSnapshot(bytes: Uint8Array, view: DataView, opcode = view.getUint8(0)): SnapshotDelta | SnapshotFull {
-  const serverTick = view.getUint32(1, true);
+export function decodeSnapshot(bytes: Uint8Array, view: DataView, opcode = view.getUint8(0)): SnapshotDelta | SnapshotFull {  const serverTick = view.getUint32(1, true);
   const ackSeq = view.getUint32(5, true);
   const lastResolvedMoveSeq = view.getUint32(9, true);
   const count = view.getUint16(13, true);
@@ -483,4 +559,23 @@ function entityPayloadSize(entity: EntitySnapshot): number {
 function assertCoord(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > MAX_COORD) throw new Error(`INVALID_COORD:${value}`);
   return value;
+}
+
+function decodeItemRpc(bytes: Uint8Array, view: DataView, opcode: number): ItemRpc {
+  let itemId = "";
+  for (let index = 0; index < 36; index += 1) itemId += String.fromCharCode(view.getUint8(5 + index));
+  if (!/^[0-9a-f-]{36}$/i.test(itemId)) throw new Error("INVALID_ITEM_ID");
+  const type: ItemRpcType =
+    opcode === OPCODE.PREVIEW_REROLL ? "PREVIEW_REROLL"
+      : opcode === OPCODE.APPLY_REROLL ? "APPLY_REROLL"
+        : opcode === OPCODE.PREVIEW_REPAIR ? "PREVIEW_REPAIR"
+          : "APPLY_REPAIR";
+  return {
+    type,
+    seq: view.getUint32(1, true),
+    itemId,
+    affixIndex: view.getUint8(41),
+    expectedRevision: view.getUint32(42, true),
+    feeSource: view.getUint8(46) === 1 ? "open" : "locked",
+  };
 }
