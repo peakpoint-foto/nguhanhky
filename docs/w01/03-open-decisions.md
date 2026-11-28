@@ -23,12 +23,12 @@
 | D-14 | chặn | Bài B cần Alpha 1.0 |
 | D-15 | mở | Bộ mã lỗi RPC |
 | D-16 | mở | Bảng `ledger_entries` |
-| D-17 | **đã chốt** | Ô 64 WU, tile 96×48 (1,5×); còn Q-02b scale toàn bộ art |
+| D-17 | **đã chốt** | Ô 64 WU, tile 96×48 (1,5×); Q-02b chỉ tile |
 | D-18 | mở | RNG |
 | D-19 | một phần | Hồ sơ mạng đã có; còn máy/CI/DB |
 | D-20 | **đã chốt** | 0x0201, thêm bit 9/10 |
 | D-21 | mở | Định dạng configVersion |
-| D-22 | **đã chốt** | 96×48; Q-02b còn scale toàn bộ art 1,5× |
+| D-22 | **đã chốt** | 96×48; Q-02b chỉ tile, frame giữ cũ |
 | D-23 | **đã chốt** | Giữ `nhk.v1.2` |
 
 Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D-20, D-22, D-23 đã được dev chốt ngày 28/11/2026. Chỉ còn Q-02b (scale toàn bộ art 1,5×) và các mục cần đặc tả thay thế Alpha 1.0.
@@ -38,7 +38,7 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 | Mức | Quyết định | Chặn |
 | --- | --- | --- |
 | P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
-| P0 | Q-02b scale toàn bộ art 1,5× hay chỉ tile 96×48 | W03, art, ngân sách 4 MB |
+| P1 | Q-02b đã chốt chỉ tile; kiểm lại tỉ lệ hiển thị khi dựng map | W03, art |
 | P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
 | P1 | D-18, D-19 | W01 exit |
 | P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
@@ -427,7 +427,7 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-22 · Tile 96×48 và phép chiếu
 
-**Đã chốt 28/11/2026:** tile **96×48 px** (1,5×), giữ lưới pixel nguyên. Còn **Q-02b**: có scale toàn bộ nhân vật/quái/Elite 1,5× hay chỉ tile?
+**Đã chốt 28/11/2026:** tile **96×48 px** (1,5×), giữ lưới pixel nguyên. **Q-02b:** chỉ tile; nhân vật/Elite giữ 64×64/96×96.
 
 **Câu hỏi:** giữ tile 90×45 px với ô 64 WU, hay đổi sang 96×48 / 64×32?
 

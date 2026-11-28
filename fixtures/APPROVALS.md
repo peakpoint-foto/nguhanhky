@@ -24,13 +24,13 @@
 | `ledger.v0.1.json` | 0.1.0 | `784d086163d618782a7c7293b3443cdafd648b211d19ad476d84211c38e4d7dc` | pending |  |  |  |
 | `links.v0.2.json` | 0.2.0 | `d1bf5f82faf7becf70a3eb2b8184e15a1469b2f34afeafd5c44605e111c697c8` | pending |  |  |  |
 | `lock.v0.1.json` | 0.1.0 | `ea11c69aa1ab089d3ba0bd2dd5c1529020c1a8685a6a31aa6da6e75484c5ac46` | pending |  |  |  |
-| `manifest.v0.1.json` | 0.1.0 | `626197d6f2a390f0d31dc72fa114553673f53697713c623d5db2f3c811083ab7` | pending |  |  |  |
+| `manifest.v0.1.json` | 0.1.0 | `3b70c82927a6befff804b2bc7e1b26cee47014def663610c8d09f52e1476ae60` | pending |  |  |  |
 | `palette.v0.1.json` | 0.1.0 | `3100b4da2c8e0300c2d53e1ccd14fa4b8a962388d183b3475b682db35de7088b` | pending |  |  |  |
 | `progress.v0.1.json` | 0.1.0 | `1c6012a3b970de8605c89e534fc7a21bdc87cb7038115c01b0f87019740cacbc` | pending |  |  |  |
 | `regen.v0.1.json` | 0.1.0 | `1c6c30cd3d1fe5d7b87c832bccdb5bb8426f8d43f7cd1b261628179e7921bec7` | pending |  |  |  |
 | `reroll.v0.1.json` | 0.1.0 | `bffd30285bf558010df8ba90ab3019a8da8b16b40d0f3dd5844315ba16212997` | pending |  |  |  |
 | `stats.v0.1.json` | 0.1.0 | `413c4cfa89f3f8850c9d7699ae99a3673be960357a6a262c8e00f1c451c1c8c9` | pending |  |  |  |
-| `ticks.v0.1.json` | 0.1.0 | `0977cf8d29302cfd4f967cc5e507da4417dd67405f146f85df056dae23a2b7dd` | pending |  |  |  |
+| `ticks.v0.1.json` | 0.1.0 | `885a26675f31a81d2e5b41f0af2bb16fc274bfa18150137b0cd22bf5a5122d5d` | pending |  |  |  |
 | `wire.v0.2.json` | 0.2.0 | `c9fd41f80f8e45ea66ea52003fc05134b68811e70353e0e8ca02ebd3b060f753` | pending |  |  |  |
 
 ## Duyệt theo nhóm
@@ -40,7 +40,7 @@
 | Lõi W01 | damage, attack-timing, ticks, regen, progress | Đã chốt Q-04 (+60), Q-05 (cửa sổ 60 mới) |
 | Sở hữu | ledger, arena | Đã chốt Q-06 (pity theo món); còn Q-08 |
 | Giao thức | wire, gates | Đã chốt 0x0201 + `nhk.v1.2` |
-| Art | manifest, palette | Đã chốt tile 96×48; còn Q-02b (scale 1,5×), Q-03 (schemaVersion) |
+| Art | manifest, palette | Đã chốt tile 96×48, Q-02b chỉ tile; còn Q-03 (schemaVersion) |
 | Trang bị | links, stats, durability | Chốt trị số dòng; cấu trúc đã đủ |
 | Thợ rèn | reroll, lock | Cần Q-07 (bảng giá) |
 | Kinh tế | economy, content-requirements | Cần Alpha 1.0 |

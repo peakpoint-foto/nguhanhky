@@ -34,12 +34,12 @@
 | `economy.v0.1.json` | 1.000×20, phân vị, kiểm cứng, 4/7 | 22 | 8 | 1 | 13 | Sau |
 | `wire.v0.2.json` | **0x0201**, 14 opcode, offset/type/size, bit 9/10, 12 byte fixture | 30 | 27 | 1 | 1 resolved | **Có** |
 | `gates.v0.1.json` | 7 cổng G0, hồ sơ mạng 80 ms/jitter/1% | 10 | 9 | 0 | 1 | **Có** |
-| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, 96×48, normal, 14 tiêu chí CI | 10 | 7 | 2 | 2 + Q-02b | **Có** (schema) |
+| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, 96×48, normal, 14 tiêu chí CI | 10 | 7 | 2 | 1 open + 2 resolved | **Có** (schema) |
 | `palette.v0.1.json` | 3 tầng, 51 token hex, màu Hành/telegraph/UI | 1 | 1 | 0 | 0 | **Có** |
 | `determinism.v0.1.json` | Seed, replay, cấm nguồn bất định, golden | 5 | 0 | 2 | 3 | **Có** (hợp đồng) |
 | `content-requirements.v0.1.json` | Danh mục 28 bảng content cần nhập | 28 | 2 + 8 known | 1 | 3 blocked + 1 open + 13 partial | **Có** (checklist) |
 
-Tổng theo trạng thái: **242 verified**, **37 derived**, **25 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 1 `pending_confirmation`, 1 `superseded`, 1 `resolved` và 9 mục metadata `pending_*`/`required`. Toàn bộ khoảng **346 mục**.
+Tổng theo trạng thái: **242 verified**, **36 derived**, **25 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 3 `resolved`, 1 `superseded` và 8 mục metadata `pending_*`/`required`. Toàn bộ khoảng **346 mục**.
 
 ## 3. Phạm vi duyệt ngay (P0 cho W01)
 
@@ -152,7 +152,7 @@ Lượng hồi: HP 145 → `max(1, floor(145×5/100)) = 7`; mana 100 → 5. Mana
 | D-04 | Bảng giá tẩy đầy đủ | T-REROLL | lượt 1 = 1 TP + 20 tiền; chờ bảng |
 | D-06 | Pity theo nhân vật hay theo món | T-ARENA, T-ECON | theo món, khóa `(character, itemSlot)` |
 | D-09 | Bình khi vào/ra cửa ải | T-ARENA | snapshot/restore |
-| D-17/D-22 | Tile 96×48 (1,5×) | W03, map, art | đã chốt; còn Q-02b scale toàn bộ art |
+| D-17/D-22 | Tile 96×48 (1,5×) | W03, map, art | đã chốt; Q-02b chỉ tile, frame giữ cũ |
 | D-18 | RNG | W01 exit | PCG32 hoặc xoshiro128\*\*, seed 64-bit |
 | D-20/D-23 | 0x0201 và subprotocol | W01, W04 | **đã chốt 0x0201 + `nhk.v1.2`** |
 

@@ -79,9 +79,9 @@
     "scaleFactorVsCore": 1.5,
     "projection": "screenX = (wx - wy) * 0.75; screenY = (wx + wy) * 0.375",
     "conflict": "Lõi v1.3 §2.1 và Art 1.1 §1.2 dùng /2, /4, tức 64 WU = 64×32 px. Chọn 96×48 là 1,5× hệ gốc.",
-    "consequence": "Nếu giữ tỉ lệ WU, phải scale toàn bộ art 1,5×: nhân vật 96×96, Elite 144×144, thân 54–60 px. Nếu chỉ tile 96×48 còn nhân vật 64×64, nhân vật sẽ nhỏ hơn trong world. Cần chốt Q-02b.",
-    "needsConfirmation": true,
-    "status": "derived"
+    "consequence": "Q-02b đã chốt: chỉ tile 96×48; nhân vật/Elite giữ 64×64/96×96, nhân vật nhỏ hơn trong world so với tỉ lệ WU gốc. Chấp nhận để giữ ngân sách 4 MB.",
+    "needsConfirmation": false,
+    "status": "resolved"
   },
   "collision": {
     "ruleIds": ["R-TICK-11"],

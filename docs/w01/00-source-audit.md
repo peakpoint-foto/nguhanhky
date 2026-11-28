@@ -167,7 +167,7 @@ Thứ tự quyền lực:
 - **Đề xuất:** dùng bảng Art 1.3; chỉ giữ frame size/pivot của Art 1.1. Ghi rõ bảng cũ đã bị thay.
 
 ### A-24 · Tile 90×45 và pixel art
-- **Đã chốt:** 96×48 px (1,5×) để giữ lưới pixel nguyên và tile liền mép. Còn **Q-02b**: scale toàn bộ nhân vật/quái/Elite 1,5× hay chỉ tile?
+- **Đã chốt:** 96×48 px (1,5×) cho tile; Q-02b chỉ tile, nhân vật/Elite giữ frame cũ.
 
 ## 6. Ảnh hưởng tới W01
 
@@ -185,7 +185,7 @@ W01 vẫn có thể đóng phần lớn:
 | Ưu tiên | Quyết định | Chặn |
 | --- | --- | --- |
 | P0 | D-00 duyệt đặc tả thay thế Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B |
-| P0 | Q-02b scale toàn bộ art 1,5× hay chỉ tile | W03, art, ngân sách 4 MB |
+| P1 | Q-02b đã chốt chỉ tile; kiểm tỉ lệ hiển thị khi dựng map | W03, art |
 | P1 | D-04, D-09 | T-REROLL, T-ARENA |
 | P1 | D-18 RNG, D-19 hạ tầng | W01 exit |
 | P2 | D-01, D-05, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
