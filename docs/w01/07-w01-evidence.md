@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `bd1bcc2` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `93db610` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
