@@ -23,6 +23,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 11 | CI GitHub Actions + Postgres 16 + schema | `.github/workflows/ci.yml`, `db/schema.sql` |
 | 12 | Clean checkout không cần cài dependency | Node 24+ chạy TS trực tiếp |
 | 13 | W02 slice: full bag → pending, retry, takeover, claim once | `tests/ledger.test.ts` |
+| 14 | W03 slice: 11 WU/tick, BLOCKED/LOW_OBS, sliding, bounds | `tests/world.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -33,7 +34,8 @@ packages/shared/src/rules/        hàm thuần: damage, attack, regen, links, st
 packages/shared/src/contracts/    manifest schema + validate + chọn frame
 packages/shared/src/rng/          PCG32 seed 64-bit
 packages/server/src/              trace Bài A/B, replay seed, ledger in-memory
-                                  (session, arena, claim, pity, operations)
+                                  (session, arena, claim, pity, operations),
+                                  world tick 20 TPS, movement/collision/AOI cơ bản
 packages/client/src/              placeholder hình học + palette
 tools/qa/verify-fixtures.mjs      kiểm JSON, hash, ruleId, byte fixture
 tests/                            node:test, không dependency
@@ -82,7 +84,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Client render thật | W04 |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |
-| World tick/AI | W03 |
+| World tick/movement/collision | xong cơ bản; AI/leash W03 tiếp |
 
 ## 6. Lệnh kiểm
 
