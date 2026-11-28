@@ -28,6 +28,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 16 | Combat FSM: basic 48, Trảm 140/60 chill, dash 240 WU | `tests/combat.test.ts` |
 | 17 | Gateway `ws`: 2 client, move, hit dummy, reject cast | `tests/gateway.test.ts` |
 | 18 | Postgres claim: idempotent, takeover, conflict, revision, config, reconcile | `tests/postgres-ownership.test.ts` |
+| 22 | Postgres concurrent claim: hai kết nối, coin một lần | `tests/postgres-ownership.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |

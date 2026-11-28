@@ -117,3 +117,34 @@ test("postgres claim is idempotent, session-safe and reconciled", { skip: !enabl
     await pool.end();
   }
 });
+
+test("concurrent claims grant coins once", { skip: !enabled }, async () => {
+  const pool = new pg.Pool({ connectionString: url });
+  try {
+    await migrate(pool);
+    const store = new PostgresOwnership(pool);
+    const character = await store.createCharacter({ name: `pg-concurrent-${randomUUID()}`, bagItems: 0 });
+    const runId = `run-${randomUUID()}`;
+    await store.grantRewardClaim(character.id, runId, 50);
+    const session = await store.login(character.id, "s1");
+    const base = {
+      characterId: character.id,
+      sessionId: "s1",
+      generation: session.generation,
+      expectedRevision: 0,
+      configVersion: CONFIG_VERSION_FULL,
+      sourceKey: runId,
+    };
+    const [a, b] = await Promise.all([
+      store.claim({ ...base, requestId: "concurrent-a" }),
+      store.claim({ ...base, requestId: "concurrent-b" }),
+    ]);
+    assert.equal([a, b].filter((result) => result.ok).length, 1);
+    const state = await store.reconcile(character.id);
+    assert.equal(state.balances.coin_locked, 50);
+    assert.equal(state.ledger.coin_locked, 50);
+    assert.equal(state.balanced, true);
+  } finally {
+    await pool.end();
+  }
+});
