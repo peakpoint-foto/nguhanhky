@@ -11,6 +11,7 @@ import { CombatSystem, SKILL } from "./combat.ts";
 import { World } from "./world.ts";
 import { runBaiA, runSeedReplay } from "./combat-trace.ts";
 import { validateAtlas } from "../../client/src/atlas.ts";
+import { isArtMeasurement } from "../../client/src/art-metrics.ts";
 import type { PerfMeasurement } from "../../client/src/perf.ts";
 
 export type GateStatus = "pass" | "fail" | "pending";
@@ -290,15 +291,33 @@ function artShaderGate(root: string): GateRecord {
     const pivotOk = pivots.every((frame) => frame.pivotX === 0.5 && frame.pivotY === 1);
     checks.push({ id: "atlas-schema", status: issues.length === 0 ? "pass" : "fail", detail: issues.length === 0 ? "atlas hợp lệ" : `${issues.length} lỗi atlas` });
     checks.push({ id: "pivot-bottom-center", status: pivotOk ? "pass" : "fail", detail: `${pivots.length} frame, pivot 0.5/1` });
-    checks.push({ id: "normal-map-visual", status: "pending", detail: "chưa có render normal map/telegraph trong browser" });
   }
+  const artifact = readJsonSafe("artifacts/art-shader.json", root);
+  const measurement = isArtMeasurement(artifact) ? artifact : undefined;
+  if (measurement) {
+    const { framesChecked, maxPivotDriftPx, telegraphContrast } = measurement;
+    const screenshot = "artifacts/art-shader.png";
+    const image = statSync(path.join(root, screenshot), { throwIfNoEntry: false });
+    checks.push(
+      { id: "pivot-drift", status: maxPivotDriftPx === 0 ? "pass" : "fail", detail: `${framesChecked} frame, lệch tối đa ${maxPivotDriftPx} px`, value: maxPivotDriftPx },
+      { id: "telegraph-readability", status: telegraphContrast >= 4.5 ? "pass" : "fail", detail: `${telegraphContrast}:1 với 8 additive lights (ngưỡng 4.5:1)`, value: telegraphContrast },
+      { id: "screenshot", status: image?.isFile() && image.size > 0 ? "pass" : "fail", detail: screenshot },
+    );
+  }
+  checks.push({
+    id: "normal-map-visual",
+    status: "pending",
+    detail: measurement
+      ? "chưa có texture normal map thật để kiểm render"
+      : "chưa có texture normal map thật, chưa có số đo browser hợp lệ (chạy npm run art:shader)",
+  });
   return {
     id: "G0-ART-SHADER",
     name: "Normal Map, pivot, telegraph",
     status: statusOf(checks),
     fixture: ["manifest", "palette"],
     checks,
-    coverageNotes: ["Mới kiểm cấu trúc atlas; chưa chụp ảnh 8 hướng/đèn."],
+    coverageNotes: ["Thân nhân vật là hình chữ nhật theo frame atlas, đèn additive là placeholder và chưa có texture normal map. Screenshot chỉ để người duyệt tham khảo."],
   };
 }
 
@@ -342,9 +361,9 @@ function bestOf(runs: number, ticks: number, warmupTicks: number, instances: num
   return best!;
 }
 
-function readJsonSafe(relative: string): unknown {
+function readJsonSafe(relative: string, root = process.cwd()): unknown {
   try {
-    return JSON.parse(readFileSync(path.join(process.cwd(), relative), "utf8"));
+    return JSON.parse(readFileSync(path.join(root, relative), "utf8"));
   } catch {
     return undefined;
   }

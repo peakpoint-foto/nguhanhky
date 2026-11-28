@@ -40,6 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Client perf measurement
         run: npm run perf:client
+      - name: Art shader measurement
+        run: npm run art:shader
       - name: W09 rehearsal
         run: npm run rehearse
       - name: Browser E2E

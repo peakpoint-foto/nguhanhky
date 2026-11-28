@@ -14,6 +14,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         perf: resolve(__dirname, "perf.html"),
+        art: resolve(__dirname, "art.html"),
       },
     },
   },

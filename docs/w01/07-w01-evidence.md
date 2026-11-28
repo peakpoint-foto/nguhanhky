@@ -357,3 +357,9 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
 - `npm run perf:client` ghi `artifacts/perf-client.json`: Chromium 145.0.7632.6 trên macOS, viewport 1280×720, DPR 1,25, renderer ANGLE/SwiftShader (`softwareRenderer: true`). Sau 1 giây làm nóng, ghi được 395 khung trong 5.009,5 ms: **95,238 FPS** (p50 10,500 ms), **1% low 37,879 FPS** (p99 26,400 ms), tải lạnh **463.740 byte**.
 - `npm run rehearse` thoát mã 0: **G0-PERF-CLI pending**, W09 tổng hợp 4 pass, 0 fail, 3 pending. SwiftShader/llvmpipe chỉ cho số tham khảo: hai mục FPS luôn `pending` và không chặn CI; mục tải lạnh vẫn ghi pass/fail ở ngưỡng dưới 4 MB (lần này pass). Ngưỡng 60 FPS và 1% low 55 FPS giữ nguyên cho GPU phần cứng. Cảnh đo có 50 thực thể và 8 đèn additive thay cho đèn normal map; nghiệm thu cuối vẫn cần GPU laptop tham chiếu.
 - Migration PostgreSQL lấy `pg_advisory_xact_lock(hashtext('nhk.schema_migrations'))` trước khi tạo hoặc đọc bảng theo dõi. Toàn bộ SQL và các bản ghi checksum cùng commit trong một transaction, hoặc cùng rollback nếu có lỗi. Test trên database rỗng chạy ba lượt đồng thời, xác nhận mỗi file chỉ áp dụng một lần và lượt chạy lại trả `[]`.
+
+## Vòng 26 · G0-ART-SHADER harness
+
+- `npm run art:shader` kiểm **30 frame** idle/run ở 5 hướng trên Chromium 145.0.7632.6 (macOS, ANGLE/SwiftShader, viewport 1280×720, DPR 1,25): **lệch pivot tối đa 0 px** từ pixel của các thân chữ nhật vẽ theo atlas; **tương phản telegraph 5,357:1** (ngưỡng 4,5:1). Tương phản WCAG tính từ màu vòng và màu nền sau khi cộng 8 đèn tròn placeholder màu ấm (alpha 0,05 mỗi đèn), không lấy mẫu pixel từ ảnh.
+- Số đo: `artifacts/art-shader.json`. Ảnh toàn trang: `artifacts/art-shader.png` (1600×900 px), chỉ để người duyệt tham khảo.
+- `npm run rehearse`: **G0-ART-SHADER pending**; schema atlas, pivot đáy giữa, độ lệch pivot, tương phản và sự hiện diện của PNG đều pass. Còn `normal-map-visual` pending vì chưa có texture normal map thật để kiểm và duyệt.

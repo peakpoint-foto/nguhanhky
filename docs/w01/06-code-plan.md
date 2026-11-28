@@ -51,6 +51,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 43 | W09 rehearsal: 7 gate record, combat/sec pass, pending rõ, JSON | `tests/w09-rehearsal.test.ts` |
 | 44 | NET-FEEL: deterministic buffer, ratio, hash | tests/net-input-buffer.test.ts |
 | 45 | Snapshot encode: 50 entity hỗn hợp round-trip, byte ổn định, SNAPSHOT_FULL 0x17 | `tests/codec.test.ts` |
+| 46 | G0-ART-SHADER: pivot drift = 0, tương phản WCAG ≥ 4.5:1 dưới 8 đèn additive, ảnh PNG; normal map vẫn pending | `tests/art-metrics.test.ts`, `tests/w09-rehearsal.test.ts`, `npm run art:shader` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -134,6 +135,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |
 | Browser E2E | xong: Chromium + gateway + PG thật, R/T/Y/U, assert DB sau tẩy/sửa |
 | Atlas frame/pivot | xong: 5 hướng S/SW/W/NW/N, idle 2 frame 24 tick, run 4 frame 2 tick, validator |
+| G0-ART-SHADER | CI đo pivot và tương phản telegraph với đèn placeholder trước W09, ghi JSON + PNG; cần texture normal map thật và người duyệt |
 | Art pilot spec | xong rubric + protocol; ảnh concept chặn do credit ảnh hết |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |

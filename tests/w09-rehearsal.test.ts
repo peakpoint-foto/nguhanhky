@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { computeBuildHash, runRehearsal } from "../packages/server/src/rehearsal.ts";
@@ -73,10 +73,7 @@ test("pending gates are explicit and the record is JSON serializable", () => {
   const parsed = JSON.parse(JSON.stringify(record));
   assert.deepEqual(parsed.gates.map((gate: any) => gate.id), record.gates.map((gate) => gate.id));
   const art = record.gates.find((gate) => gate.id === "G0-ART-SHADER")!;
-  assert.ok(["pass", "pending"].includes(art.status));
-  if (art.status === "pending") {
-    assert.ok(art.checks.some((check) => check.id === "normal-map-visual" && check.status === "pending"));
-  }
+  assert.equal(art.checks.find((check) => check.id === "normal-map-visual")?.status, "pending");
 });
 
 const perfMeasurement = {
@@ -168,4 +165,44 @@ test("client perf gate falls back to dist for missing transfer data", (t) => {
   const gate = perfClientAt(root);
   assert.equal(gate.checks.find((check) => check.id === "cold-load-budget")?.value, 4);
   assert.equal(gate.checks.find((check) => check.id === "cold-load-budget")?.status, "pass");
+});
+
+test("art gate consumes valid browser measurements and keeps normal-map sign-off pending", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nhk-art-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "assets", "atlas"), { recursive: true });
+  copyFileSync(new URL("../assets/atlas/character.json", import.meta.url), path.join(root, "assets", "atlas", "character.json"));
+  mkdirSync(path.join(root, "artifacts"));
+  const artifact = path.join(root, "artifacts", "art-shader.json");
+  const measurement = { framesChecked: 30, maxPivotDriftPx: 0, telegraphContrast: 4.5, lights: 8, renderer: "WebGL" };
+  const artGate = () => runRehearsal({ buildHash: "test-head", root, perfTicks: 1, perfWarmup: 0 })
+    .gates.find((gate) => gate.id === "G0-ART-SHADER")!;
+  const nonPass = (gate: ReturnType<typeof artGate>) => gate.checks.filter((check) => check.status !== "pass").map((check) => check.id);
+  assert.equal(artGate().status, "pending");
+  writeFileSync(artifact, JSON.stringify({ ...measurement, telegraphContrast: "4.5" }));
+  assert.deepEqual(artGate().checks.map((check) => check.id), ["atlas-schema", "pivot-bottom-center", "normal-map-visual"]);
+
+  writeFileSync(artifact, JSON.stringify(measurement));
+  const missingScreenshot = artGate();
+  assert.equal(missingScreenshot.status, "fail");
+  assert.deepEqual(nonPass(missingScreenshot), ["screenshot", "normal-map-visual"]);
+  const screenshot = path.join(root, "artifacts", "art-shader.png");
+  writeFileSync(screenshot, "");
+  assert.deepEqual(nonPass(artGate()), ["screenshot", "normal-map-visual"]);
+  writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=", "base64"));
+  const measured = artGate();
+  assert.equal(measured.status, "pending");
+  assert.deepEqual(nonPass(measured), ["normal-map-visual"]);
+  assert.match(measured.checks.find((check) => check.id === "pivot-drift")!.detail, /30 frame/);
+  assert.match(measured.checks.find((check) => check.id === "telegraph-readability")!.detail, /4\.5:1.*8 additive lights/);
+
+  for (const [id, override] of [
+    ["pivot-drift", { maxPivotDriftPx: 0.01 }],
+    ["telegraph-readability", { telegraphContrast: 4.49 }],
+  ] as const) {
+    writeFileSync(artifact, JSON.stringify({ ...measurement, ...override }));
+    const gate = artGate();
+    assert.equal(gate.status, "fail");
+    assert.deepEqual(nonPass(gate), [id, "normal-map-visual"]);
+  }
 });
