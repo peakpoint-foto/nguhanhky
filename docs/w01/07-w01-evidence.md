@@ -228,3 +228,16 @@ PASS p99 3.941ms <= 5ms at 16 instances
 - Ngưỡng fixture `tickBudgetP99Ms = 5` (R-TICK-03): đạt ở 16 instance, không cần fallback 8.
 - `tools/qa/bench.ts` tự fallback: nếu 16 vượt 5 ms thì đo 8 (8 client), đạt thì in `FALLBACK`, cả hai vượt mới exit 1.
 - `tests/perf.test.ts` giữ regression guard trong gate: p99 tick/snapshot ≤ 50 ms, combined ≤ 100 ms (rộng hơn ngưỡng CI để không flaky trên máy chậm).
+
+## Vòng 14 · ArenaSystem mở đầu W08
+
+- `packages/server/src/arena.ts`:
+  - `resolveArenaPreset("fast"|"heavy")`: cycle 13/19 từ tốc đánh, ẩn 10%, damage sau ẩn 53/67, HP 145, mana 100; preset sai → `UNKNOWN_PRESET`.
+  - `ArenaStage`: 600 HP bia, cửa sổ phản công +20/+30, dừng khi người chơi chết, cùng tick chết → `both_dead_same_tick` → LOST; elite telegraph mỗi 60 tick; stage sạch buff, cấm bình.
+  - `ArenaSystem`: bọc `Ledger` để start/finish run, claim WON chỉ một lần, control không claim, preset gắn theo run.
+- `tests/arena.test.ts` 9 ca, đối chiếu `fixtures/arena.v0.1.json` + `attack-timing.v0.2.json`:
+  - Preset 53/67, HP/mana; elite 60; hash vàng fast `6f9b893a…c6c8c7`, heavy `0e0cb651…348b0d6`.
+  - WON reward tạo 1 claim pending 50 coin + 1 item pending, set first win, không đổi item thật.
+  - LOST/both-dead/control không claim, không đổi first win/pity; control không đụng túi thật.
+  - Một RUNNING/nhân vật; thắng lần hai không còn 50 coin; pity theo slot, bảo đảm sau 2 trượt.
+- Lệch fixture có chủ ý: `ARENA-WON-REWARD` ghi `pityAdvancedPerItemSlotOnce=true`, nhưng quyết định đã duyệt/test hiện tại là “first win không đụng pity” (`tests/ledger.test.ts:250`). Giữ hành vi hiện tại, cần dev chốt lại fixture.

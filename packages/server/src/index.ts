@@ -3,6 +3,7 @@ export * from "./combat.ts";
 export * from "./ledger.ts";
 export * from "./world.ts";
 export * from "./gateway.ts";
+export * from "./arena.ts";
 export * from "./instance.ts";
 export * from "./vitals.ts";
 export * from "./migrate.ts";
