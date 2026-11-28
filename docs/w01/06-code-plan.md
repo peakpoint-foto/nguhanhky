@@ -128,7 +128,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Arena lifecycle PG | xong: one RUNNING, finish một lần, claim cùng transaction, replay/abandon |
 | Inventory/quest UI | xong: panel I/C/D/Q, API PG inventory/claim/drop/quest, browser E2E |
 | W09 flow | xong: arena RUNNING → WON → claim → bag, đối chiếu fixture + ledger |
-| W09 rehearsal | xong harness 7 cổng: 4 pass, 3 pending có lý do; record JSON + CI |
+| W09 rehearsal | 7 cổng, record JSON + CI; G0-PERF-CLI đo FPS/1% low/byte truyền trước rehearsal. Renderer phần mềm chỉ cho số tham khảo; GPU phần cứng vẫn áp dụng ngưỡng |
 | NET-FEEL model | xong: 1000 lệnh, RTT 80±15ms, loss 1%, PCG32, ratio ≥98% |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |

@@ -11,6 +11,7 @@ import { CombatSystem, SKILL } from "./combat.ts";
 import { World } from "./world.ts";
 import { runBaiA, runSeedReplay } from "./combat-trace.ts";
 import { validateAtlas } from "../../client/src/atlas.ts";
+import type { PerfMeasurement } from "../../client/src/perf.ts";
 
 export type GateStatus = "pass" | "fail" | "pending";
 
@@ -231,25 +232,48 @@ function formatPerfP99(result: TickBenchmark): string {
 
 function perfClientGate(root: string): GateRecord {
   const dist = path.join(root, "packages", "client", "dist");
-  const built = existsSync(dist);
-  const bytes = built ? directorySize(dist) : 0;
-  const checks: GateCheck[] = [
-    {
-      id: "cold-load-budget",
-      status: !built ? "pending" : bytes < 4 * 1024 * 1024 ? "pass" : "fail",
-      detail: built ? `${(bytes / 1024 / 1024).toFixed(2)} MB dist (ngưỡng 4 MB)` : "chưa build client",
-      value: bytes,
-    },
-    { id: "fps-60", status: "pending", detail: "chưa đo FPS/1% low trong browser harness" },
-  ];
+  const measurement = readClientMeasurement(root);
+  const software = measurement?.softwareRenderer === true;
+  const transferBytes = measurement?.transferBytes ?? 0;
+  const source = transferBytes > 0 ? "transfer" : existsSync(dist) ? "dist" : undefined;
+  const bytes = source === "transfer" ? transferBytes : source === "dist" ? directorySize(dist) : 0;
+  const checks: GateCheck[] = [{
+    id: "cold-load-budget",
+    status: !source ? "pending" : bytes < 4 * 1024 * 1024 ? "pass" : "fail",
+    detail: source ? `${bytes} byte ${source} (ngưỡng 4 MB)` : "chưa build client",
+    value: bytes,
+  }];
+  if (measurement) {
+    const { fps, low1Fps, p50Ms, p99Ms } = measurement;
+    const advisory = software ? "; software renderer (not reference GPU)" : "";
+    checks.push(
+      { id: "fps-60", status: software ? "pending" : fps >= 60 ? "pass" : "fail", detail: `${fps.toFixed(3)} FPS (p50 ${p50Ms.toFixed(3)} ms, p99 ${p99Ms.toFixed(3)} ms; ngưỡng 60 FPS${advisory})`, value: fps },
+      { id: "low-1pct", status: software ? "pending" : low1Fps >= 55 ? "pass" : "fail", detail: `${low1Fps.toFixed(3)} FPS 1% low (ngưỡng 55 FPS${advisory})`, value: low1Fps },
+    );
+  } else {
+    checks.push({ id: "fps-60", status: "pending", detail: "chưa có số đo FPS/1% low hợp lệ (chạy npm run perf:client)" });
+  }
   return {
     id: "G0-PERF-CLI",
     name: "Hiệu năng client",
-    status: statusOf(checks),
+    status: software ? "pending" : statusOf(checks),
     fixture: ["manifest", "ticks"],
     checks,
-    coverageNotes: ["Cần browser FPS test 50 entity / 8 đèn / DPR 1,25."],
+    coverageNotes: ["Đo 50 entity ở DPR 1,25 bằng Chromium headless; số đo SwiftShader/llvmpipe chỉ để tham khảo, nghiệm thu cuối cần GPU laptop tham chiếu. 8 đèn additive là placeholder cho đèn normal map."],
   };
+}
+
+function readClientMeasurement(root: string): PerfMeasurement | undefined {
+  try {
+    const measurement = JSON.parse(readFileSync(path.join(root, "artifacts", "perf-client.json"), "utf8")) as PerfMeasurement | null;
+    if (!measurement || typeof measurement.renderer !== "string" || typeof measurement.softwareRenderer !== "boolean") return undefined;
+    const { frames, durationMs, p50Ms, p99Ms, fps, low1Fps, transferBytes } = measurement;
+    if (!Number.isSafeInteger(frames) || frames <= 0 || !Number.isSafeInteger(transferBytes) || transferBytes < 0) return undefined;
+    if (![durationMs, p50Ms, p99Ms, fps, low1Fps].every((value) => Number.isFinite(value) && value > 0)) return undefined;
+    return measurement;
+  } catch {
+    return undefined;
+  }
 }
 
 function artShaderGate(root: string): GateRecord {

@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { computeBuildHash, runRehearsal } from "../packages/server/src/rehearsal.ts";
 import { CONFIG_VERSION_FULL } from "../packages/shared/src/content/index.ts";
 
@@ -74,4 +77,95 @@ test("pending gates are explicit and the record is JSON serializable", () => {
   if (art.status === "pending") {
     assert.ok(art.checks.some((check) => check.id === "normal-map-visual" && check.status === "pending"));
   }
+});
+
+const perfMeasurement = {
+  frames: 300,
+  durationMs: 5000,
+  p50Ms: 1000 / 60,
+  p99Ms: 1000 / 55,
+  fps: 60,
+  low1Fps: 55,
+  transferBytes: 4 * 1024 * 1024 - 1,
+  renderer: "Reference GPU",
+  softwareRenderer: false,
+};
+
+function perfClientAt(root: string) {
+  return runRehearsal({ buildHash: "test-head", root, perfTicks: 1, perfWarmup: 0 })
+    .gates.find((gate) => gate.id === "G0-PERF-CLI")!;
+}
+
+test("client perf enforces all three measured thresholds on a hardware renderer", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nhk-perf-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "artifacts"));
+  const artifact = path.join(root, "artifacts", "perf-client.json");
+  writeFileSync(artifact, JSON.stringify(perfMeasurement));
+  const measured = perfClientAt(root);
+  assert.ok(measured.checks.every((check) => check.status === "pass"));
+  assert.equal(measured.checks.find((check) => check.id === "cold-load-budget")?.value, perfMeasurement.transferBytes);
+  assert.match(measured.checks.find((check) => check.id === "fps-60")!.detail, /p50 16\.667 ms, p99 18\.182 ms/);
+  for (const [id, override] of [
+    ["fps-60", { fps: 59.99, p50Ms: 1000 / 59.99 }],
+    ["low-1pct", { low1Fps: 54.99, p99Ms: 1000 / 54.99 }],
+    ["cold-load-budget", { transferBytes: 4 * 1024 * 1024 }],
+  ] as const) {
+    writeFileSync(artifact, JSON.stringify({ ...perfMeasurement, ...override }));
+    const fail = perfClientAt(root);
+    assert.equal(fail.status, "fail");
+    assert.deepEqual(fail.checks.filter((check) => check.status === "fail").map((check) => check.id), [id]);
+  }
+});
+
+test("client perf treats software renderer FPS as advisory and still reports the transfer budget", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nhk-perf-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "artifacts"));
+  const artifact = path.join(root, "artifacts", "perf-client.json");
+  for (const [transferBytes, budgetStatus] of [[1024, "pass"], [4 * 1024 * 1024, "fail"]] as const) {
+    writeFileSync(artifact, JSON.stringify({
+      ...perfMeasurement, fps: 50, p50Ms: 20, low1Fps: 25, p99Ms: 40,
+      transferBytes, renderer: "SwiftShader", softwareRenderer: true,
+    }));
+    const gate = perfClientAt(root);
+    assert.equal(gate.status, "pending");
+    const budget = gate.checks.find((check) => check.id === "cold-load-budget");
+    assert.equal(budget?.status, budgetStatus);
+    assert.equal(budget?.value, transferBytes);
+    for (const [id, fps] of [["fps-60", 50], ["low-1pct", 25]] as const) {
+      const check = gate.checks.find((entry) => entry.id === id)!;
+      assert.equal(check.status, "pending");
+      assert.equal(check.value, fps);
+      assert.ok(check.detail.includes(fps.toFixed(3)));
+      assert.ok(check.detail.includes("software renderer (not reference GPU)"));
+    }
+  }
+});
+
+test("client perf gate falls back to dist for missing transfer data", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nhk-perf-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dist = path.join(root, "packages", "client", "dist");
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(path.join(dist, "index.html"), "test");
+  function assertPendingFps() {
+    const gate = perfClientAt(root);
+    assert.equal(gate.status, "pending");
+    assert.equal(gate.checks.find((check) => check.id === "cold-load-budget")?.value, 4);
+    assert.equal(gate.checks.find((check) => check.id === "fps-60")?.status, "pending");
+  }
+  assertPendingFps();
+  mkdirSync(path.join(root, "artifacts"));
+  const artifact = path.join(root, "artifacts", "perf-client.json");
+  writeFileSync(artifact, "{");
+  assertPendingFps();
+  writeFileSync(artifact, JSON.stringify({ ...perfMeasurement, fps: "60" }));
+  assertPendingFps();
+  writeFileSync(artifact, JSON.stringify({ ...perfMeasurement, softwareRenderer: undefined }));
+  assertPendingFps();
+  writeFileSync(artifact, JSON.stringify({ ...perfMeasurement, transferBytes: 0 }));
+  const gate = perfClientAt(root);
+  assert.equal(gate.checks.find((check) => check.id === "cold-load-budget")?.value, 4);
+  assert.equal(gate.checks.find((check) => check.id === "cold-load-budget")?.status, "pass");
 });

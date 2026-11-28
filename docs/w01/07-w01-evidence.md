@@ -351,3 +351,9 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
 - `npm run bench` local: 16 instance **wall p99 0,695 ms; CPU p99 0,779 ms** (trước tối ưu wall 3,9 ms / CPU 7,2 ms), PASS không fallback.
 - `npm run rehearse`: G0-PERF-SVR pass tại 16 instance, CPU p99 1,293 ms (wall 0,713 ms).
 - Full suite: 180 test, 180 pass, 0 fail.
+
+## Vòng 25 · G0-PERF-CLI đo bằng Chromium headless
+
+- `npm run perf:client` ghi `artifacts/perf-client.json`: Chromium 145.0.7632.6 trên macOS, viewport 1280×720, DPR 1,25, renderer ANGLE/SwiftShader (`softwareRenderer: true`). Sau 1 giây làm nóng, ghi được 395 khung trong 5.009,5 ms: **95,238 FPS** (p50 10,500 ms), **1% low 37,879 FPS** (p99 26,400 ms), tải lạnh **463.740 byte**.
+- `npm run rehearse` thoát mã 0: **G0-PERF-CLI pending**, W09 tổng hợp 4 pass, 0 fail, 3 pending. SwiftShader/llvmpipe chỉ cho số tham khảo: hai mục FPS luôn `pending` và không chặn CI; mục tải lạnh vẫn ghi pass/fail ở ngưỡng dưới 4 MB (lần này pass). Ngưỡng 60 FPS và 1% low 55 FPS giữ nguyên cho GPU phần cứng. Cảnh đo có 50 thực thể và 8 đèn additive thay cho đèn normal map; nghiệm thu cuối vẫn cần GPU laptop tham chiếu.
+- Migration PostgreSQL lấy `pg_advisory_xact_lock(hashtext('nhk.schema_migrations'))` trước khi tạo hoặc đọc bảng theo dõi. Toàn bộ SQL và các bản ghi checksum cùng commit trong một transaction, hoặc cùng rollback nếu có lỗi. Test trên database rỗng chạy ba lượt đồng thời, xác nhận mỗi file chỉ áp dụng một lần và lượt chạy lại trả `[]`.
