@@ -174,7 +174,8 @@ function securityGate(): GateRecord {
 
 function netFeelGate(): GateRecord {
   const commands = Array.from({ length: 1000 }, (_, index) => ({ seq: index + 1, intendedTick: index + 1 }));
-  const { samples, late, dropped, ratio, p50DelayTicks, p99DelayTicks } = simulateInputBuffer(commands);
+  const profile = { tickMs: 50, baseRttMs: 80, jitterMs: 15, lossPct: 1 };
+  const { samples, late, dropped, ratio, p50DelayTicks, p99DelayTicks } = simulateInputBuffer(commands, profile);
   const checks: GateCheck[] = [
     {
       id: "buffer-window",
@@ -182,7 +183,7 @@ function netFeelGate(): GateRecord {
       detail: `${samples} mẫu, ${late} muộn, ${dropped} rớt, ${(ratio * 100).toFixed(2)}% trong cửa sổ, p50/p99 ${p50DelayTicks}/${p99DelayTicks} tick`,
       value: ratio,
     },
-    { id: "net-profile", status: "pass", detail: "RTT 80ms ±15ms, loss 1%" },
+    { id: "net-profile", status: "pass", detail: `RTT ${profile.baseRttMs}ms ±${profile.jitterMs}ms, loss ${profile.lossPct}%` },
   ];
   return {
     id: "G0-NET-FEEL",
@@ -190,7 +191,7 @@ function netFeelGate(): GateRecord {
     status: statusOf(checks),
     fixture: ["ticks", "determinism"],
     checks,
-    coverageNotes: ["Mô hình buffer tất định, chưa đo bằng netem trên socket thật."],
+    coverageNotes: ["Mô hình buffer tất định với jitter một chiều, chưa đo bằng netem trên socket thật."],
   };
 }
 
