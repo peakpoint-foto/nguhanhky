@@ -117,8 +117,7 @@ Thứ tự quyền lực:
 
 ### A-09 · Phép chiếu và tile
 - **Vị trí:** Lõi 1.3 §2.1 và Art 1.1 §1.2 dùng `sx=(wx−wy)/2`, `sy=(wx+wy)/4` → 64 WU = 64×32 px. Art 1.3 §3.1 dùng 0,7071/0,3536 → 64 WU ≈ 90,5×45,25 px. Dev chốt ô 64 WU, tile 96×48 px (1,5×).
-- **Vấn đề:** 90×45 không phải bội nguyên của 32; tiling 64 WU sẽ lẻ 0,5 px mỗi mép. Nếu giữ hệ Lõi, tile đúng là 64×32.
-- **Đã chốt 28/11/2026:** dùng 96×48 px (1,5×) với ô 64 WU; còn **Q-02b** về scale toàn bộ art. → **D-22**
+- **Đã chốt 28/11/2026:** dùng 96×48 px (1,5×) với ô 64 WU; Q-02b chỉ tile, frame nhân vật/Elite giữ cũ. → **D-22**
 
 ### A-10 · Bình và tài sản khi vào/ra cửa ải
 - **Vị trí:** Alpha 1.2 §02.
@@ -166,7 +165,7 @@ Thứ tự quyền lực:
 - **Vị trí:** Art 1.1 §3.2 có 8 trạng thái, 29 frame/hướng; Art 1.3 §02 rút còn 16 frame/hướng, gộp cast.
 - **Đề xuất:** dùng bảng Art 1.3; chỉ giữ frame size/pivot của Art 1.1. Ghi rõ bảng cũ đã bị thay.
 
-### A-24 · Tile 90×45 và pixel art
+### A-24 · Tile 96×48 và pixel art
 - **Đã chốt:** 96×48 px (1,5×) cho tile; Q-02b chỉ tile, nhân vật/Elite giữ frame cũ.
 
 ## 6. Ảnh hưởng tới W01
