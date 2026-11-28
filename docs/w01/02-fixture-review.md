@@ -141,22 +141,28 @@ Lượng hồi: HP 145 → `max(1, floor(145×5/100)) = 7`; mana 100 → 5. Mana
 
 Đã nhập đủ: `G0-COMBAT-DET`, `G0-SEC-AUTH`, `G0-NET-FEEL`, `G0-PERF-SVR`, `G0-PERF-CLI`, `G0-ART-SHADER`, `G0-PLAYTEST`. Hồ sơ mạng: 80 ms RTT, jitter ±15 ms, mất gói 1%.
 
-## 5. Các điểm cần dev chốt ngay trong bộ fixture
+## 5. Các điểm đã chốt và còn lại
 
-| Mã | Nội dung | Ảnh hưởng | Đề xuất |
-| --- | --- | --- | --- |
-| D-00 | Không có Closed Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B | duyệt đặc tả thay thế `05-alpha-1.0-gap-spec.md` |
-| D-01 | `schemaVersion` manifest: 1.0.0 / 1.1.0 / 1.2.0 | CI asset, client | `1.2.0` |
-| D-02 | Hồi đầu khi chưa từng giao tranh | T-REGEN | **đã chốt +60** |
-| D-03 | Uống lại bình | T-REGEN | **đã chốt cửa sổ 60 mới** |
-| D-04 | Bảng giá tẩy đầy đủ | T-REROLL | lượt 1 = 1 TP + 20 tiền; chờ bảng |
-| D-06 | Pity theo nhân vật hay theo món | T-ARENA, T-ECON | theo món, khóa `(character, itemSlot)` |
-| D-09 | Bình khi vào/ra cửa ải | T-ARENA | snapshot/restore |
-| D-17/D-22 | Tile 96×48 (1,5×) | W03, map, art | đã chốt; Q-02b chỉ tile, frame giữ cũ |
-| D-18 | RNG | W01 exit | PCG32 hoặc xoshiro128\*\*, seed 64-bit |
-| D-20/D-23 | 0x0201 và subprotocol | W01, W04 | **đã chốt 0x0201 + `nhk.v1.2`** |
+| Mã | Nội dung | Trạng thái |
+| --- | --- | --- |
+| D-00 | Không có Closed Alpha 1.0 | Gap spec đã duyệt phần lớn; Bài B chờ replay |
+| D-01 | `schemaVersion` manifest | **1.2.0** |
+| D-02 | Hồi đầu khi chưa giao tranh | **+60** |
+| D-03 | Uống lại bình | **cửa sổ 60 mới** |
+| D-04 | Giá tẩy | **công thức Q-22** |
+| D-06 | Pity | **theo món** |
+| D-09 | Bình khi vào/ra cửa ải | **snapshot/restore** |
+| D-17/D-22 | Tile 96×48 (1,5×) | **chỉ tile; frame giữ cũ** |
+| D-18 | RNG | **PCG32, seed 64-bit** |
+| D-20/D-23 | Wire | **0x0201 + `nhk.v1.2`** |
+| Q-11 | CI/DB/benchmark | **GitHub Actions + Postgres 16** |
+| Q-12 | `configVersion` | **semver + hash** |
+| Q-13 | Mã lỗi + đối soát | **duyệt bộ 13 mã + `ledger_entries`** |
+| Q-14 | TGPH thưởng | **3 món × +5** |
+| Q-27 | Độ bền/sửa | **max 100, 1 tiền/điểm, reset khi sửa** |
+| Q-28 | Lan khóa | **bất kỳ thành phần khóa → khóa** |
 
-Danh sách đầy đủ và mẫu trả lời ở `docs/w01/04-qa.md`; quyết định gốc ở `docs/w01/03-open-decisions.md`.
+Còn lại: Bài B chờ replay, T-ECON/metrics chờ code, font hoãn tuần 5, quest nội dung hoãn W04.
 
 ## 6. Quy trình duyệt
 

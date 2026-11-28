@@ -6,8 +6,8 @@
 
 | Mã | Trạng thái | Nội dung |
 | --- | --- | --- |
-| D-00 | **đã duyệt phần lớn** | Gap spec được duyệt; Bài B đang soạn luật |
-| D-01 | mở | Manifest có ba giá trị 1.0.0 / 1.1.0 / 1.2.0 |
+| D-00 | **đã duyệt phần lớn** | Gap spec được duyệt; Bài B đã soạn, chờ replay |
+| D-01 | **đã chốt** | `schemaVersion: 1.2.0` |
 | D-02 | **đã chốt** | +60 từ spawn/rời thành |
 | D-03 | **đã chốt** | Cửa sổ 60 tick mới |
 | D-04 | **đã chốt** | Công thức giá tẩy Q-22 |
@@ -20,7 +20,7 @@
 | D-11 | **đã chốt** | 5 cặp + placeholder trị số Q-21 |
 | D-12 | **đã chốt** | Bảng EXP/mana/chỉ số Q-19/Q-20 |
 | D-13 | **đã chốt** | 3 món × +5 = 15 TGPH |
-| D-14 | **đang soạn** | Dev yêu cầu soạn luật ngay |
+| D-14 | **đã soạn** | Luật Bài B trong gap spec §7, chờ replay |
 | D-15 | **đã chốt** | Duyệt bộ 13 mã lỗi |
 | D-16 | **đã chốt** | Thêm `ledger_entries` append-only |
 | D-17 | **đã chốt** | Ô 64 WU, tile 96×48 (1,5×); Q-02b chỉ tile |
