@@ -30,6 +30,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 18 | Postgres claim: idempotent, takeover, conflict, revision, config, reconcile | `tests/postgres-ownership.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
+| 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -98,6 +99,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | `traceDigest` adjudication | placeholder HMAC(runId:sequence); thay bằng hash trace thật ở W04/W08 |
 | World tick/movement/collision | xong cơ bản |
 | AI/leash/spawn/AOI/instance | xong: aggro, leash 512, spawn ID, AOI 768, credit theo instance |
+| Vitals tick | xong: regen t+160/+60, bình 60 tick, refresh, safe zone, chết xóa buff |
 
 ## 6. Lệnh kiểm
 
