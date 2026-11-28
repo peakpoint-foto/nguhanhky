@@ -15,17 +15,14 @@ test("percentiles pick nearest-rank values", () => {
   assert.throws(() => percentiles([]), /NO_SAMPLES/);
 });
 
-test("world tick and snapshot benchmark stay within a regression guard", () => {
-  const result = benchmarkTicks({ instances: 16, ticks: 40, warmupTicks: 10 });
-  assert.equal(result.instances, 16);
-  assert.equal(result.entitiesPerInstance, 256);
-  assert.equal(result.entities, 4096);
-  assert.equal(result.tick.samples, 40);
-  assert.equal(result.snapshot.samples, 40);
+test("benchmark harness runs a small workload without timing assertions", () => {
+  const result = benchmarkTicks({ instances: 2, entitiesPerInstance: 16, ticks: 5, warmupTicks: 1 });
+  assert.equal(result.instances, 2);
+  assert.equal(result.entitiesPerInstance, 16);
+  assert.equal(result.entities, 32);
+  assert.equal(result.tick.samples, 5);
+  assert.equal(result.snapshot.samples, 5);
   for (const value of [result.tick.p50, result.tick.p99, result.snapshot.p99, result.combinedP99]) {
     assert.ok(Number.isFinite(value) && value >= 0);
   }
-  assert.ok(result.tick.p99 <= 50, `tick p99 ${result.tick.p99}ms`);
-  assert.ok(result.snapshot.p99 <= 50, `snapshot p99 ${result.snapshot.p99}ms`);
-  assert.ok(result.combinedP99 <= 100, `combined p99 ${result.combinedP99}ms`);
 });

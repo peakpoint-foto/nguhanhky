@@ -1,5 +1,6 @@
 import { CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
+import { DropSystem } from "../../shared/src/rules/drop.ts";
 import { createStreams } from "../../shared/src/rng/streams.ts";
 import { adjudicationToken, assertAdjudicationSecret, runTraceDigest, verifyAdjudication } from "./adjudication.ts";
 
@@ -59,6 +60,7 @@ export interface PityState {
   characterId: string;
   itemSlot: string;
   misses: number;
+  attempts: number;
   guaranteedNext: boolean;
 }
 
@@ -143,7 +145,8 @@ export class Ledger {
   readonly items = new Map<string, ItemState>();
   readonly claims = new Map<string, RewardClaimState>();
   readonly runs = new Map<string, ArenaRunState>();
-  readonly pity = new Map<string, PityState>();
+  readonly pity: Map<string, PityState>;
+  readonly drops: DropSystem;
   readonly operations = new Map<string, OperationState>();
   readonly entries: LedgerEntryState[] = [];
   private sequence = 0;
@@ -156,6 +159,8 @@ export class Ledger {
   constructor(lootSeed: string, onError: ((error: unknown) => void) | undefined, adjudicationSecret: string) {
     assertAdjudicationSecret(adjudicationSecret);
     this.lootRng = createStreams(lootSeed).loot;
+    this.drops = new DropSystem(this.lootRng);
+    this.pity = this.drops.pity;
     this.onError = onError;
     this.adjudicationSecret = adjudicationSecret;
   }
@@ -404,34 +409,18 @@ export class Ledger {
   }
 
   recordPity(characterId: string, itemSlot: string, hit: boolean): PityState {
-    const key = `${characterId}:${itemSlot}`;
-    const current = this.pity.get(key) ?? { characterId, itemSlot, misses: 0, guaranteedNext: false };
-    if (hit) {
-      current.misses = 0;
-      current.guaranteedNext = false;
-    } else {
-      current.misses = Math.min(DROP.guaranteeAfterMisses, current.misses + 1);
-      current.guaranteedNext = current.misses >= DROP.guaranteeAfterMisses;
-    }
-    this.pity.set(key, current);
-    return current;
+    return this.drops.record(characterId, itemSlot, hit);
   }
 
   rollDrop(characterId: string, itemSlot: string): DropResult {
-    const pity = this.getPity(characterId, itemSlot);
-    const guaranteed = pity?.guaranteedNext ?? false;
-    const hit = guaranteed || this.lootRng.nextFloat() < DROP.pDropPerAttempt;
-    if (!hit) {
-      this.recordPity(characterId, itemSlot, false);
-      return { hit: false, itemSlot };
-    }
+    const roll = this.drops.roll(characterId, itemSlot);
+    if (!roll.hit) return { hit: false, itemSlot };
     const item = this.addItem({
       ownerId: characterId,
       location: "pending",
       slot: 0,
       templateId: `tier1_${itemSlot}`,
     });
-    this.recordPity(characterId, itemSlot, true);
     return { hit: true, itemId: item.id, itemSlot };
   }
 

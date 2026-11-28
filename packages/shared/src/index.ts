@@ -11,5 +11,6 @@ export * from "./rules/stats.ts";
 export * from "./rules/durability.ts";
 export * from "./rules/progress.ts";
 export * from "./rules/economy.ts";
+export * from "./rules/drop.ts";
 export * from "./rules/reroll.ts";
 export * from "./rules/lock.ts";

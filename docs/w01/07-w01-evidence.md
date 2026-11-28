@@ -241,3 +241,18 @@ PASS p99 3.941ms <= 5ms at 16 instances
   - LOST/both-dead/control không claim, không đổi first win/pity; control không đụng túi thật.
   - Một RUNNING/nhân vật; thắng lần hai không còn 50 coin; pity theo slot, bảo đảm sau 2 trượt.
 - Lệch fixture có chủ ý: `ARENA-WON-REWARD` ghi `pityAdvancedPerItemSlotOnce=true`, nhưng quyết định đã duyệt/test hiện tại là “first win không đụng pity” (`tests/ledger.test.ts:250`). Giữ hành vi hiện tại, cần dev chốt lại fixture.
+
+## Vòng 15 · DropSystem + pity trong claim (W08)
+
+- `packages/shared/src/rules/drop.ts`:
+  - `DropSystem` giữ pity theo `(characterId, itemSlot)`, đếm `attempts`, 50% mỗi lần, bảo đảm sau 2 trượt, tối đa 3 lần/món (vượt → `ITEM_ATTEMPTS_EXHAUSTED`).
+  - Dùng `DropRng.nextFloat()`; Ledger truyền `PCG32` stream `loot` vào, nên chuỗi drop tất định.
+- `Ledger` nối thẳng: `ledger.pity === ledger.drops.pity`; `recordPity`/`rollDrop` delegate; claim thắng dùng cùng pity và RNG cũ, toàn bộ 23 test ledger cũ vẫn xanh.
+- `tests/drop.test.ts` 6 ca:
+  - Hằng số khớp `fixtures/economy.v0.1.json` (0,5 / 2 / 3).
+  - Hai trượt → lần 3 bảo đảm, reset counter; tối đa 3 lần/món.
+  - Pity cách ly theo nhân vật và slot.
+  - Cùng seed PCG32 cho cùng chuỗi; 10.000 lần thử tươi cho tỉ lệ 48–52%.
+  - `rollDrop` của Ledger tạo item `pending` và reset pity.
+
+Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song song; đã đổi test gate thành smoke nhỏ, ngưỡng 5 ms vẫn do `npm run bench` (chạy riêng trong CI) quyết định.
