@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `93db610` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `8142f37` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -56,7 +56,7 @@ GATE_EXIT:0
 ## 4. W02/W03 slice đã làm
 
 - `packages/server/src/ledger.ts`.
-- Session lease + takeover + generation.
+- Session lease + takeover + generation; lease theo `currentTick` server, caller không gửi tick.
 - RPC idempotency: `(character, requestId)` + hash + revision + configVersion.
 - Arena RUNNING/WON/LOST/ABANDONED; control không thưởng.
 - Reward claim một lần theo runId; full bag → pending.
@@ -93,7 +93,7 @@ services:
   - Test đọc thêm `regen`, `links`, `stats`, `durability`, `progress`, `economy`, `reroll`.
   - Pity cap 2; chặn trùng slot bag; lease/logout; `ledger_entries`; pending→bag; arena RPC.
 - Vòng 3 (ledger/DB): 3 MAJOR + 7 MINOR; đã sửa:
-  - `finishArenaServer` kiểm quyền sở hữu run; client không kết thúc run người khác.
+  - `finishArenaAdjudicated` chỉ nhận `adjudication: "server"`; `finishArena` kiểm quyền sở hữu run.
   - Rollback lưu `operations`, `sequence`, RNG; khôi phục tại chỗ để tham chiếu cũ thấy đúng.
   - `movePendingToBag` chỉ cho item thuộc claim đã nhận.
   - RPC trả `{ok:false,error}` thay vì ném lỗi nghiệp vụ.
@@ -101,4 +101,5 @@ services:
   - World không snap vào ô BLOCKED.
   - DB `ON_ERROR_STOP`, trigger append-only, smoke kiểm ràng buộc.
   - `CONFIG_VERSION_FULL` semver+hash; 3 stream RNG; audit status dọn.
-- Vòng 4: đang chạy lại trên `bd1bcc2`.
+- Lock/durability/links có code thật: `resolveLock`, `DurabilityTracker`, `pairLinkActive`, `pAtLeastOneFire`.
+- Vòng 4 (lease/adjudication/test thật): đã sửa; đang chạy lại trên `8142f37`.
