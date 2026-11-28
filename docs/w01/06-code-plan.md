@@ -29,6 +29,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 17 | Gateway `ws`: 2 client, move, hit dummy, reject cast | `tests/gateway.test.ts` |
 | 18 | Postgres claim: idempotent, takeover, conflict, revision, config, reconcile | `tests/postgres-ownership.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
+| 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -90,7 +91,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Combat FSM/hitbox | xong: basic/Trảm/Khinh Công, hitstun, safe zone |
 | WebSocket gateway | xong: 2 client, move, cast, snapshot, action result |
 | Postgres adapter + migration | xong: `pg`, `schema_migrations`, T-OWN claim/retry/takeover trên PG18 |
-| Client render thật | W04 |
+| Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |
 | Thưởng các lần thắng sau | placeholder 0; drop/pity W08 |

@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Fixture + rule tests
         run: npm test
+      - name: Build client
+        run: npm run build:client
       - name: Apply DB schema
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f db/schema.sql
       - name: DB smoke

@@ -9,7 +9,8 @@
     "test": "node tools/qa/verify-fixtures.mjs && node --test tests/*.test.ts",
     "test:fixtures": "node tools/qa/verify-fixtures.mjs",
     "test:rules": "node --test tests/*.test.ts",
-    "db:check": "psql \"$DATABASE_URL\" -c 'select 1'"
+    "db:check": "psql \"$DATABASE_URL\" -c 'select 1'",
+    "build:client": "npm run build --workspace @nhk/client"
   },
   "dependencies": {
     "pg": "^8.23.1",
