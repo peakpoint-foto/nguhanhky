@@ -42,6 +42,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 34 | Arena: preset/hidden/elite, cả hai chết → LOST, claim một lần, control sạch | `tests/arena.test.ts` |
 | 35 | Drop: hằng số fixture, pity 2 trượt, cap 3, cách ly slot, PCG32 48–52%, nối Ledger | `tests/drop.test.ts` |
 | 36 | Drop PG: guarantee, replay, claim vào bag/pending, cap, quest clamp | `tests/postgres-drop.test.ts` |
+| 37 | Arena PG: one RUNNING, WON claim cùng transaction, replay, LOST/control/abandon, ownership | `tests/postgres-arena.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -115,6 +116,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | ArenaSystem W08 | xong: preset fast/heavy 53/67, elite 60, stage 600 HP, outcome/claim/first-win |
 | DropSystem | xong: pity theo slot, 2 trượt bảo đảm, tối đa 3 lần/món, PCG32 loot nối Ledger claim |
 | Drop pipeline PG | xong: attempt→claim→inventory, replay idempotent, full bag pending, quest_progress |
+| Arena lifecycle PG | xong: one RUNNING, finish một lần, claim cùng transaction, replay/abandon |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |
 | Browser E2E | xong: Chromium + gateway + PG thật, R/T/Y/U, assert DB sau tẩy/sửa |

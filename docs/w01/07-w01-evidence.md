@@ -270,3 +270,17 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
   - Claim đặt item vào bag slot 0; pity reset; slot khác độc lập; `attempts=3` → `ITEM_ATTEMPTS_EXHAUSTED`; không tạo `ledger_entries`; reconcile cân.
   - Túi đầy 24 → claim `placed=0`, item ở `pending`.
   - Quest: 1→2→completed(clamp 3), idempotent; chặn id/delta sai.
+
+## Vòng 17 · Postgres arena run lifecycle (W08)
+
+- `packages/server/src/postgres-arena.ts`:
+  - `start({characterId,mode})`: INSERT RUNNING; partial unique index `arena_runs_one_running` chặn run thứ hai → `RUN_ALREADY_RUNNING`; nhân vật không tồn tại → `CHARACTER_NOT_FOUND`.
+  - `finish({characterId,runId,outcome,requestId})`: transaction + `select … for update`, kiểm chủ sở hữu, replay theo `operations`, chuyển trạng thái đúng một lần, `ended_at` set.
+  - WON + mode reward: tạo `reward_claims` **trong cùng transaction**; first win 50 coin + 1 item pending, các win sau dùng pity_counters + 50% loot; control/loss/abandon không claim.
+  - Cùng outcome trên run đã kết thúc → trả replay idempotent; outcome khác → `RUN_NOT_RUNNING`; cùng requestId khác outcome → `REQUEST_CONFLICT`.
+  - `abandonRunning()` dọn orphan RUNNING sau restart.
+- `tests/postgres-arena.test.ts` 4 ca trên PG18:
+  - Một RUNNING/nhân vật; 2 start song song → đúng 1 thắng.
+  - WON reward: claim + 50 coin + item, first_arena_win, claim qua `PostgresOwnership.claim` nhận đủ; replay không nhân đôi claim/item; start run mới được sau finish.
+  - LOST/ABANDONED/control không claim, không đổi first win.
+  - Sai chủ sở hữu → `RUN_NOT_OWNED`; `abandonRunning` chuyển RUNNING → ABANDONED.
