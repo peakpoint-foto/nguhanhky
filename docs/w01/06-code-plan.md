@@ -28,6 +28,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 16 | Combat FSM: basic 48, Trảm 140/60 chill, dash 240 WU | `tests/combat.test.ts` |
 | 17 | Gateway `ws`: 2 client, move, hit dummy, reject cast | `tests/gateway.test.ts` |
 | 18 | Postgres claim: idempotent, takeover, conflict, revision, config, reconcile | `tests/postgres-ownership.test.ts` |
+| 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -94,7 +95,8 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Postgres adapter | W05 |
 | Thưởng các lần thắng sau | placeholder 0; drop/pity W08 |
 | `traceDigest` adjudication | placeholder HMAC(runId:sequence); thay bằng hash trace thật ở W04/W08 |
-| World tick/movement/collision | xong cơ bản; AI/leash W03 tiếp |
+| World tick/movement/collision | xong cơ bản |
+| AI/leash/spawn/AOI/instance | xong: aggro, leash 512, spawn ID, AOI 768, credit theo instance |
 
 ## 6. Lệnh kiểm
 
