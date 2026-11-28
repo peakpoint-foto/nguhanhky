@@ -60,7 +60,8 @@
         "realAssetsChanged": false,
         "presetStateDiscarded": true
       },
-      "status": "verified"
+      "status": "derived",
+      "note": "Tài liệu chỉ nói đối chứng ghi kết quả bài thử; dùng WON cho nhất quán trạng thái, cần dev xác nhận."
     },
     {
       "id": "ARENA-PRESET-ISOLATION",

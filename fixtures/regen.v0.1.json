@@ -205,7 +205,8 @@
         "potionManaUsed": 1,
         "note": "Lần uống HP thứ hai cùng tick chỉ làm mới lịch, không cộng thêm điểm ở tick 11."
       },
-      "status": "verified"
+      "status": "derived",
+      "note": "Tài liệu chỉ nói tối đa +1 mỗi loại mỗi tick; chưa nói có cho phép uống hai lần cùng tick hay không."
     },
     {
       "id": "POTION-RETRY-IDEMPOTENT",

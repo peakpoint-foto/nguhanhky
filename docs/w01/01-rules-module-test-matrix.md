@@ -82,7 +82,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 
 | ID | Luật | Nguồn | Module | Test | Fixture | Tuần | TT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-LINK-01 | Chu trình Hành: Kim sinh Thủy, Thủy sinh Mộc, Mộc sinh Hỏa, Hỏa sinh Thổ, Thổ sinh Kim | 01 phụ lục C13 | `shared/rules` | T-LINK | `links` | W05 | verified |
+| R-LINK-01 | Chu trình Hành: Kim sinh Thủy, Thủy sinh Mộc, Mộc sinh Hỏa, Hỏa sinh Thổ, Thổ sinh Kim | 01 phụ lục C13 (chỉ nêu Thủy→Mộc) | `shared/rules` | T-LINK | `links` | W05 | derived — cần xác nhận đủ năm cặp |
 | R-LINK-02 | Dòng ẩn 1 của Kiếm bật khi vũ khí đồng Hành hoặc Hành nhân vật sinh Hành vũ khí; Thủy: Thủy/Mộc bật, Kim tắt | 01 phụ lục C13 | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-03 | Ma trận 0/1/2 nguồn × hợp lệ/sai ô/thiếu cấp/bền 0; hai đích khác Hành cùng cặp | 01 §6 T-LINK | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-04 | Áo Hỏa → Mũ Thổ; dòng ẩn Áo cần Cặp 5 (Thắt lưng/Nhẫn dưới), chỉ kiểm bằng fixture GM; tooltip ghi "mở ở mốc sau" | 01 phụ lục C4 | `shared/rules`, `client/ui` | T-LINK | `links` | W05 | verified |

@@ -65,7 +65,8 @@
       "id": "elements",
       "fields": ["element", "generates"],
       "known": { "Kim": "Thủy", "Thủy": "Mộc", "Mộc": "Hỏa", "Hỏa": "Thổ", "Thổ": "Kim" },
-      "status": "known",
+      "status": "derived",
+      "note": "Tài liệu chỉ nêu Thủy sinh Mộc; năm cặp còn lại theo chu trình chuẩn.",
       "source": "01 phụ lục C13",
       "usedBy": ["shared/rules"]
     },
@@ -286,11 +287,11 @@
     }
   ],
   "knownSummary": {
-    "known": 8,
+    "known": 7,
     "partial": 13,
     "blocked": 5,
     "open": 1,
-    "derived": 1,
+    "derived": 2,
     "total": 28
   }
 }

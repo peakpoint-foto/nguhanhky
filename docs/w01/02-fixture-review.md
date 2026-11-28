@@ -22,21 +22,21 @@
 | `damage.v0.1.json` | C8, bốn fixture gốc, biên làm tròn, tối thiểu 1, giảm Băng Sát | 13 | 9 | 4 | 0 | **Có** |
 | `attack-timing.v0.1.json` | Chu kỳ 13/19, Bài A 159/174, TGPH, Bài B | 11 | 9 | 0 | 2 | **Có** (Bài A) |
 | `ticks.v0.1.json` | 20 TPS, cửa sổ giao tranh, hồi, hồi sinh, instance, tầm với | 31 | 23 | 8 | 0 | **Có** |
-| `regen.v0.1.json` | T-REGEN, ví dụ t=200, hủy ở 360, bình, vùng an toàn, cửa ải | 15 | 11 | 3 | 1 | **Có** |
+| `regen.v0.1.json` | T-REGEN, ví dụ t=200, hủy ở 360, bình, vùng an toàn, cửa ải | 15 | 10 | 4 | 1 | **Có** |
 | `progress.v0.1.json` | 60/500/1.040/1.280, cấp, điểm, HP, kill credit, chết | 17 | 15 | 0 | 2 | **Có** (mốc) |
 | `durability.v0.1.json` | 10 đòn, chết, bền 0, sửa, đòn kết liễu | 12 | 8 | 0 | 4 | Một phần |
-| `links.v0.1.json` | Thủy/Mộc/Kim, Áo Hỏa → Mũ Thổ, 0/1/2 nguồn, 36% | 16 | 11 | 2 | 3 | Một phần |
+| `links.v0.1.json` | Thủy/Mộc/Kim, Áo Hỏa → Mũ Thổ, 0/1/2 nguồn, 36% | 16 | 11 | 3 | 3 | Một phần |
 | `reroll.v0.1.json` | Preview, reserved slot, loại trừ, hết pool, phí | 15 | 8 | 4 | 3 | Một phần |
 | `lock.v0.1.json` | Bốn số dư, lây khóa khi tẩy/sửa/phân giải | 10 | 6 | 3 | 1 | Một phần |
-| `arena.v0.1.json` | WON/LOST/ABANDONED, claim, preset, pity, restart | 19 | 16 | 0 | 3 | **Có** (state) |
-| `ledger.v0.1.json` | RPC, revision, takeover, claim, DB kill, schema, property | 32 | 29 | 3 | 0 | **Có** |
+| `arena.v0.1.json` | WON/LOST/ABANDONED, claim, preset, pity, restart | 19 | 15 | 1 | 3 | **Có** (state) |
+| `ledger.v0.1.json` | RPC, revision, takeover, claim, DB kill, schema, property | 32 | 27 | 5 | 0 | **Có** |
 | `economy.v0.1.json` | 1.000×20, phân vị, kiểm cứng, 4/7 | 22 | 8 | 1 | 13 | Sau |
 | `wire.v0.1.json` | 0x0200, opcode, kích thước gói, snapshot, 0x0201 | 16 | 6 | 0 | 10 | **Không** |
 | `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, chiếu, normal, CI | 7 anim + 4 frame + 10 hướng | 5 | 0 | 4 | **Có** (schema) |
 | `determinism.v0.1.json` | Seed, replay, cấm nguồn bất định, golden | 5 | 0 | 2 | 3 | **Có** (hợp đồng) |
-| `content-requirements.v0.1.json` | Danh mục bảng content cần nhập | 28 bảng | 8 known | 1 | 19 partial/blocked/open | **Có** (checklist) |
+| `content-requirements.v0.1.json` | Danh mục bảng content cần nhập | 28 bảng | 7 known | 2 | 19 partial/blocked/open | **Có** (checklist) |
 
-Tổng theo trạng thái: **164 verified**, **31 derived**, **39 blocked**, **8 open**; thêm 8 bảng content `known`, 13 bảng `partial` và 12 mục metadata `pending_*`/`required`. Toàn bộ khoảng **275 mục**.
+Tổng theo trạng thái: **160 verified**, **37 derived**, **39 blocked**, **8 open**; thêm 7 bảng content `known`, 13 bảng `partial` và 12 mục metadata `pending_*`/`required`. Toàn bộ khoảng **275 mục**.
 
 ## 3. Phạm vi duyệt ngay (P0 cho W01)
 

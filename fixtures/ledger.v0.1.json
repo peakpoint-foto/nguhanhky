@@ -15,12 +15,14 @@
       "characters": {
         "columns": ["id", "account_id", "name_normalized", "revision", "session_owner", "lease_generation", "lease_until", "coin_locked", "coin_open", "tp_locked", "tp_open", "reroll_count", "pity_counter", "first_arena_win"],
         "constraints": ["name_normalized unique", "all balances >= 0", "revision monotonic"],
-        "status": "verified"
+        "status": "derived",
+        "note": "Tài liệu liệt kê tối thiểu; lease_generation là cột fixture đề xuất để đếm takeover, cần duyệt migration."
       },
       "items": {
         "columns": ["id", "owner_id", "location", "slot", "template_id", "locked", "durability"],
         "constraints": ["unique (owner_id, location, slot) for location in (bag, equip)", "location in (bag, equip, pending)"],
-        "status": "verified"
+        "status": "derived",
+        "note": "Tài liệu liệt kê tối thiểu; locked và durability là cột fixture đề xuất, cần duyệt migration."
       },
       "item_affixes": {
         "columns": ["item_id", "affix_index", "type", "value", "reserved"],

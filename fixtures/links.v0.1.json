@@ -17,7 +17,9 @@
       "Mộc": "Hỏa",
       "Hỏa": "Thổ",
       "Thổ": "Kim"
-    }
+    },
+    "status": "derived",
+    "note": "Tài liệu chỉ nêu Thủy sinh Mộc; năm cặp còn lại theo chu trình ngũ hành chuẩn, cần dev xác nhận."
   },
   "character": {
     "id": "CHAR-THUY",

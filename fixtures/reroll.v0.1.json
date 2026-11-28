@@ -82,8 +82,8 @@
     {
       "id": "REROLL-INSUFFICIENT-COIN",
       "ruleIds": ["R-REROLL-07"],
-      "input": { "price": { "tp": 1, "coin": 20 }, "balances": { "tpLocked": 1, "tpOpen": 0, "coinLocked": 19, "coinOpen": 100 } },
-      "expected": { "error": "NOT_ENOUGH_FUNDS", "feeCharged": false, "note": "Không tự trộn khóa/mở để trả phí." },
+      "input": { "price": { "tp": 1, "coin": 20 }, "feeSource": "coin_locked", "balances": { "tpLocked": 1, "tpOpen": 0, "coinLocked": 19, "coinOpen": 100 } },
+      "expected": { "error": "NOT_ENOUGH_FUNDS", "feeCharged": false, "note": "Nguồn phí đã chọn là coin_locked; không tự chuyển sang coin_open." },
       "status": "derived"
     },
     {
