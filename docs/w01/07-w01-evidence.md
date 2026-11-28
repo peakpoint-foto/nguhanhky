@@ -225,7 +225,8 @@ Kết quả trên Mac arm64 / Node 26:
 PASS p99 3.941ms <= 5ms at 16 instances
 ```
 
-- Ngưỡng fixture `tickBudgetP99Ms = 5` (R-TICK-03): đạt ở 16 instance, không cần fallback 8.
+- Ngưỡng fixture `tickBudgetP99Ms = 5` (R-TICK-03): local đạt ở 16 instance.
+- CI run `46137204071` (shared runner) đo 16 instance p99 5,565 ms (>5), tự fallback 8 instance p99 3,009 ms → chốt 8 phiên cho run đó, đúng R-TICK-03. Biến động giữa local và CI là do tải runner, không phải regression code.
 - `tools/qa/bench.ts` tự fallback: nếu 16 vượt 5 ms thì đo 8 (8 client), đạt thì in `FALLBACK`, cả hai vượt mới exit 1.
 - `tests/perf.test.ts` giữ regression guard trong gate: p99 tick/snapshot ≤ 50 ms, combined ≤ 100 ms (rộng hơn ngưỡng CI để không flaky trên máy chậm).
 
