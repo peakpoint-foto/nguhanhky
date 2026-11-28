@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `40e78dc` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `c69db04` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 78
-pass 78
+tests 79
+pass 79
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 78 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 79 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
@@ -67,7 +67,17 @@ GATE_EXIT:0
 
 ## 5. DB
 
-Máy local không có `psql` và Docker daemon chưa chạy, nên chưa apply schema tại chỗ. CI đã cấu hình:
+Đã chạy thật trên Postgres 18 tạm (Homebrew `postgresql@18`, cluster riêng ở `/tmp`):
+
+```bash
+initdb -D /tmp/nhk-pg -A trust -U postgres
+pg_ctl -D /tmp/nhk-pg -o "-p 55432 -k /tmp" start
+createdb -h /tmp -p 55432 -U postgres nguhanhky
+psql ... -v ON_ERROR_STOP=1 --single-transaction -f db/schema.sql
+psql ... -v ON_ERROR_STOP=1 -f db/smoke.sql
+```
+
+Kết quả: `schema_exit:0`, `smoke_exit:0`. Smoke in `NOTICE: truncate cascades to table "ledger_entries"` và trigger chặn đúng. CI dùng Postgres 16:
 
 ```yaml
 services:
@@ -102,5 +112,6 @@ services:
   - DB `ON_ERROR_STOP`, trigger append-only, smoke kiểm ràng buộc.
   - `CONFIG_VERSION_FULL` semver+hash; 3 stream RNG; audit status dọn.
 - Lock/durability/links có code thật: `resolveLock`, `DurabilityTracker`, `pairLinkActive`, `pAtLeastOneFire`.
-- Vòng 4 (lease/adjudication/test thật): đã sửa; đang chạy lại trên `40e78dc`.
-- Bổ sung: rollback sâu giữ tham chiếu `balances`; `compareBaiB` trả người thắng.
+- Vòng 4 (lease/adjudication/test thật): đã sửa.
+- Vòng 5 (PG thật): smoke `truncate operations` đỏ vì FK; đã đổi `truncate operations cascade` và chạy thật PG18 exit 0. `pairLinkActive` chỉ nhận `generates`, không nhận cùng Hành. `DurabilityTracker.repair()` khôi phục 100. `compareBaiB` xử lý chết/hòa. `onError` log lỗi INTERNAL. Operation id tất định, không dùng `randomUUID`.
+- Vòng 6: đang chạy lại trên `c69db04`.
