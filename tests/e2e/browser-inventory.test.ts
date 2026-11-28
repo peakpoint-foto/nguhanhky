@@ -153,6 +153,16 @@ test("inventory UI drives drop, claim and quest through the postgres api", { ski
     assert.equal(Number(pity.rows[0].misses), 0);
     assert.equal(Number(pity.rows[0].attempts), 0);
     assert.equal(pity.rows[0].guaranteed_next, false);
+
+    await pool.query(
+      "update pity_counters set attempts=3 where character_id=$1 and item_slot='weapon'",
+      [character.id],
+    );
+    await page.keyboard.press("d");
+    const failed = await waitFor(page, "ITEM_ATTEMPTS_EXHAUSTED");
+    assert.match(failed, /lỗi:/);
+    const afterFailure = await pool.query<any>("select count(*)::int as count from items where owner_id=$1", [character.id]);
+    assert.equal(afterFailure.rows[0].count, 1);
     assert.deepEqual(pageErrors, []);
   } finally {
     await browser?.close();

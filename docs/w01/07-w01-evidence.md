@@ -301,3 +301,12 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
     - Q → `hunt-wolves: 3 completed`
     - DB: item `bag`, quest `completed`, pity reset 0/0/false.
 - Bảo mật: API chỉ bind localhost và yêu cầu `session_owner` + `lease_generation` + lease còn hạn; chưa phải auth production.
+
+## Vòng 19 · Mở rộng harness arena + edge state inventory
+
+- `tests/postgres-arena.test.ts` thêm 3 ca (tổng 7):
+  - First win chỉ một lần: claim 50 coin + 1 item; pity **không đổi** (khớp quyết định ledger hiện tại); win hai 0 coin; claim count 2.
+  - Win sau dùng pity: đặt 5 slot guaranteed 2 trượt → claim có 1 item, slot được chọn reset 0/0/false; control WON không tạo pity.
+  - WON đã phân xử vẫn giữ claim qua `abandonRunning`; claim sau đó đặt được vào bag.
+- `tests/client-inventory.test.ts` thêm 3 ca (tổng 8): claimAll nhiều claim tăng revision từng lần, lỗi claim/drop nổi lên đúng, summary rỗng vẫn đọc được.
+- `tests/e2e/browser-inventory.test.ts`: thêm nhánh lỗi — đặt `attempts=3`, bấm D → panel hiện `ITEM_ATTEMPTS_EXHAUSTED`, không tạo thêm item.

@@ -130,3 +130,79 @@ test("summary is readable and errors surface", async () => {
   );
   await assert.rejects(() => broken.refresh(), /SESSION_INVALID/);
 });
+
+test("claimAll handles multiple claims and advances revision each time", async () => {
+  let revision = 5;
+  const calls: Array<{ path: string; body: any }> = [];
+  const claims = [
+    { id: "c-a", sourceKey: "run-a", coins: 50, itemCount: 1 },
+    { id: "c-b", sourceKey: "run-b", coins: 0, itemCount: 1 },
+  ];
+  const fetchImpl = async (url: string, init?: RequestInit): Promise<Response> => {
+    const path = new URL(url).pathname;
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    calls.push({ path, body });
+    if (path === "/api/inventory") {
+      return json({ ok: true, ...state({ revision, claims }) });
+    }
+    if (path === "/api/claim") {
+      revision += 1;
+      return json({ ok: true, result: { placed: 1, pending: 0 }, revision });
+    }
+    return json({ ok: false, error: "NOT_FOUND" }, 404);
+  };
+  const ctl = new InventoryController(
+    { baseUrl: BASE, characterId: "c1", sessionId: "s1", generation: 3 },
+    { fetchImpl },
+  );
+  await ctl.refresh();
+  const result = await ctl.claimAll();
+  assert.deepEqual(result, { claimed: 2, placed: 2, pending: 0 });
+  const claimCalls = calls.filter((call) => call.path === "/api/claim");
+  assert.equal(claimCalls.length, 2);
+  assert.deepEqual(claimCalls.map((call) => call.body.sourceKey), ["run-a", "run-b"]);
+  assert.deepEqual(claimCalls.map((call) => call.body.expectedRevision), [5, 6]);
+});
+
+test("claim and drop errors surface to the caller", async () => {
+  const claimFetch = async (url: string): Promise<Response> => {
+    const path = new URL(url).pathname;
+    if (path === "/api/inventory") return json({ ok: true, ...state() });
+    if (path === "/api/claim") return json({ ok: false, error: "REVISION_MISMATCH", reloadRequired: true }, 409);
+    return json({ ok: false, error: "NOT_FOUND" }, 404);
+  };
+  const claimCtl = new InventoryController(
+    { baseUrl: BASE, characterId: "c1", sessionId: "s1", generation: 3 },
+    { fetchImpl: claimFetch },
+  );
+  await assert.rejects(() => claimCtl.claimAll(), /REVISION_MISMATCH/);
+
+  const dropFetch = async (url: string): Promise<Response> => {
+    const path = new URL(url).pathname;
+    if (path === "/api/inventory") return json({ ok: true, ...state({ claims: [], pendingItems: 0 }) });
+    if (path === "/api/drop") return json({ ok: false, error: "ITEM_ATTEMPTS_EXHAUSTED" }, 409);
+    return json({ ok: false, error: "NOT_FOUND" }, 404);
+  };
+  const dropCtl = new InventoryController(
+    { baseUrl: BASE, characterId: "c1", sessionId: "s1", generation: 3 },
+    { fetchImpl: dropFetch },
+  );
+  await assert.rejects(() => dropCtl.drop("weapon"), /ITEM_ATTEMPTS_EXHAUSTED/);
+});
+
+test("empty inventory summary stays readable", async () => {
+  const fetchImpl = async (): Promise<Response> => json({
+    ok: true,
+    ...state({ claims: [], bag: [], pendingItems: 0, pity: [], quests: [] }),
+  });
+  const ctl = new InventoryController(
+    { baseUrl: BASE, characterId: "c1", sessionId: "s1", generation: 3 },
+    { fetchImpl },
+  );
+  await ctl.refresh();
+  const text = ctl.summary();
+  assert.match(text, /túi 0 · pending 0/);
+  assert.match(text, /claim chờ: 0/);
+  assert.match(text, /quest: —/);
+  assert.match(text, /pity: —/);
+});

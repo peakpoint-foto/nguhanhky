@@ -45,6 +45,8 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 37 | Arena PG: one RUNNING, WON claim cùng transaction, replay, LOST/control/abandon, ownership | `tests/postgres-arena.test.ts` |
 | 38 | Inventory controller: query, claimAll revision, drop requestId, quest, summary/lỗi | `tests/client-inventory.test.ts` |
 | 39 | Inventory E2E: I/C/D/Q với PG thật, item vào bag, quest completed, pity reset | `tests/e2e/browser-inventory.test.ts` |
+| 40 | Arena scenarios PG: first-win-once, pity win sau, claim sống qua abandon sweep | `tests/postgres-arena.test.ts` |
+| 41 | Inventory edges: nhiều claim, lỗi claim/drop, summary rỗng, E2E lỗi attempts | `tests/client-inventory.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
