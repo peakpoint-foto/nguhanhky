@@ -96,3 +96,24 @@ test("action result reports rejected cast", async () => {
     await gateway.stop();
   }
 });
+
+test("vitals regen runs inside gateway ticks", async () => {
+  const gateway = new GameGateway();
+  const port = await gateway.start(0, { autoTick: false });
+  const a = await connect(port);
+  try {
+    const id = String(a.welcome.selfId);
+    const vitals = gateway.vitals.states.get(id)!;
+    vitals.hp = 100;
+    vitals.mana = 50;
+    gateway.vitals.markCombat(id, 0);
+    for (let tick = 0; tick < 159; tick += 1) gateway.step();
+    assert.equal(gateway.combat.entities.get(a.welcome.selfId)?.hp, 100);
+    gateway.step();
+    assert.equal(gateway.combat.entities.get(a.welcome.selfId)?.hp, 107);
+    assert.equal(gateway.combat.entities.get(a.welcome.selfId)?.mana, 55);
+  } finally {
+    a.socket.close();
+    await gateway.stop();
+  }
+});

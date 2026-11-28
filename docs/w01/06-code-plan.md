@@ -32,6 +32,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
+| 23 | Gateway + vitals: regen 100→107 sau 160 tick | `tests/gateway.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -101,6 +102,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | World tick/movement/collision | xong cơ bản |
 | AI/leash/spawn/AOI/instance | xong: aggro, leash 512, spawn ID, AOI 768, credit theo instance |
 | Vitals tick | xong: regen t+160/+60, bình 60 tick, refresh, safe zone, chết xóa buff |
+| Vitals trong gateway | xong: sync HP/mana mỗi tick, regen sau 160 tick |
 
 ## 6. Lệnh kiểm
 

@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { WebSocketServer, type WebSocket } from "ws";
 import { CombatSystem, SKILL } from "./combat.ts";
 import { World } from "./world.ts";
+import { VitalsSystem } from "./vitals.ts";
 import {
   OPCODE,
   PROTOCOL_VERSION,
@@ -34,6 +35,7 @@ const DUMMY_ID = 1000;
 
 export class GameGateway {
   readonly combat: CombatSystem;
+  readonly vitals = new VitalsSystem();
   readonly clients = new Map<number, ClientState>();
   private server?: WebSocketServer;
   private timer?: NodeJS.Timeout;
@@ -78,9 +80,34 @@ export class GameGateway {
 
   step(): void {
     this.tick += 1;
+    for (const [id, entity] of this.combat.entities) {
+      const vitals = this.vitals.states.get(String(id));
+      if (vitals) {
+        entity.hp = vitals.hp;
+        entity.mana = vitals.mana;
+      }
+    }
     this.combat.world.tickOnce();
     this.combat.syncFromWorld();
     const events = this.combat.tickOnce();
+    for (const event of events) {
+      if (this.vitals.states.has(String(event.attackerId))) this.vitals.markCombat(String(event.attackerId), this.tick);
+      if (this.vitals.states.has(String(event.targetId))) this.vitals.markCombat(String(event.targetId), this.tick);
+      const targetVitals = this.vitals.states.get(String(event.targetId));
+      const targetEntity = this.combat.entities.get(event.targetId);
+      if (targetVitals && targetEntity) {
+        targetVitals.hp = targetEntity.hp;
+        if (targetEntity.hp === 0) this.vitals.kill(String(event.targetId));
+      }
+    }
+    this.vitals.tick(this.tick, false);
+    for (const [id, entity] of this.combat.entities) {
+      const vitals = this.vitals.states.get(String(id));
+      if (vitals) {
+        entity.hp = vitals.hp;
+        entity.mana = vitals.mana;
+      }
+    }
     for (const client of this.clients.values()) {
       client.lastResolvedMoveSeq = client.lastMoveSeq;
       this.send(client, this.snapshotFor(client));
@@ -116,6 +143,7 @@ export class GameGateway {
       lastResolvedMoveSeq: 0,
     };
     this.clients.set(id, client);
+    this.vitals.add(String(id), { hpMax: 145, manaMax: 100, hp: 145, mana: 100, potionHp: 5, potionMana: 5, clockStartTick: this.tick });
     this.send(client, encodeWelcome({
       version: PROTOCOL_VERSION,
       selfId: id,
@@ -129,6 +157,7 @@ export class GameGateway {
       this.clients.delete(id);
       this.combat.entities.delete(id);
       this.combat.world.removeEntity(String(id));
+      this.vitals.states.delete(String(id));
     });
     socket.on("error", () => {
       this.clients.delete(id);
