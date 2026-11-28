@@ -7,7 +7,7 @@ import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, s
 import { durabilityAfterHits, DurabilityTracker } from "../packages/shared/src/rules/durability.ts";
 import { levelForExp, potentialPoints } from "../packages/shared/src/rules/progress.ts";
 import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, rerollPrice } from "../packages/shared/src/rules/economy.ts";
-import { canAffordLocked, resolveLock, resultLocked } from "../packages/shared/src/rules/lock.ts";
+import { canAffordLocked, resolveLock, resultLocked, spendLocked } from "../packages/shared/src/rules/lock.ts";
 
 test("regen fixture canonical timeline", () => {
   const data = fixture<any>("regen.v0.1.json");
@@ -116,7 +116,17 @@ test("lock fixture cases resolve from fee source and operation", () => {
   assert.equal(resultLocked([false, false]), false);
   const negative = data.cases.find((item: any) => item.id === "LOCK-NO-NEGATIVE");
   assert.equal(canAffordLocked(negative.input.tp_locked, negative.input.price), false);
-  assert.equal(canAffordLocked(negative.input.tp_open, negative.input.price), true);
+  assert.deepEqual(spendLocked(negative.input.tp_locked, negative.input.price), {
+    ok: false,
+    balance: 2,
+    error: "NOT_ENOUGH_FUNDS",
+  });
+  assert.deepEqual(spendLocked(negative.input.tp_open, negative.input.price), {
+    ok: true,
+    balance: 10,
+  });
+  const ambiguous = data.cases.find((item: any) => item.id === "LOCK-SOURCE-AMBIGUOUS");
+  assert.equal(resolveLock({ ...ambiguous.input, feeSource: "tp_locked" }).requiresExplicitFeeSource, false);
 });
 
 test("durability tracker handles hits, killing blow and repair reset", () => {

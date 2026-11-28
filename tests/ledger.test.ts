@@ -330,8 +330,11 @@ test("arena RPC validates session and revision", () => {
   });
   assert.equal(started.ok, true);
   assert.ok(started.result?.id);
+  assert.equal("traceHash" in (started.result ?? {}), false);
+  assert.throws(() => ledger.finishArenaAdjudicated(started.result!.id, "WON", "trace-1"), /INVALID_TRACE/);
+  assert.throws(() => ledger.finishArenaAdjudicated(started.result!.id, "WON", "server-trace"), /INVALID_TRACE/);
 
-  const finished = ledger.finishArenaAdjudicated(started.result!.id, "WON", started.result!.traceHash);
+  const finished = ledger.finishArenaAdjudicated(started.result!.id, "WON", ledger.traceForRun(started.result!.id));
   assert.equal(finished.state, "WON");
   assert.equal(ledger.findClaim("c1", started.result!.id)?.coins, 50);
 
@@ -385,7 +388,7 @@ test("server adjudication checks ownership and authority", () => {
   const run = ledger.startArena("c2", "reward");
   assert.throws(() => ledger.finishArena(run.id, "WON", "c1"), /RUN_NOT_OWNED/);
   assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "wrong-trace"), /INVALID_TRACE/);
-  ledger.finishArenaAdjudicated(run.id, "WON", run.traceHash);
+  ledger.finishArenaAdjudicated(run.id, "WON", ledger.traceForRun(run.id));
   assert.equal(ledger.findClaim("c2", run.id)?.coins, 50);
 });
 

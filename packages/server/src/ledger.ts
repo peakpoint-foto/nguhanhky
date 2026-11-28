@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
 import { createStreams } from "../../shared/src/rng/streams.ts";
@@ -45,7 +46,12 @@ export interface ArenaRunState {
   characterId: string;
   mode: RunMode;
   state: RunState;
-  traceHash: string;
+}
+
+export interface ArenaRunDto {
+  id: string;
+  mode: RunMode;
+  state: RunState;
 }
 
 export interface PityState {
@@ -144,10 +150,12 @@ export class Ledger {
   private currentOperationId: string | undefined;
   private currentTick = 0;
   private readonly onError?: (error: unknown) => void;
+  private readonly adjudicationSecret: string;
 
-  constructor(lootSeed = "loot-seed", onError?: (error: unknown) => void) {
+  constructor(lootSeed = "loot-seed", onError?: (error: unknown) => void, adjudicationSecret = "dev-secret") {
     this.lootRng = createStreams(lootSeed).loot;
     this.onError = onError;
+    this.adjudicationSecret = adjudicationSecret;
   }
 
   createCharacter(id: string, balances: Partial<Record<Currency, number>> = {}): CharacterState {
@@ -270,7 +278,7 @@ export class Ledger {
     return { ok: true, result, revision: character.revision };
   }
 
-  startArena(characterId: string, mode: RunMode, traceHash = "server-trace"): ArenaRunState {
+  startArena(characterId: string, mode: RunMode): ArenaRunState {
     this.requireCharacter(characterId);
     if (this.getRunning(characterId)) throw new Error("RUN_ALREADY_RUNNING");
     const run: ArenaRunState = {
@@ -278,14 +286,13 @@ export class Ledger {
       characterId,
       mode,
       state: "RUNNING",
-      traceHash,
     };
     this.runs.set(run.id, run);
     return run;
   }
 
-  startArenaRpc(input: ArenaRpcInput): RpcResult<ArenaRunState> {
-    return this.applyRpc({
+  startArenaRpc(input: ArenaRpcInput): RpcResult<ArenaRunDto> {
+    return this.applyRpc<ArenaRunDto>({
       characterId: input.characterId,
       sessionId: input.sessionId,
       generation: input.generation,
@@ -293,7 +300,10 @@ export class Ledger {
       contentHash: input.contentHash,
       expectedRevision: input.expectedRevision,
       configVersion: input.configVersion,
-      apply: () => this.startArena(input.characterId, input.mode, this.nextId("trace")),
+      apply: () => {
+        const run = this.startArena(input.characterId, input.mode);
+        return { id: run.id, mode: run.mode, state: run.state };
+      },
     });
   }
 
@@ -310,10 +320,12 @@ export class Ledger {
   }
 
   finishArenaAdjudicated(runId: string, outcome: Exclude<RunState, "RUNNING">, traceHash: string): ArenaRunState {
-    const run = this.runs.get(runId);
-    if (!run) throw new Error("RUN_NOT_FOUND");
-    if (run.traceHash !== traceHash) throw new Error("INVALID_TRACE");
+    if (traceHash !== this.traceForRun(runId)) throw new Error("INVALID_TRACE");
     return this.finishArena(runId, outcome);
+  }
+
+  traceForRun(runId: string): string {
+    return createHmac("sha256", this.adjudicationSecret).update(runId).digest("hex");
   }
 
   claimReward(input: ClaimInput): RpcResult<ClaimResult> {

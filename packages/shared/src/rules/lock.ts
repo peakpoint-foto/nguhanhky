@@ -31,10 +31,21 @@ export function resolveLock(input: LockInput): LockResult {
   const hasOpen = (input.tpOpen ?? 0) > 0;
   return {
     itemLockedAfter: input.itemLocked || feeLocked,
-    requiresExplicitFeeSource: hasLocked && hasOpen,
+    requiresExplicitFeeSource: hasLocked && hasOpen && input.feeSource === undefined,
   };
 }
 
 export function canAffordLocked(balance: number, price: number): boolean {
   return balance >= price;
+}
+
+export interface SpendResult {
+  ok: boolean;
+  balance: number;
+  error?: "NOT_ENOUGH_FUNDS";
+}
+
+export function spendLocked(balance: number, price: number): SpendResult {
+  if (balance < price) return { ok: false, balance, error: "NOT_ENOUGH_FUNDS" };
+  return { ok: true, balance: balance - price };
 }
