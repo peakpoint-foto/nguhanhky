@@ -31,7 +31,7 @@
 | D-22 | **đã chốt** | 96×48; Q-02b chỉ tile, frame giữ cũ |
 | D-23 | **đã chốt** | Giữ `nhk.v1.2` |
 
-Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D-20, D-22, D-23 đã được dev chốt ngày 28/11/2026. Chỉ còn Q-02b (scale toàn bộ art 1,5×) và các mục cần đặc tả thay thế Alpha 1.0.
+Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D-20, D-22, D-23 đã được dev chốt ngày 28/11/2026. Chỉ còn các mục cần đặc tả thay thế Alpha 1.0 và các quyết định P1/P2 trong Q&A.
 
 ## 0. Ưu tiên
 
@@ -332,7 +332,7 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-17 · Tỉ lệ ô/WU và hình dạng collider
 
-**Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **96×48 px** (1,5×). Hệ quả scale toàn bộ art chuyển sang **Q-02b**.
+**Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **96×48 px** (1,5×). Q-02b: chỉ tile, frame nhân vật/Elite giữ cũ.
 
 **Câu hỏi:** một ô bản đồ rộng bao nhiêu WU; collider là vuông hay tròn?
 

@@ -9,7 +9,7 @@
 - **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
 - **Còn thiếu**: **Closed Alpha 1.0** — bảng EXP theo cấp, max mana, pool trị số/trọng số, bảng giá tẩy đầy đủ, drop table, preset cửa ải, quy tắc Bài B.
 - **Đã chốt**: tile 96×48 px (1,5×), protocol 0x0201, trừ bền khi chết theo Alpha 1.2.
-- **Còn mở**: phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0), Q-02b scale toàn bộ art 1,5×.
+- **Còn mở**: phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0). Q-02b đã chốt: chỉ tile.
 
 **Đề xuất:** dùng Lõi v1.3 làm nguồn chuẩn cho combat/tick/wire; dùng Alpha 1.2 cho luật Alpha; dùng Art 1.3 cho hình ảnh; Art 1.1 chỉ nhập palette và 6 kiểm asset. Không dùng Lõi v1.1 khi xung đột.
 

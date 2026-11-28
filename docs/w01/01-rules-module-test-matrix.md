@@ -252,7 +252,7 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | D-20 | Chưa biết có cần 0x0201 | **Đã chốt 0x0201**, thêm bit 9/10; giữ subprotocol `nhk.v1.2` | Lõi 1.3 §2.4, Art 1.3 §02, Q-09 |
 | Palette | Thiếu bảng hex | Đủ 3 tầng, 51 token, màu Hành, telegraph, UI | Art 1.1 §2 |
 | 6 kiểm asset | Thiếu 1–6 | Đủ 14 tiêu chí CI | Art 1.1 §6.2 |
-| D-17 | Ô/WU mâu thuẫn | Dev chốt ô = 64 WU, tile 96×48 px (1,5×); còn Q-02b scale toàn bộ art | Quyết định dev 28/11 |
+| D-17 | Ô/WU mâu thuẫn | Dev chốt ô = 64 WU, tile 96×48 px (1,5×); Q-02b chỉ tile, frame giữ cũ | Quyết định dev 28/11 |
 
 ### 15.2 Luật bổ sung
 
