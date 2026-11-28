@@ -5,7 +5,7 @@ Repo thực thi Closed Alpha theo bộ bàn giao 01/02/03, đã nhập thêm Lõ
 ## Trạng thái
 
 - Tuần: **W01 — Nền tảng**
-- Cổng hiện tại: **đã duyệt tài liệu nguồn, ma trận, fixture và Q&A; code nền W01–W04a chạy 93 test**
+- Cổng hiện tại: **đã duyệt tài liệu nguồn, ma trận, fixture và Q&A; code nền W01–W04a chạy 94 test (1 PG skip khi không có DATABASE_URL)**
 - Chưa có dòng code sản phẩm nào. Agent chỉ được viết code sau khi dev duyệt fixture và các quyết định còn mở.
 - Đã chốt: **ô = 64 WU, tile vẽ 96×48 px (1,5×)**; chỉ tile, frame nhân vật/Elite giữ cũ (D-17/Q-02/Q-02b).
 - Closed Alpha 1.0 **không có**; đang soạn đặc tả thay thế tại `docs/w01/05-alpha-1.0-gap-spec.md`.
