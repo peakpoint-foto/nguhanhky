@@ -91,6 +91,7 @@ create table if not exists pity_counters (
   item_slot text not null,
   misses integer not null default 0 check (misses between 0 and 2),
   guaranteed_next boolean not null default false,
+  attempts integer not null default 0 check (attempts between 0 and 3),
   primary key (character_id, item_slot)
 );
 

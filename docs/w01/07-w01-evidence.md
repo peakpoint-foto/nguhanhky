@@ -257,3 +257,16 @@ PASS p99 3.941ms <= 5ms at 16 instances
   - `rollDrop` của Ledger tạo item `pending` và reset pity.
 
 Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song song; đã đổi test gate thành smoke nhỏ, ngưỡng 5 ms vẫn do `npm run bench` (chạy riêng trong CI) quyết định.
+
+## Vòng 16 · Pipeline drop → claim → inventory trên Postgres (W08)
+
+- Migration `0002_pity_attempts.sql` (và `schema.sql`) thêm `pity_counters.attempts` 0..3.
+- `packages/server/src/postgres-drop.ts`:
+  - `attempt({characterId,itemSlot,requestId})`: khóa hàng nhân vật + `pity_counters`, replay theo `operations`, 50% qua PCG32 loot, bảo đảm sau 2 trượt, cap 3 lần/món, hit tạo `items.location='pending'` + `reward_claims` pending trong cùng transaction.
+  - `claim` dùng lại `PostgresOwnership.claim`: đặt item vào bag nếu còn slot, full bag giữ `pending`.
+  - `advanceQuest`: `quest_progress` cộng dồn, clamp ở goal, state `active` → `completed`, idempotent.
+- `tests/postgres-drop.test.ts` 3 ca trên PG18 thật:
+  - Hai trượt → lần 3 guaranteed hit; replay cùng requestId không nhân đôi item; đổi slot cùng requestId → `REQUEST_CONFLICT`.
+  - Claim đặt item vào bag slot 0; pity reset; slot khác độc lập; `attempts=3` → `ITEM_ATTEMPTS_EXHAUSTED`; không tạo `ledger_entries`; reconcile cân.
+  - Túi đầy 24 → claim `placed=0`, item ở `pending`.
+  - Quest: 1→2→completed(clamp 3), idempotent; chặn id/delta sai.
