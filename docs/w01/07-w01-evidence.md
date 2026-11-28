@@ -319,3 +319,17 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
   - `POST /api/claim` → placed 1, pending 0, coins 50; inventory sau claim: bag 1 slot 0, pending 0, claim 0, coin 50, TP 0.
   - Ledger tổng `coin_locked = 50`, các asset khác 0; reward_claim chuyển `claimed`; first_arena_win true.
 - Scoped `abandonRunning(characterId?)`; test cũ đổi sang scope theo nhân vật để tránh race giữa các file test chạy song song.
+
+## Vòng 21 · W09 seven-gate rehearsal harness
+
+- `packages/server/src/rehearsal.ts` + `tools/qa/rehearse.ts` → `npm run rehearse`, ghi `artifacts/w09-rehearsal.json`:
+  - Record `nhk.w09-rehearsal/v1` gồm `buildHash` (git HEAD + config + fixture/atlas digest), `configVersion`, 7 gate, summary pass/fail/pending, overall.
+  - **G0-COMBAT-DET pass**: replay trace hash ổn định, 14/14 mốc tốc đánh, 2 mục tiêu mỗi mục trúng đúng 1 lần/cast, dash 240 WU.
+  - **G0-SEC-AUTH pass**: opcode sai/thiếu byte/toạ độ ngoài miền bị từ chối, chi vượt số dư không trừ, fixture ledger đọc được.
+  - **G0-PERF-SVR pass**: 16 instance p99 0,692 ms tick + 3,544 ms snapshot (ngưỡng 5 ms; có fallback 8).
+  - **G0-PERF-CLI pending**: dist 0,56 MB < 4 MB nhưng chưa đo FPS/1% low.
+  - **G0-ART-SHADER pending**: atlas 30 frame hợp lệ, pivot 0.5/1; chưa render normal map/telegraph.
+  - **G0-NET-FEEL pending**: chưa có netcode buffer + netem 80 ms/±15 ms/1%.
+  - **G0-PLAYTEST pending**: checklist `docs/w01/playtest-w09.md` có, chưa có 8–12 người.
+- `tests/w09-rehearsal.test.ts` 3 ca: đủ 7 gate, combat/sec pass kèm hash replay, pending tường minh, JSON serialize được.
+- CI thêm bước `npm run rehearse` sau build client; exit 1 chỉ khi có gate fail, pending được ghi nhận.
