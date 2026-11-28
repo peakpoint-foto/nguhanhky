@@ -74,7 +74,8 @@ test("hitstun and TGPH", () => {
   for (const item of data.tgph.cases) {
     assert.equal(Math.floor(item.input.tgph / 25), item.expected.hitstunReductionTicks, item.id);
   }
-  assert.equal(hitstunTicks(3, 25), 2);
+  const elite = data.hitstun.eliteHitstun;
+  assert.equal(hitstunTicks(elite.baseTicks, 25), elite.atTgph25);
 });
 
 test("phase windows follow windup/active/recovery", () => {

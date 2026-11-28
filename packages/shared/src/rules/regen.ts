@@ -13,6 +13,11 @@ export function freshSpawnFirstRegenTick(clockStartTick: number): number {
   return clockStartTick + REGEN.freshSpawnOffsetTicks;
 }
 
+export function isRegenTick(tick: number, lastCombatTick: number): boolean {
+  const first = firstRegenTick(lastCombatTick);
+  return tick >= first && (tick - first) % REGEN.intervalTicks === 0;
+}
+
 export function regenAmount(maxValue: number): number {
   return Math.max(REGEN.minAmount, Math.floor((maxValue * REGEN.percent) / 100));
 }

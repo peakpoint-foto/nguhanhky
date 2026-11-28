@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./helpers.ts";
-import { firstRegenTick, inCombat, potionHeal, potionWindow } from "../packages/shared/src/rules/regen.ts";
+import { firstRegenTick, inCombat, isRegenTick, potionHeal, potionWindow } from "../packages/shared/src/rules/regen.ts";
 import { generates, pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
 import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, staminaRegen } from "../packages/shared/src/rules/stats.ts";
 import { durabilityAfterHits } from "../packages/shared/src/rules/durability.ts";
@@ -14,8 +14,7 @@ test("regen fixture canonical timeline", () => {
   const scenario = data.scenarios.find((item: any) => item.id === "REGEN-CANON-T200");
   for (const check of scenario.checks) {
     assert.equal(inCombat(check.tick, 200), check.inCombat, `combat ${check.tick}`);
-    const scheduled = check.tick >= 360 && (check.tick - 360) % 20 === 0;
-    assert.equal(scheduled, check.regenApplied, `regen ${check.tick}`);
+    assert.equal(isRegenTick(check.tick, 200), check.regenApplied, `regen ${check.tick}`);
   }
   assert.equal(firstRegenTick(200), 360);
 });
