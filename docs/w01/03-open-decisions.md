@@ -6,13 +6,13 @@
 
 | Mã | Trạng thái | Nội dung |
 | --- | --- | --- |
-| D-00 | một phần | Đã có Lõi 1.3 và Art 1.1; **còn thiếu Closed Alpha 1.0** |
+| D-00 | **đã trả lời** | Không có Alpha 1.0; chuyển sang đặc tả thay thế |
 | D-01 | mở | Manifest có ba giá trị 1.0.0 / 1.1.0 / 1.2.0 |
-| D-02 | mở | Hồi đầu khi chưa từng giao tranh: +60 hay +160 |
-| D-03 | mở, nghiêng (1) | Lõi 1.3 nói "làm mới thời lượng" |
+| D-02 | **đã chốt** | +60 từ spawn/rời thành |
+| D-03 | **đã chốt** | Cửa sổ 60 tick mới |
 | D-04 | một phần | Biết lượt 1 và trần lần 15; chưa có bảng giá |
 | D-05 | **đã giải quyết** | 4/7 món/lần thử |
-| D-06 | mở | Pity theo món hay theo nhân vật |
+| D-06 | **đã chốt** | Pity theo món; `pity_counters(character_id, item_slot)` |
 | D-07 | **đã giải quyết** | 96 WU cung + 24 WU quái = 120 WU |
 | D-08 | **đã giải quyết** | Đủ 7 cổng G0 và ngưỡng |
 | D-09 | mở | Snapshot bình khi vào/ra cửa ải |
@@ -23,22 +23,22 @@
 | D-14 | chặn | Bài B cần Alpha 1.0 |
 | D-15 | mở | Bộ mã lỗi RPC |
 | D-16 | mở | Bảng `ledger_entries` |
-| D-17 | **đã chốt một phần** | Ô 64 WU, tile 90×45; còn D-22 về phép chiếu |
+| D-17 | **đã chốt** | Ô 64 WU, tile 96×48 (1,5×); còn Q-02b scale toàn bộ art |
 | D-18 | mở | RNG |
 | D-19 | một phần | Hồ sơ mạng đã có; còn máy/CI/DB |
-| D-20 | **đã rõ hướng** | Snapshot thiếu phase fields → cần 0x0201 |
+| D-20 | **đã chốt** | 0x0201, thêm bit 9/10 |
 | D-21 | mở | Định dạng configVersion |
-| D-22 | **mới** | 90×45 hay 64×32 hay 96×48; đổi phép chiếu hay không |
-| D-23 | **mới** | Giữ subprotocol `nhk.v1.2` hay đổi `nhk.v2.0` |
+| D-22 | **đã chốt** | 96×48; Q-02b còn scale toàn bộ art 1,5× |
+| D-23 | **đã chốt** | Giữ `nhk.v1.2` |
 
-Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại. D-17 đã có quyết định của dev nhưng cần xác nhận hệ quả kỹ thuật ở D-22.
+Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D-20, D-22, D-23 đã được dev chốt ngày 28/11/2026. Chỉ còn Q-02b (scale toàn bộ art 1,5×) và các mục cần đặc tả thay thế Alpha 1.0.
 
 ## 0. Ưu tiên
 
 | Mức | Quyết định | Chặn |
 | --- | --- | --- |
 | P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
-| P0 | D-22 tile 90×45 / 96×48 / 64×32 và phép chiếu | W03, map, art |
+| P0 | Q-02b scale toàn bộ art 1,5× hay chỉ tile 96×48 | W03, art, ngân sách 4 MB |
 | P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
 | P1 | D-18, D-19 | W01 exit |
 | P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
@@ -47,6 +47,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 ---
 
 ## D-00 · Cung cấp ba tài liệu gốc
+
+**Đã trả lời 28/11/2026:** không có Closed Alpha 1.0. Chuyển sang đặc tả thay thế tại `05-alpha-1.0-gap-spec.md`.
 
 **Câu hỏi:** dev có thể đưa Thiết Kế Lõi v1.3, Closed Alpha 1.0 và Art Bible 1.1 vào repo không?
 
@@ -84,6 +86,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 
 ## D-02 · Hồi đầu khi chưa từng giao tranh
 
+**Đã chốt 28/11/2026:** +60 tick từ lúc spawn hoặc rời thành khi chưa có giao tranh.
+
 **Câu hỏi:** nhân vật spawn ngoài thành hoặc rời thành mà chưa từng bị nhắm thì hồi lần đầu ở tick nào?
 
 **Bối cảnh:** 01 §02 vừa nói `t+160`, vừa nói "bắt đầu đồng hồ 60 tick".
@@ -101,6 +105,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 ---
 
 ## D-03 · Uống lại bình khi còn hiệu lực
+
+**Đã chốt 28/11/2026:** mỗi lần uống hợp lệ tạo cửa sổ 60 tick mới; lịch còn lại bị thay.
 
 **Câu hỏi:** uống lại cùng loại trước khi hết thì tổng thời lượng thế nào?
 
@@ -154,6 +160,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 ---
 
 ## D-06 · Pity theo nhân vật hay theo món
+
+**Đã chốt 28/11/2026:** pity theo từng món; khóa `(character_id, item_slot)` trong bảng `pity_counters`.
 
 **Câu hỏi:** `characters.pity_counter` là một cột, nhưng bảo hiểm nói "tối đa 3 lượt/món". Một lượt có nhiều món thì đếm thế nào?
 
@@ -324,7 +332,7 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 
 ## D-17 · Tỉ lệ ô/WU và hình dạng collider
 
-**Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **90×45 px**. Hệ quả phép chiếu và mép lẻ chuyển sang **D-22** để xác nhận.
+**Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **96×48 px** (1,5×). Hệ quả scale toàn bộ art chuyển sang **Q-02b**.
 
 **Câu hỏi:** một ô bản đồ rộng bao nhiêu WU; collider là vuông hay tròn?
 
@@ -385,6 +393,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 
 ## D-20 · Snapshot phase fields và 0x0201
 
+**Đã chốt 28/11/2026:** lên **0x0201**, thêm bit 9 `phaseStartTick` (u32) và bit 10 `phaseDurationTicks` (u16).
+
 **Câu hỏi:** Lõi v1.3 có `phaseStartTick` và `phaseDurationTicks` trong snapshot chưa?
 
 **Lựa chọn:**
@@ -415,7 +425,9 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 
 ---
 
-## D-22 · Tile 90×45 và phép chiếu
+## D-22 · Tile 96×48 và phép chiếu
+
+**Đã chốt 28/11/2026:** tile **96×48 px** (1,5×), giữ lưới pixel nguyên. Còn **Q-02b**: có scale toàn bộ nhân vật/quái/Elite 1,5× hay chỉ tile?
 
 **Câu hỏi:** giữ tile 90×45 px với ô 64 WU, hay đổi sang 96×48 / 64×32?
 
@@ -423,7 +435,7 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 
 - Lõi v1.3 §2.1 và Art 1.1 §1.2: `sx=(wx−wy)/2`, `sy=(wx+wy)/4`; ô 64 WU = **64×32 px**.
 - Art 1.3 §3.1: `1 WU ngang = 0,7071 px`, `1 WU cao = 0,6124 px`; ô 64 WU ≈ **90,5×45,25 px**.
-- Dev đã chốt: ô 64 WU, tile **90×45 px**.
+- Dev đã chốt: ô 64 WU, tile **96×48 px** (1,5×).
 
 **Vấn đề:** 90×45 không phải bội nguyên của 32. Lặp tile theo ô 64 WU sẽ lẻ 0,5 px mỗi mép; zoom nguyên 2× cho 180×90 px, vẫn lệch so với 181×90,5. Pixel art thường cần lưới nguyên.
 
@@ -441,6 +453,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại.
 ---
 
 ## D-23 · Tên subprotocol
+
+**Đã chốt 28/11/2026:** giữ `nhk.v1.2`, version field `0x0201`.
 
 **Câu hỏi:** giữ `nhk.v1.2` hay đổi `nhk.v2.0` khi version field là `0x0200`?
 

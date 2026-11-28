@@ -38,11 +38,12 @@ Mỗi ca có tối thiểu:
 - Mọi ca `blocked` phải giữ nguyên trong tệp, không xóa, để CI báo phần còn thiếu.
 - `configVersion` tăng khi đổi bất kỳ số nào.
 
-## Cách chạy (khi có code)
+## Cách chạy
 
 ```bash
-pnpm fixtures:check     # validate schema, id duy nhất, ruleIds tồn tại
-pnpm test:fixtures      # chạy toàn bộ fixture
+npm test            # validate schema, id duy nhất, ruleIds, hash, byte fixture
+npm run fixtures:check
+pnpm test:fixtures  # khi có code
 pnpm replay --seed ...  # chạy lại cùng seed, so hash
 ```
 

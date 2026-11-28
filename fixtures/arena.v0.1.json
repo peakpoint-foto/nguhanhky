@@ -3,13 +3,40 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-ARENA-01", "R-ARENA-02", "R-ARENA-03", "R-ARENA-04", "R-ARENA-05", "R-ARENA-06", "R-ARENA-07", "R-ARENA-08", "R-POTION-05"],
-  "sources": [
-    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Thắng có thưởng: trong cùng transaction khóa hàng nhân vật, chuyển RUNNING sang WON một lần, cập nhật first_arena_win, pity đúng một lần và tạo reward_claim duy nhất theo runId kèm roll, tiền, danh sách vật phẩm đã chốt." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Cả hai chết cùng tick → LOST. … nếu phiên bị bỏ trước tick phân xử thì ABANDONED. … lượt RUNNING không có worker sở hữu hợp lệ chuyển ABANDONED." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "Mỗi bài đối chứng bắt đầu bằng cùng trạng thái preset, đầy tài nguyên, hết hiệu ứng tạm. Preset là trạng thái tạm của bài thử, không ghi vật phẩm preset vào túi, không ghi hao bền lên đồ thật." }
+  "ruleIds": [
+    "R-ARENA-01",
+    "R-ARENA-02",
+    "R-ARENA-03",
+    "R-ARENA-04",
+    "R-ARENA-05",
+    "R-ARENA-06",
+    "R-ARENA-07",
+    "R-ARENA-08",
+    "R-POTION-05"
   ],
-  "states": ["RUNNING", "WON", "LOST", "ABANDONED"],
+  "sources": [
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "04",
+      "quote": "Thắng có thưởng: trong cùng transaction khóa hàng nhân vật, chuyển RUNNING sang WON một lần, cập nhật first_arena_win, pity đúng một lần và tạo reward_claim duy nhất theo runId kèm roll, tiền, danh sách vật phẩm đã chốt."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "04",
+      "quote": "Cả hai chết cùng tick → LOST. … nếu phiên bị bỏ trước tick phân xử thì ABANDONED. … lượt RUNNING không có worker sở hữu hợp lệ chuyển ABANDONED."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "02",
+      "quote": "Mỗi bài đối chứng bắt đầu bằng cùng trạng thái preset, đầy tài nguyên, hết hiệu ứng tạm. Preset là trạng thái tạm của bài thử, không ghi vật phẩm preset vào túi, không ghi hao bền lên đồ thật."
+    }
+  ],
+  "states": [
+    "RUNNING",
+    "WON",
+    "LOST",
+    "ABANDONED"
+  ],
   "invariants": [
     "Mỗi nhân vật tối đa một arena_run ở RUNNING (partial unique index).",
     "Chuyển trạng thái bằng UPDATE … WHERE state = 'RUNNING'.",
@@ -21,8 +48,15 @@
   "scenarios": [
     {
       "id": "ARENA-WON-REWARD",
-      "ruleIds": ["R-ARENA-01", "R-ARENA-02"],
-      "input": { "mode": "reward", "runState": "RUNNING", "outcome": "player_alive_enemy_dead" },
+      "ruleIds": [
+        "R-ARENA-01",
+        "R-ARENA-02"
+      ],
+      "input": {
+        "mode": "reward",
+        "runState": "RUNNING",
+        "outcome": "player_alive_enemy_dead"
+      },
       "expected": {
         "runStateAfter": "WON",
         "rewardClaimCreated": 1,
@@ -36,22 +70,48 @@
     },
     {
       "id": "ARENA-LOST",
-      "ruleIds": ["R-ARENA-01"],
-      "input": { "mode": "reward", "runState": "RUNNING", "outcome": "player_dead_enemy_alive" },
-      "expected": { "runStateAfter": "LOST", "rewardClaimCreated": 0, "firstArenaWinChanged": false, "pityChanged": false },
+      "ruleIds": [
+        "R-ARENA-01"
+      ],
+      "input": {
+        "mode": "reward",
+        "runState": "RUNNING",
+        "outcome": "player_dead_enemy_alive"
+      },
+      "expected": {
+        "runStateAfter": "LOST",
+        "rewardClaimCreated": 0,
+        "firstArenaWinChanged": false,
+        "pityChanged": false
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-BOTH-DEAD-SAME-TICK",
-      "ruleIds": ["R-ARENA-01"],
-      "input": { "mode": "reward", "runState": "RUNNING", "outcome": "both_dead_same_tick" },
-      "expected": { "runStateAfter": "LOST", "rewardClaimCreated": 0 },
+      "ruleIds": [
+        "R-ARENA-01"
+      ],
+      "input": {
+        "mode": "reward",
+        "runState": "RUNNING",
+        "outcome": "both_dead_same_tick"
+      },
+      "expected": {
+        "runStateAfter": "LOST",
+        "rewardClaimCreated": 0
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-CONTROL-NO-REWARD",
-      "ruleIds": ["R-ARENA-03", "R-ARENA-04"],
-      "input": { "mode": "control", "outcome": "player_alive_enemy_dead" },
+      "ruleIds": [
+        "R-ARENA-03",
+        "R-ARENA-04"
+      ],
+      "input": {
+        "mode": "control",
+        "outcome": "player_alive_enemy_dead"
+      },
       "expected": {
         "runStateAfter": "WON",
         "rewardClaimCreated": 0,
@@ -65,10 +125,24 @@
     },
     {
       "id": "ARENA-PRESET-ISOLATION",
-      "ruleIds": ["R-ARENA-04"],
-      "input": { "mode": "control", "realBag": ["sword_real"], "presetBag": ["sword_preset"], "realDurability": 100, "presetDurability": 60 },
+      "ruleIds": [
+        "R-ARENA-04"
+      ],
+      "input": {
+        "mode": "control",
+        "realBag": [
+          "sword_real"
+        ],
+        "presetBag": [
+          "sword_preset"
+        ],
+        "realDurability": 100,
+        "presetDurability": 60
+      },
       "expected": {
-        "bagAfterRun": ["sword_real"],
+        "bagAfterRun": [
+          "sword_real"
+        ],
         "realDurabilityAfterRun": 100,
         "presetItemsInBag": 0,
         "temporaryEffectsAfterRun": 0
@@ -77,8 +151,15 @@
     },
     {
       "id": "ARENA-POTION-CONTROL",
-      "ruleIds": ["R-POTION-05", "R-ARENA-04"],
-      "input": { "mode": "control", "potionHp": 3, "potionBuffActive": true },
+      "ruleIds": [
+        "R-POTION-05",
+        "R-ARENA-04"
+      ],
+      "input": {
+        "mode": "control",
+        "potionHp": 3,
+        "potionBuffActive": true
+      },
       "expected": {
         "buffClearedBeforeTick1": true,
         "potionUseAllowed": false,
@@ -89,78 +170,167 @@
     },
     {
       "id": "ARENA-DISCONNECT-AFTER-ADJUDICATION",
-      "ruleIds": ["R-ARENA-05"],
-      "input": { "winTickAdjudicated": true, "disconnectAfterAdjudication": true },
-      "expected": { "runStateAfter": "WON", "claimCommitted": true, "claimableAfterReconnect": true },
+      "ruleIds": [
+        "R-ARENA-05"
+      ],
+      "input": {
+        "winTickAdjudicated": true,
+        "disconnectAfterAdjudication": true
+      },
+      "expected": {
+        "runStateAfter": "WON",
+        "claimCommitted": true,
+        "claimableAfterReconnect": true
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-ABANDON-BEFORE-ADJUDICATION",
-      "ruleIds": ["R-ARENA-05"],
-      "input": { "winTickAdjudicated": false, "sessionAbandoned": true },
-      "expected": { "runStateAfter": "ABANDONED", "claimCommitted": false },
+      "ruleIds": [
+        "R-ARENA-05"
+      ],
+      "input": {
+        "winTickAdjudicated": false,
+        "sessionAbandoned": true
+      },
+      "expected": {
+        "runStateAfter": "ABANDONED",
+        "claimCommitted": false
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-RESTART-ORPHAN",
-      "ruleIds": ["R-ARENA-06"],
-      "input": { "runState": "RUNNING", "validWorkerOwner": false, "serverRestarted": true },
-      "expected": { "runStateAfter": "ABANDONED", "claimCommitted": false },
+      "ruleIds": [
+        "R-ARENA-06"
+      ],
+      "input": {
+        "runState": "RUNNING",
+        "validWorkerOwner": false,
+        "serverRestarted": true
+      },
+      "expected": {
+        "runStateAfter": "ABANDONED",
+        "claimCommitted": false
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-RESTART-COMMITTED-CLAIM",
-      "ruleIds": ["R-ARENA-06"],
-      "input": { "claimStatus": "committed_pending", "serverRestarted": true },
-      "expected": { "claimableAfterRestart": true, "claimCount": 1 },
+      "ruleIds": [
+        "R-ARENA-06"
+      ],
+      "input": {
+        "claimStatus": "committed_pending",
+        "serverRestarted": true
+      },
+      "expected": {
+        "claimableAfterRestart": true,
+        "claimCount": 1
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-REPLAY-WIN",
-      "ruleIds": ["R-ARENA-07"],
-      "input": { "replay": "win_event_stream", "seed": "fixed", "runId": "run-001" },
-      "expected": { "claimSignature": "identical", "claimCount": 1, "rerolled": false },
+      "ruleIds": [
+        "R-ARENA-07"
+      ],
+      "input": {
+        "replay": "win_event_stream",
+        "seed": "fixed",
+        "runId": "run-001"
+      },
+      "expected": {
+        "claimSignature": "identical",
+        "claimCount": 1,
+        "rerolled": false
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-ONE-RUNNING",
-      "ruleIds": ["R-ARENA-01"],
-      "input": { "existingRunning": true, "startNewRun": true },
-      "expected": { "error": "RUN_ALREADY_RUNNING", "newRunCreated": false },
+      "ruleIds": [
+        "R-ARENA-01"
+      ],
+      "input": {
+        "existingRunning": true,
+        "startNewRun": true
+      },
+      "expected": {
+        "error": "RUN_ALREADY_RUNNING",
+        "newRunCreated": false
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-FIRST-WIN-ONCE",
-      "ruleIds": ["R-ARENA-02"],
-      "input": { "firstArenaWin": false, "wins": 2 },
-      "expected": { "firstArenaWinAfterFirst": true, "firstArenaWinAfterSecond": true, "firstWinBonusGrantedCount": 1 },
+      "ruleIds": [
+        "R-ARENA-02"
+      ],
+      "input": {
+        "firstArenaWin": false,
+        "wins": 2
+      },
+      "expected": {
+        "firstArenaWinAfterFirst": true,
+        "firstArenaWinAfterSecond": true,
+        "firstWinBonusGrantedCount": 1
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-PITY-AFTER-TWO-MISSES",
-      "ruleIds": ["R-ARENA-07", "R-ARENA-08"],
-      "input": { "misses": 2, "pityEligible": true },
-      "expected": { "guaranteedDrop": true, "maxAttemptsPerItem": 3 },
+      "ruleIds": [
+        "R-ARENA-07",
+        "R-ARENA-08"
+      ],
+      "input": {
+        "misses": 2,
+        "pityEligible": true
+      },
+      "expected": {
+        "guaranteedDrop": true,
+        "maxAttemptsPerItem": 3
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-PITY-CONTROL-NO-CHANGE",
-      "ruleIds": ["R-ARENA-03", "R-ARENA-08"],
-      "input": { "mode": "control", "pityCounterBefore": 1 },
-      "expected": { "pityCounterAfter": 1 },
+      "ruleIds": [
+        "R-ARENA-03",
+        "R-ARENA-08"
+      ],
+      "input": {
+        "mode": "control",
+        "pityCounterBefore": 1
+      },
+      "expected": {
+        "pityCounterAfter": 1
+      },
       "status": "verified"
     },
     {
       "id": "ARENA-PITY-GRANULARITY",
-      "ruleIds": ["R-ARENA-08"],
-      "input": { "runsWithMultipleEligibleItems": true, "schema": "characters.pity_counter" },
-      "expected": { "resolved": false },
-      "status": "blocked",
-      "decision": "D-06"
+      "ruleIds": [
+        "R-ARENA-08"
+      ],
+      "input": {
+        "runsWithMultipleEligibleItems": true,
+        "schema": "pity_counters"
+      },
+      "expected": {
+        "resolved": true,
+        "pityKey": "(character_id, item_slot)",
+        "maxAttemptsPerItem": 3
+      },
+      "status": "verified",
+      "decision": "Q-06 = theo món"
     }
   ],
   "firstWinReward": {
-    "ruleIds": ["R-ECON-03"],
+    "ruleIds": [
+      "R-ECON-03"
+    ],
     "tp": 1,
     "coin": 50,
     "source": "01 phụ lục §2: 1 TP từ Dây chuyền, 50 tiền",
@@ -168,15 +338,20 @@
   },
   "open": [
     {
-      "ruleIds": ["R-ATK-07"],
+      "ruleIds": [
+        "R-ATK-07"
+      ],
       "question": "Chu kỳ chiêu Elite 60 hay 80 tick",
       "status": "open"
     },
     {
-      "ruleIds": ["R-ARENA-02"],
+      "ruleIds": [
+        "R-ARENA-02"
+      ],
       "question": "Preset đầy đủ gồm những món/chỉ số nào",
       "status": "blocked",
       "source": "Closed Alpha 1.0"
     }
-  ]
+  ],
+  "pityKey": "(character_id, item_slot)"
 }

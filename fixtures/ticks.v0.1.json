@@ -73,11 +73,13 @@
   },
   "projectionDecision": {
     "ruleIds": ["R-TICK-10"],
-    "decision": "D-17",
-    "chosen": "ô = 64 WU, tile vẽ 90×45 px",
-    "onScreenCellPx": [90, 45],
-    "conflict": "Lõi v1.3 §2.1 và Art 1.1 §1.2 đều dùng sx=(wx-wy)/2, sy=(wx+wy)/4, tức 64 WU = 64×32 px. Art 1.3 dùng 0,7071/0,3536, tức 64 WU ≈ 90,5×45,25 px. Lựa chọn hiện tại đi theo Art 1.3.",
-    "consequence": "Phải đổi phép chiếu sang sx=(wx-wy)×0,7071, sy=(wx+wy)×0,3536; zoom nguyên 2× cho ô 180×90 px (làm tròn) hoặc chấp nhận tile 90×45 với mép lẻ 0,5 px.",
+    "decision": "D-17 / Q-02",
+    "chosen": "ô = 64 WU, tile vẽ 96×48 px (1,5×)",
+    "onScreenCellPx": [96, 48],
+    "scaleFactorVsCore": 1.5,
+    "projection": "screenX = (wx - wy) * 0.75; screenY = (wx + wy) * 0.375",
+    "conflict": "Lõi v1.3 §2.1 và Art 1.1 §1.2 dùng /2, /4, tức 64 WU = 64×32 px. Chọn 96×48 là 1,5× hệ gốc.",
+    "consequence": "Nếu giữ tỉ lệ WU, phải scale toàn bộ art 1,5×: nhân vật 96×96, Elite 144×144, thân 54–60 px. Nếu chỉ tile 96×48 còn nhân vật 64×64, nhân vật sẽ nhỏ hơn trong world. Cần chốt Q-02b.",
     "needsConfirmation": true,
     "status": "derived"
   },

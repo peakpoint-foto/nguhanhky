@@ -17,7 +17,7 @@
     {
       "id": "meta",
       "fields": ["configVersion", "contentHash", "locale", "protocolVersion", "manifestSchemaVersion"],
-      "known": { "protocolVersion": "0x0200", "manifestSchemaVersion": "1.2.0" },
+      "known": { "protocolVersion": "0x0201", "manifestSchemaVersion": "1.2.0" },
       "status": "known",
       "source": "01 phụ lục 1, 05 §2.4, 02 §02",
       "usedBy": ["shared/content", "server/rpc"]
@@ -216,7 +216,7 @@
     {
       "id": "arenaRewards",
       "fields": ["mode", "firstWinTp", "firstWinCoin", "pity", "itemRoll"],
-      "known": { "firstWinTp": 1, "firstWinCoin": 50 },
+      "known": { "firstWinTp": 1, "firstWinCoin": 50, "pityKey": "(character_id, item_slot)", "pityMaxAttemptsPerItem": 3 },
       "status": "partial",
       "missing": "Bảng thưởng theo lượt, tỉ lệ item",
       "source": "Closed Alpha 1.0",
@@ -225,7 +225,7 @@
     {
       "id": "potions",
       "fields": ["type", "tickValue", "durationTicks", "slotMax", "startCount", "refillInSafeZone"],
-      "known": { "hp": { "tickValue": 1, "duration": 60 }, "mana": { "tickValue": 1, "duration": 60 }, "slotMax": 5, "startCount": 5, "refill": 5 },
+      "known": { "hp": { "tickValue": 1, "duration": 60 }, "mana": { "tickValue": 1, "duration": 60 }, "slotMax": 5, "startCount": 5, "refill": 5, "refreshWindowTicks": 60 },
       "status": "known",
       "source": "01 §02, phụ lục Q2–Q4",
       "usedBy": ["shared/rules"]
@@ -233,7 +233,7 @@
     {
       "id": "regen",
       "fields": ["combatWindowTicks", "regenDelayTicks", "firstRegenOffsetTicks", "intervalTicks", "percentPerTick", "minAmount"],
-      "known": { "combatWindow": 100, "delay": 60, "firstOffset": 160, "interval": 20, "percent": 5, "min": 1 },
+      "known": { "combatWindow": 100, "delay": 60, "firstOffset": 160, "freshSpawnOffset": 60, "interval": 20, "percent": 5, "min": 1 },
       "status": "known",
       "source": "01 §02",
       "usedBy": ["shared/rules"]
@@ -285,15 +285,15 @@
       "id": "wireSchemas",
       "fields": ["protocolVersion", "opcodes", "packets", "snapshotFields", "rpcSchemas"],
       "known": {
-        "protocolVersion": "0x0200",
-        "supersededVersion": "0x0102",
+        "protocolVersion": "0x0201",
+        "supersededVersion": "0x0200",
         "opcodes": { "RPC_REQUEST": "0x20", "RPC_RESPONSE": "0x21" },
         "sizes": { "WELCOME": 15, "TELEGRAPH": 22, "COMBAT_EVENT": 19, "ACTION_RESULT": 10, "PONG": 13, "CANCEL": 9, "MOVE_TO": 11, "CAST_SKILL": 10, "DASH": 9, "PING": 9 },
         "layouts": "Đầy đủ offset/type/size trong fixtures/wire.v0.2.json",
-        "snapshotGap": "Thiếu phaseStartTick/phaseDurationTicks → cần 0x0201"
+        "snapshotGap": "Đã chốt 0x0201: bit 9 phaseStartTick, bit 10 phaseDurationTicks"
       },
       "status": "verified",
-      "missing": "Schema JSON chi tiết từng op RPC; quyết định 0x0201",
+      "missing": "Schema JSON chi tiết từng op RPC",
       "source": "05 §2.4, 01 §04",
       "usedBy": ["server/rpc", "client/ui"]
     },

@@ -1,0 +1,9 @@
+{
+  "name": "nguhanhky",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/qa/verify-fixtures.mjs",
+    "fixtures:check": "node tools/qa/verify-fixtures.mjs"
+  }
+}

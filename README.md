@@ -7,8 +7,8 @@ Repo thực thi Closed Alpha theo bộ bàn giao 01/02/03, đã nhập thêm Lõ
 - Tuần: **W01 — Nền tảng**
 - Cổng hiện tại: **duyệt tài liệu nguồn + ma trận + bộ fixture + Q&A**
 - Chưa có dòng code sản phẩm nào. Agent chỉ được viết code sau khi dev duyệt fixture và các quyết định còn mở.
-- Đã chốt: **ô = 64 WU, tile vẽ 90×45 px** (D-17); còn xác nhận hệ quả phép chiếu ở Q-02.
-- Còn thiếu: **Closed Alpha 1.0** (bảng EXP, pool trị số, giá tẩy, drop, preset, Bài B).
+- Đã chốt: **ô = 64 WU, tile vẽ 96×48 px (1,5×)** (D-17/Q-02); còn Q-02b về scale toàn bộ art.
+- Closed Alpha 1.0 **không có**; đang soạn đặc tả thay thế tại `docs/w01/05-alpha-1.0-gap-spec.md`.
 
 ## Cấu trúc
 
@@ -24,8 +24,9 @@ fixtures/      Fixture số, lịch tick, wire, cổng G0, palette, manifest
 2. `docs/w01/01-rules-module-test-matrix.md` — 133 luật → module → test → fixture → tuần.
 3. `docs/w01/02-fixture-review.md` — từng nhóm fixture, cách suy ra, việc cần duyệt.
 4. `docs/w01/04-qa.md` — **Q&A chốt các điểm còn mở**.
-5. `docs/w01/03-open-decisions.md` — quyết định gốc và trạng thái.
-6. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
+5. `docs/w01/05-alpha-1.0-gap-spec.md` — đặc tả thay thế cho phần Alpha 1.0 bị thiếu.
+6. `docs/w01/03-open-decisions.md` — quyết định gốc và trạng thái.
+7. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
 
 ## Nguồn
 

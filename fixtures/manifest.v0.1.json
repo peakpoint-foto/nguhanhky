@@ -142,8 +142,10 @@
       "note": "Hai tài liệu gốc dùng hệ này, tức 64 WU = 64×32 px."
     },
     "worldCellWu": 64,
-    "tilePxChosen": [90, 45],
+    "tilePxChosen": [96, 48],
     "tilePxCore": [64, 32],
+    "scaleFactorVsCore": 1.5,
+    "projectionChosen": "screenX = (wx - wy) * 0.75; screenY = (wx + wy) * 0.375",
     "pivot": { "64": { "x": 32, "y": 52 }, "96": { "x": 48, "y": 76 } },
     "collider": {
       "player": { "wu": 20, "footEllipsePx": [28, 14] },
@@ -154,9 +156,22 @@
     "decision": {
       "id": "D-17",
       "status": "derived",
-      "chosen": "ô = 64 WU, tile vẽ 90×45 px",
-      "consequence": "Ô 64 WU dưới hệ 0,7071/0,3536 rộng 90,5 px và cao 45,25 px. Tile 90×45 để mép lẻ 0,5 px; cần chốt có chấp nhận hay dùng 96×48 px (1,5× nguyên) / 64×32 px (hệ Lõi).",
-      "sourceConflict": "Lõi v1.3 và Art 1.1 nói 64×32; Art 1.3 nói 90,5×45,25."
+      "chosen": "ô = 64 WU, tile vẽ 96×48 px (1,5×)",
+      "consequence": "Giữ lưới pixel nguyên và tile liền mép. Nếu scale toàn bộ art 1,5×: nhân vật 96×96, Elite 144×144, thân 54–60 px; nếu chỉ tile 96×48, nhân vật 64×64 sẽ nhỏ hơn trong world. Cần chốt Q-02b.",
+      "sourceConflict": "Lõi v1.3 và Art 1.1 nói 64×32; quyết định dev chọn 96×48 (1,5×)."
+    }
+  },
+  "globalArtScale": {
+    "factor": 1.5,
+    "status": "pending_confirmation",
+    "question": "Q-02b: scale toàn bộ nhân vật/quái/Elite 1,5× (96×96, 144×144) hay chỉ tile 96×48 và giữ frame 64×64/96×96?",
+    "ifGlobalScale": {
+      "characterFramePx": [96, 96],
+      "characterPivot": [48, 78],
+      "eliteFramePx": [144, 144],
+      "elitePivot": [72, 114],
+      "bodyHeightPx": [54, 60],
+      "budgetRisk": "Diện tích pixel tăng 2,25×; cần đo lại tải lạnh 4 MB."
     }
   },
   "frameSizes": [
@@ -165,7 +180,7 @@
     { "asset": "elite", "framePx": [96, 96], "pivot": [48, 76], "source": "Art 1.1 §3.1" },
     { "asset": "npcBlacksmith", "framePx": [64, 64], "pivot": [32, 52], "source": "Art 1.1 §3.1" },
     { "asset": "vfxSword", "framePx": [96, 96], "pivot": [48, 68], "source": "Art 1.1 §3.1" },
-    { "asset": "tile", "framePx": [90, 45], "pivot": [45, 22], "source": "D-17; Art 1.1 nói 64×32", "status": "derived" },
+    { "asset": "tile", "framePx": [96, 48], "pivot": [48, 24], "source": "D-17/Q-02; Art 1.1 nói 64×32", "status": "derived" },
     { "asset": "prop", "framePx": [64, 64], "pivot": [32, 48], "source": "Art 1.1 §3.1; hoặc 64×96 với pivot (32, H-16)" },
     { "asset": "icon", "framePx": [32, 32], "pivot": [0, 0], "source": "Art 1.1 §3.1" }
   ],

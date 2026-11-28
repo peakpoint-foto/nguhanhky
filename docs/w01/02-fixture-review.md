@@ -22,24 +22,24 @@
 | `damage.v0.1.json` | C8, bốn fixture gốc, biên làm tròn, tối thiểu 1, giảm Băng Sát | 13 | 9 | 4 | 0 | **Có** |
 | `attack-timing.v0.2.json` | Chu kỳ 13/19, 14 mốc tốc đánh, Bài A 159/174, hitstun, Khinh Công, Bài B | 22 | 18 | 0 | 2 | **Có** |
 | `ticks.v0.1.json` | 20 TPS, hồi, map, va chạm, AOI, input, thể lực, instance | 43 | 30 | 9 | 1 | **Có** |
-| `regen.v0.1.json` | T-REGEN, ví dụ t=200, hủy ở 360, bình, vùng an toàn, cửa ải | 15 | 10 | 4 | 1 | **Có** |
+| `regen.v0.1.json` | T-REGEN, ví dụ t=200, hủy ở 360, bình, vùng an toàn, cửa ải | 15 | 13 | 1 | 1 | **Có** |
 | `progress.v0.1.json` | 60/500/1.040/1.280, cấp, điểm, HP, kill credit, chết | 17 | 15 | 0 | 2 | **Có** (mốc) |
 | `durability.v0.1.json` | 10 đòn, chết, bền 0, sửa, đòn kết liễu | 12 | 8 | 0 | 4 | Một phần |
 | `links.v0.2.json` | 5 cặp Hỏa/Thổ/Kim/Thủy/Mộc, Dòng ẩn 1/2, Áo Hỏa → Mũ Thổ, 36% | 24 | 20 | 3 | 1 partial | **Có** (cấu trúc) |
 | `stats.v0.1.json` | Clamp, caps, thể lực, 4 dòng hiện, 2 dòng ẩn, 5 Bậc | 18 | 16 | 0 | 2 | **Có** (cấu trúc) |
 | `reroll.v0.1.json` | Preview, reserved slot, loại trừ, hết pool, phí | 15 | 8 | 4 | 3 | Một phần |
 | `lock.v0.1.json` | Bốn số dư, lây khóa khi tẩy/sửa/phân giải | 10 | 6 | 3 | 1 | Một phần |
-| `arena.v0.1.json` | WON/LOST/ABANDONED, claim, preset, pity, restart | 19 | 15 | 1 | 3 | **Có** (state) |
-| `ledger.v0.1.json` | RPC, revision, takeover, claim, DB kill, schema, property | 32 | 27 | 5 | 0 | **Có** |
+| `arena.v0.1.json` | WON/LOST/ABANDONED, claim, preset, pity theo món, restart | 19 | 16 | 1 | 2 | **Có** (state) |
+| `ledger.v0.1.json` | RPC, revision, takeover, claim, DB kill, schema, pity, property | 34 | 29 | 5 | 0 | **Có** |
 | `economy.v0.1.json` | 1.000×20, phân vị, kiểm cứng, 4/7 | 22 | 8 | 1 | 13 | Sau |
-| `wire.v0.2.json` | 0x0200, 14 opcode, offset/type/size, entity bits, byte fixture, 0x0201 | 28 | 26 | 1 | 1 | **Có** |
+| `wire.v0.2.json` | **0x0201**, 14 opcode, offset/type/size, bit 9/10, 12 byte fixture | 30 | 27 | 1 | 1 resolved | **Có** |
 | `gates.v0.1.json` | 7 cổng G0, hồ sơ mạng 80 ms/jitter/1% | 10 | 9 | 0 | 1 | **Có** |
-| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, chiếu, normal, 14 tiêu chí CI | 10 | 7 | 2 | 2 | **Có** (schema) |
+| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, 96×48, normal, 14 tiêu chí CI | 10 | 7 | 2 | 2 + Q-02b | **Có** (schema) |
 | `palette.v0.1.json` | 3 tầng, 51 token hex, màu Hành/telegraph/UI | 1 | 1 | 0 | 0 | **Có** |
 | `determinism.v0.1.json` | Seed, replay, cấm nguồn bất định, golden | 5 | 0 | 2 | 3 | **Có** (hợp đồng) |
 | `content-requirements.v0.1.json` | Danh mục 28 bảng content cần nhập | 28 | 2 + 8 known | 1 | 3 blocked + 1 open + 13 partial | **Có** (checklist) |
 
-Tổng theo trạng thái: **235 verified**, **40 derived**, **26 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 1 `superseded` và 9 mục metadata `pending_*`/`required`. Toàn bộ khoảng **335 mục**.
+Tổng theo trạng thái: **242 verified**, **37 derived**, **25 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 1 `pending_confirmation`, 1 `superseded`, 1 `resolved` và 9 mục metadata `pending_*`/`required`. Toàn bộ khoảng **346 mục**.
 
 ## 3. Phạm vi duyệt ngay (P0 cho W01)
 
@@ -145,16 +145,16 @@ Lượng hồi: HP 145 → `max(1, floor(145×5/100)) = 7`; mana 100 → 5. Mana
 
 | Mã | Nội dung | Ảnh hưởng | Đề xuất |
 | --- | --- | --- | --- |
-| D-00 | Còn thiếu Closed Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B | cung cấp tệp hoặc duyệt đặc tả thay thế |
+| D-00 | Không có Closed Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B | duyệt đặc tả thay thế `05-alpha-1.0-gap-spec.md` |
 | D-01 | `schemaVersion` manifest: 1.0.0 / 1.1.0 / 1.2.0 | CI asset, client | `1.2.0` |
-| D-02 | Hồi đầu khi chưa từng giao tranh: +60 hay +160 | T-REGEN | +60 từ lúc spawn/rời thành |
-| D-03 | Uống lại bình: nối 60 tick mới hay giữ hạn cũ | T-REGEN | nối 60 tick mới |
+| D-02 | Hồi đầu khi chưa từng giao tranh | T-REGEN | **đã chốt +60** |
+| D-03 | Uống lại bình | T-REGEN | **đã chốt cửa sổ 60 mới** |
 | D-04 | Bảng giá tẩy đầy đủ | T-REROLL | lượt 1 = 1 TP + 20 tiền; chờ bảng |
 | D-06 | Pity theo nhân vật hay theo món | T-ARENA, T-ECON | theo món, khóa `(character, itemSlot)` |
 | D-09 | Bình khi vào/ra cửa ải | T-ARENA | snapshot/restore |
-| D-17/D-22 | Tile 90×45 vs 64×32 vs 96×48 | W03, map, art | xem Q&A |
+| D-17/D-22 | Tile 96×48 (1,5×) | W03, map, art | đã chốt; còn Q-02b scale toàn bộ art |
 | D-18 | RNG | W01 exit | PCG32 hoặc xoshiro128\*\*, seed 64-bit |
-| D-20/D-23 | 0x0201 và subprotocol | W01, W04 | 0x0201; giữ `nhk.v1.2` hoặc đổi `nhk.v2.0` |
+| D-20/D-23 | 0x0201 và subprotocol | W01, W04 | **đã chốt 0x0201 + `nhk.v1.2`** |
 
 Danh sách đầy đủ và mẫu trả lời ở `docs/w01/04-qa.md`; quyết định gốc ở `docs/w01/03-open-decisions.md`.
 

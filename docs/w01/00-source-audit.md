@@ -8,7 +8,8 @@
 
 - **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
 - **Còn thiếu**: **Closed Alpha 1.0** — bảng EXP theo cấp, max mana, pool trị số/trọng số, bảng giá tẩy đầy đủ, drop table, preset cửa ải, quy tắc Bài B.
-- **Xung đột mới cần chốt**: phép chiếu/tile (Lõi 1.3 + Art 1.1 nói 64 WU = 64×32 px; quyết định dev là 90×45 px), phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0), protocol 0x0102 vs 0x0200, trừ bền khi chết.
+- **Đã chốt**: tile 96×48 px (1,5×), protocol 0x0201, trừ bền khi chết theo Alpha 1.2.
+- **Còn mở**: phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0), Q-02b scale toàn bộ art 1,5×.
 
 **Đề xuất:** dùng Lõi v1.3 làm nguồn chuẩn cho combat/tick/wire; dùng Alpha 1.2 cho luật Alpha; dùng Art 1.3 cho hình ảnh; Art 1.1 chỉ nhập palette và 6 kiểm asset. Không dùng Lõi v1.1 khi xung đột.
 
@@ -71,7 +72,7 @@ Thứ tự quyền lực:
 
 | Mảng | Thiếu | Gói bị chặn |
 | --- | --- | --- |
-| Alpha 1.0 | Bảng EXP 1–12, max mana/lực, tăng trưởng chỉ số, tiêu điểm tiềm năng | W05, W07 |
+| Alpha 1.0 | **Không có tài liệu**; cần đặc tả thay thế cho EXP, mana, trị số dòng, giá tẩy, drop, preset, Bài B | W05, W07–W09, W11 |
 | Bài B | Timeline từng cơ hội phản công, điều kiện đòn hợp lệ | W04 |
 | Tẩy | Bảng giá đầy đủ theo `reroll_count`; biết tăng lũy tiến và chạm trần lần 15 | W05, W09 |
 | Trang bị | Trị số/trọng số dòng hiện và ẩn; độ bền gốc; giá sửa | W05, W09 |
@@ -91,11 +92,11 @@ Thứ tự quyền lực:
 
 ### A-02 · Hồi đầu khi chưa từng giao tranh
 - **Vị trí:** Alpha 1.2 §02: `t+160` và "đồng hồ 60 tick".
-- **Đề xuất:** có `lastCombatTick` → `+160`; không có → `clockStart + 60`. → **D-02**
+- **Đã chốt 28/11/2026:** có `lastCombatTick` → `+160`; không có → `clockStart + 60`. → **D-02**
 
 ### A-03 · Uống lại bình
 - **Vị trí:** Alpha 1.2 §02 "thay lịch còn lại"; Lõi 1.3 §1.2 "chỉ làm mới thời lượng".
-- **Đề xuất:** cửa sổ 60 tick mới từ lần uống mới. → **D-03**
+- **Đã chốt 28/11/2026:** cửa sổ 60 tick mới từ lần uống mới. → **D-03**
 
 ### A-04 · Giá tẩy
 - **Vị trí:** Alpha 1.2 phụ lục "min(1,15) TP + 20 tiền"; Lõi 1.3 §1.1 "tăng lũy tiến và chạm trần ở lần 15".
@@ -106,7 +107,7 @@ Thứ tự quyền lực:
 
 ### A-06 · Pity theo nhân vật hay theo món
 - **Vị trí:** schema `characters.pity_counter`; bảo hiểm "tối đa 3 lượt/món".
-- **Đề xuất:** theo `(character_id, itemSlot)` nếu một lượt có nhiều món. → **D-06**
+- **Đã chốt 28/11/2026:** theo `(character_id, itemSlot)`; thêm bảng `pity_counters`. → **D-06**
 
 ### A-07 · Tầm với 120 WU (đã giải quyết)
 - **Kết quả:** cung đánh thường 96 WU + bán kính quái 24 WU = 120 WU. Elite 172 WU là tầm riêng của Elite. Không còn xung đột.
@@ -115,9 +116,9 @@ Thứ tự quyền lực:
 - **Kết quả:** đủ 7 cổng và ngưỡng trong Lõi 1.3 §3. Xem `fixtures/gates.v0.1.json`.
 
 ### A-09 · Phép chiếu và tile
-- **Vị trí:** Lõi 1.3 §2.1 và Art 1.1 §1.2 dùng `sx=(wx−wy)/2`, `sy=(wx+wy)/4` → 64 WU = 64×32 px. Art 1.3 §3.1 dùng 0,7071/0,3536 → 64 WU ≈ 90,5×45,25 px. Dev chốt ô 64 WU, tile 90×45 px.
+- **Vị trí:** Lõi 1.3 §2.1 và Art 1.1 §1.2 dùng `sx=(wx−wy)/2`, `sy=(wx+wy)/4` → 64 WU = 64×32 px. Art 1.3 §3.1 dùng 0,7071/0,3536 → 64 WU ≈ 90,5×45,25 px. Dev chốt ô 64 WU, tile 96×48 px (1,5×).
 - **Vấn đề:** 90×45 không phải bội nguyên của 32; tiling 64 WU sẽ lẻ 0,5 px mỗi mép. Nếu giữ hệ Lõi, tile đúng là 64×32.
-- **Đề xuất:** chốt một trong ba: (a) giữ 90×45 và đổi phép chiếu sang 0,7071/0,3536, chấp nhận mép lẻ; (b) dùng 96×48 px (1,5× nguyên) với ô 64 WU; (c) dùng 64×32 px đúng Lõi/Art 1.1. → **D-22**
+- **Đã chốt 28/11/2026:** dùng 96×48 px (1,5×) với ô 64 WU; còn **Q-02b** về scale toàn bộ art. → **D-22**
 
 ### A-10 · Bình và tài sản khi vào/ra cửa ải
 - **Vị trí:** Alpha 1.2 §02.
@@ -153,9 +154,9 @@ Thứ tự quyền lực:
 ### A-20 · Bảng ghi đối soát
 - **Đề xuất:** thêm `ledger_entries` append-only. → **D-16**
 
-### A-21 · Protocol 0x0102 vs 0x0200
+### A-21 · Protocol 0x0102 / 0x0200 / 0x0201
 - **Vị trí:** Lõi 1.3 §2.4 dùng subprotocol `nhk.v1.2`, version field `0x0102`; Alpha 1.2 §4 nâng lên `0x0200` vì thêm RPC.
-- **Đề xuất:** version field `0x0200`; giữ subprotocol `nhk.v1.2` hoặc đổi `nhk.v2.0`. → **D-23**
+- **Đã chốt 28/11/2026:** version field `0x0201`; giữ subprotocol `nhk.v1.2`. → **D-23**
 
 ### A-22 · Trừ bền khi chết
 - **Vị trí:** Lõi 1.3 §1.2 nói trừ 10% khi bị hạ; Alpha 1.2 C3 nói Alpha không trừ bền khi chết.
@@ -166,8 +167,7 @@ Thứ tự quyền lực:
 - **Đề xuất:** dùng bảng Art 1.3; chỉ giữ frame size/pivot của Art 1.1. Ghi rõ bảng cũ đã bị thay.
 
 ### A-24 · Tile 90×45 và pixel art
-- **Vấn đề:** 90×45 không chia hết cho 64×32; nếu vẽ tile 90×45 và lặp theo ô 64 WU, mép sẽ lệch 0,5 px. Nếu zoom nguyên 2×, ô thành 180×90, vẫn lệch 1 px so với 181×90,5.
-- **Đề xuất:** xem **D-22**; ưu tiên 96×48 hoặc 64×32 để giữ lưới pixel nguyên.
+- **Đã chốt:** 96×48 px (1,5×) để giữ lưới pixel nguyên và tile liền mép. Còn **Q-02b**: scale toàn bộ nhân vật/quái/Elite 1,5× hay chỉ tile?
 
 ## 6. Ảnh hưởng tới W01
 
@@ -184,10 +184,9 @@ W01 vẫn có thể đóng phần lớn:
 
 | Ưu tiên | Quyết định | Chặn |
 | --- | --- | --- |
-| P0 | D-00 cung cấp Alpha 1.0 hoặc duyệt đặc tả thay thế | EXP, pool, giá tẩy, drop, preset, Bài B |
-| P0 | D-22 tile 90×45 vs 64×32 vs 96×48 và phép chiếu | W03, map, art |
-| P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
-| P1 | D-20/D-23 0x0201 và subprotocol | W01 wire, W04 |
+| P0 | D-00 duyệt đặc tả thay thế Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B |
+| P0 | Q-02b scale toàn bộ art 1,5× hay chỉ tile | W03, art, ngân sách 4 MB |
+| P1 | D-04, D-09 | T-REROLL, T-ARENA |
 | P1 | D-18 RNG, D-19 hạ tầng | W01 exit |
 | P2 | D-01, D-05, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
 | P3 | D-10, D-11, D-12, D-14 | W04–W11 |

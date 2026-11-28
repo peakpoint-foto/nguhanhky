@@ -3,21 +3,39 @@
   "version": "0.2.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-WIRE-01", "R-WIRE-02", "R-WIRE-03", "R-WIRE-04", "R-WIRE-05"],
+  "ruleIds": [
+    "R-WIRE-01",
+    "R-WIRE-02",
+    "R-WIRE-03",
+    "R-WIRE-04",
+    "R-WIRE-05"
+  ],
   "sources": [
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "2.4", "quote": "WebSocket nhị phân little-endian. Đàm phán WebSocket subprotocol nhk.v1.2 … WELCOME gửi giá trị version 0x0102 …" },
-    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Dùng opcode 0x20 RPC_REQUEST / 0x21 RPC_RESPONSE trên cùng WebSocket, payload JSON có schema. Kênh nhị phân 20 TPS giữ nguyên. Tăng protocol version lên 0x0200 vì thêm opcode." },
-    { "doc": "02-Art-Bible-1.3", "section": "02", "quote": "Nếu thiếu, đưa phaseStartTick và phaseDurationTicks vào snapshot thay đổi phiên bản … Bản đổi layout dự kiến 0x0201." }
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "2.4",
+      "quote": "WebSocket nhị phân little-endian. Đàm phán WebSocket subprotocol nhk.v1.2 … WELCOME gửi giá trị version 0x0102 …"
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "04",
+      "quote": "Dùng opcode 0x20 RPC_REQUEST / 0x21 RPC_RESPONSE trên cùng WebSocket, payload JSON có schema. Kênh nhị phân 20 TPS giữ nguyên. Tăng protocol version lên 0x0200 vì thêm opcode."
+    },
+    {
+      "doc": "02-Art-Bible-1.3",
+      "section": "02",
+      "quote": "Nếu thiếu, đưa phaseStartTick và phaseDurationTicks vào snapshot thay đổi phiên bản … Bản đổi layout dự kiến 0x0201."
+    }
   ],
   "protocol": {
-    "authoritativeVersion": 512,
-    "authoritativeVersionHex": "0x0200",
-    "supersededVersion": 258,
-    "supersededVersionHex": "0x0102",
-    "why": "Alpha 1.2 thêm opcode RPC 0x20/0x21 nên nâng lên 0x0200; Lõi v1.3 dùng 0x0102.",
+    "authoritativeVersion": 513,
+    "authoritativeVersionHex": "0x0201",
+    "supersededVersion": 512,
+    "supersededVersionHex": "0x0200",
+    "why": "Alpha 1.2 thêm RPC 0x20/0x21 (0x0200); snapshot thiếu phaseStartTick/phaseDurationTicks nên lên 0x0201.",
     "subprotocol": "nhk.v1.2",
-    "subprotocolStatus": "derived",
-    "note": "Lõi v1.3 đặt tên subprotocol nhk.v1.2. Alpha 1.2 chỉ nâng version field, không đổi tên subprotocol. Cần dev xác nhận giữ tên cũ hay đổi thành nhk.v2.0.",
+    "subprotocolStatus": "verified",
+    "note": "Q-09: lên 0x0201, giữ subprotocol nhk.v1.2.",
     "endian": "little",
     "tickRate": 20,
     "maxMessagesPerSecondPerSocket": 25,
@@ -25,20 +43,90 @@
     "status": "verified"
   },
   "opcodes": [
-    { "opcode": "0x01", "name": "C2S_MOVE_TO", "direction": "c2s", "sizeBytes": 11 },
-    { "opcode": "0x02", "name": "C2S_CAST_SKILL", "direction": "c2s", "sizeBytes": 10 },
-    { "opcode": "0x03", "name": "C2S_DASH", "direction": "c2s", "sizeBytes": 9 },
-    { "opcode": "0x04", "name": "C2S_PING", "direction": "c2s", "sizeBytes": 9 },
-    { "opcode": "0x10", "name": "S2C_WELCOME", "direction": "s2c", "sizeBytes": 15 },
-    { "opcode": "0x11", "name": "S2C_SNAPSHOT_DELTA", "direction": "s2c", "sizeBytes": "variable" },
-    { "opcode": "0x12", "name": "S2C_TELEGRAPH_SPAWN", "direction": "s2c", "sizeBytes": 22 },
-    { "opcode": "0x13", "name": "S2C_COMBAT_EVENT", "direction": "s2c", "sizeBytes": 19 },
-    { "opcode": "0x14", "name": "S2C_PONG", "direction": "s2c", "sizeBytes": 13 },
-    { "opcode": "0x15", "name": "S2C_TELEGRAPH_CANCEL", "direction": "s2c", "sizeBytes": 9 },
-    { "opcode": "0x16", "name": "S2C_ACTION_RESULT", "direction": "s2c", "sizeBytes": 10 },
-    { "opcode": "0x17", "name": "S2C_SNAPSHOT_FULL", "direction": "s2c", "sizeBytes": "variable" },
-    { "opcode": "0x20", "name": "RPC_REQUEST", "direction": "both", "sizeBytes": "json" },
-    { "opcode": "0x21", "name": "RPC_RESPONSE", "direction": "both", "sizeBytes": "json" }
+    {
+      "opcode": "0x01",
+      "name": "C2S_MOVE_TO",
+      "direction": "c2s",
+      "sizeBytes": 11
+    },
+    {
+      "opcode": "0x02",
+      "name": "C2S_CAST_SKILL",
+      "direction": "c2s",
+      "sizeBytes": 10
+    },
+    {
+      "opcode": "0x03",
+      "name": "C2S_DASH",
+      "direction": "c2s",
+      "sizeBytes": 9
+    },
+    {
+      "opcode": "0x04",
+      "name": "C2S_PING",
+      "direction": "c2s",
+      "sizeBytes": 9
+    },
+    {
+      "opcode": "0x10",
+      "name": "S2C_WELCOME",
+      "direction": "s2c",
+      "sizeBytes": 15
+    },
+    {
+      "opcode": "0x11",
+      "name": "S2C_SNAPSHOT_DELTA",
+      "direction": "s2c",
+      "sizeBytes": "variable"
+    },
+    {
+      "opcode": "0x12",
+      "name": "S2C_TELEGRAPH_SPAWN",
+      "direction": "s2c",
+      "sizeBytes": 22
+    },
+    {
+      "opcode": "0x13",
+      "name": "S2C_COMBAT_EVENT",
+      "direction": "s2c",
+      "sizeBytes": 19
+    },
+    {
+      "opcode": "0x14",
+      "name": "S2C_PONG",
+      "direction": "s2c",
+      "sizeBytes": 13
+    },
+    {
+      "opcode": "0x15",
+      "name": "S2C_TELEGRAPH_CANCEL",
+      "direction": "s2c",
+      "sizeBytes": 9
+    },
+    {
+      "opcode": "0x16",
+      "name": "S2C_ACTION_RESULT",
+      "direction": "s2c",
+      "sizeBytes": 10
+    },
+    {
+      "opcode": "0x17",
+      "name": "S2C_SNAPSHOT_FULL",
+      "direction": "s2c",
+      "sizeBytes": "variable"
+    },
+    {
+      "opcode": "0x20",
+      "name": "RPC_REQUEST",
+      "direction": "both",
+      "sizeBytes": "json"
+    },
+    {
+      "opcode": "0x21",
+      "name": "RPC_RESPONSE",
+      "direction": "both",
+      "sizeBytes": "json"
+    }
   ],
   "packets": [
     {
@@ -46,11 +134,38 @@
       "opcode": "0x01",
       "sizeBytes": 11,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "seq", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "targetX", "type": "u16", "offset": 5, "size": 2, "range": "0..4095" },
-        { "name": "targetY", "type": "u16", "offset": 7, "size": 2, "range": "0..4095" },
-        { "name": "clientTickLow", "type": "u16", "offset": 9, "size": 2 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "seq",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "targetX",
+          "type": "u16",
+          "offset": 5,
+          "size": 2,
+          "range": "0..4095"
+        },
+        {
+          "name": "targetY",
+          "type": "u16",
+          "offset": 7,
+          "size": 2,
+          "range": "0..4095"
+        },
+        {
+          "name": "clientTickLow",
+          "type": "u16",
+          "offset": 9,
+          "size": 2
+        }
       ],
       "sumBytes": 11,
       "status": "verified"
@@ -60,11 +175,37 @@
       "opcode": "0x02",
       "sizeBytes": 10,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "seq", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "skillId", "type": "u8", "offset": 5, "size": 1 },
-        { "name": "aimQ", "type": "i16", "offset": 6, "size": 2, "quantization": "round(rad * 10000)" },
-        { "name": "clientTickLow", "type": "u16", "offset": 8, "size": 2 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "seq",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "skillId",
+          "type": "u8",
+          "offset": 5,
+          "size": 1
+        },
+        {
+          "name": "aimQ",
+          "type": "i16",
+          "offset": 6,
+          "size": 2,
+          "quantization": "round(rad * 10000)"
+        },
+        {
+          "name": "clientTickLow",
+          "type": "u16",
+          "offset": 8,
+          "size": 2
+        }
       ],
       "sumBytes": 10,
       "status": "verified"
@@ -74,10 +215,31 @@
       "opcode": "0x03",
       "sizeBytes": 9,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "seq", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "dirQ", "type": "i16", "offset": 5, "size": 2, "quantization": "round(rad * 10000)" },
-        { "name": "clientTickLow", "type": "u16", "offset": 7, "size": 2 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "seq",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "dirQ",
+          "type": "i16",
+          "offset": 5,
+          "size": 2,
+          "quantization": "round(rad * 10000)"
+        },
+        {
+          "name": "clientTickLow",
+          "type": "u16",
+          "offset": 7,
+          "size": 2
+        }
       ],
       "sumBytes": 9,
       "status": "verified"
@@ -87,8 +249,18 @@
       "opcode": "0x04",
       "sizeBytes": 9,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "clientTimeMs", "type": "f64", "offset": 1, "size": 8 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "clientTimeMs",
+          "type": "f64",
+          "offset": 1,
+          "size": 8
+        }
       ],
       "sumBytes": 9,
       "status": "verified"
@@ -98,13 +270,49 @@
       "opcode": "0x10",
       "sizeBytes": 15,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "version", "type": "u16", "offset": 1, "size": 2, "value": "0x0200" },
-        { "name": "selfId", "type": "u16", "offset": 3, "size": 2 },
-        { "name": "serverTick", "type": "u32", "offset": 5, "size": 4 },
-        { "name": "mapId", "type": "u16", "offset": 9, "size": 2 },
-        { "name": "x", "type": "u16", "offset": 11, "size": 2 },
-        { "name": "y", "type": "u16", "offset": 13, "size": 2 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "version",
+          "type": "u16",
+          "offset": 1,
+          "size": 2,
+          "value": "0x0201"
+        },
+        {
+          "name": "selfId",
+          "type": "u16",
+          "offset": 3,
+          "size": 2
+        },
+        {
+          "name": "serverTick",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        },
+        {
+          "name": "mapId",
+          "type": "u16",
+          "offset": 9,
+          "size": 2
+        },
+        {
+          "name": "x",
+          "type": "u16",
+          "offset": 11,
+          "size": 2
+        },
+        {
+          "name": "y",
+          "type": "u16",
+          "offset": 13,
+          "size": 2
+        }
       ],
       "sumBytes": 15,
       "status": "verified"
@@ -114,12 +322,42 @@
       "opcode": "0x11",
       "sizeBytes": "15 + entityCount * recordSize",
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "serverTick", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "ackSeq", "type": "u32", "offset": 5, "size": 4 },
-        { "name": "lastResolvedMoveSeq", "type": "u32", "offset": 9, "size": 4 },
-        { "name": "entityCount", "type": "u16", "offset": 13, "size": 2 },
-        { "name": "entities", "type": "record[]", "offset": 15, "size": "variable" }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "serverTick",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "ackSeq",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        },
+        {
+          "name": "lastResolvedMoveSeq",
+          "type": "u32",
+          "offset": 9,
+          "size": 4
+        },
+        {
+          "name": "entityCount",
+          "type": "u16",
+          "offset": 13,
+          "size": 2
+        },
+        {
+          "name": "entities",
+          "type": "record[]",
+          "offset": 15,
+          "size": "variable"
+        }
       ],
       "status": "verified"
     },
@@ -128,15 +366,61 @@
       "opcode": "0x12",
       "sizeBytes": 22,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "castId", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "startTick", "type": "u32", "offset": 5, "size": 4 },
-        { "name": "impactTick", "type": "u32", "offset": 9, "size": 4 },
-        { "name": "casterId", "type": "u16", "offset": 13, "size": 2 },
-        { "name": "skillId", "type": "u8", "offset": 15, "size": 1 },
-        { "name": "originX", "type": "u16", "offset": 16, "size": 2 },
-        { "name": "originY", "type": "u16", "offset": 18, "size": 2 },
-        { "name": "dirQ", "type": "i16", "offset": 20, "size": 2, "quantization": "round(rad * 10000)" }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "castId",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "startTick",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        },
+        {
+          "name": "impactTick",
+          "type": "u32",
+          "offset": 9,
+          "size": 4
+        },
+        {
+          "name": "casterId",
+          "type": "u16",
+          "offset": 13,
+          "size": 2
+        },
+        {
+          "name": "skillId",
+          "type": "u8",
+          "offset": 15,
+          "size": 1
+        },
+        {
+          "name": "originX",
+          "type": "u16",
+          "offset": 16,
+          "size": 2
+        },
+        {
+          "name": "originY",
+          "type": "u16",
+          "offset": 18,
+          "size": 2
+        },
+        {
+          "name": "dirQ",
+          "type": "i16",
+          "offset": 20,
+          "size": 2,
+          "quantization": "round(rad * 10000)"
+        }
       ],
       "sumBytes": 22,
       "status": "verified"
@@ -146,14 +430,54 @@
       "opcode": "0x13",
       "sizeBytes": 19,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "serverTick", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "castId", "type": "u32", "offset": 5, "size": 4 },
-        { "name": "attackerId", "type": "u16", "offset": 9, "size": 2 },
-        { "name": "targetId", "type": "u16", "offset": 11, "size": 2 },
-        { "name": "damage", "type": "u16", "offset": 13, "size": 2 },
-        { "name": "hitstunTicks", "type": "u16", "offset": 15, "size": 2 },
-        { "name": "chillTicks", "type": "u16", "offset": 17, "size": 2 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "serverTick",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "castId",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        },
+        {
+          "name": "attackerId",
+          "type": "u16",
+          "offset": 9,
+          "size": 2
+        },
+        {
+          "name": "targetId",
+          "type": "u16",
+          "offset": 11,
+          "size": 2
+        },
+        {
+          "name": "damage",
+          "type": "u16",
+          "offset": 13,
+          "size": 2
+        },
+        {
+          "name": "hitstunTicks",
+          "type": "u16",
+          "offset": 15,
+          "size": 2
+        },
+        {
+          "name": "chillTicks",
+          "type": "u16",
+          "offset": 17,
+          "size": 2
+        }
       ],
       "sumBytes": 19,
       "status": "verified"
@@ -163,9 +487,24 @@
       "opcode": "0x14",
       "sizeBytes": 13,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "clientTimeMs", "type": "f64", "offset": 1, "size": 8 },
-        { "name": "serverTick", "type": "u32", "offset": 9, "size": 4 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "clientTimeMs",
+          "type": "f64",
+          "offset": 1,
+          "size": 8
+        },
+        {
+          "name": "serverTick",
+          "type": "u32",
+          "offset": 9,
+          "size": 4
+        }
       ],
       "sumBytes": 13,
       "status": "verified"
@@ -175,9 +514,24 @@
       "opcode": "0x15",
       "sizeBytes": 9,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "castId", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "serverTick", "type": "u32", "offset": 5, "size": 4 }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "castId",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "serverTick",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        }
       ],
       "sumBytes": 9,
       "status": "verified"
@@ -187,10 +541,37 @@
       "opcode": "0x16",
       "sizeBytes": 10,
       "fields": [
-        { "name": "opcode", "type": "u8", "offset": 0, "size": 1 },
-        { "name": "seq", "type": "u32", "offset": 1, "size": 4 },
-        { "name": "resolutionTick", "type": "u32", "offset": 5, "size": 4 },
-        { "name": "outcome", "type": "u8", "offset": 9, "size": 1, "values": ["0 applied", "1 rejected", "2 expired", "3 replaced", "4 interrupted"] }
+        {
+          "name": "opcode",
+          "type": "u8",
+          "offset": 0,
+          "size": 1
+        },
+        {
+          "name": "seq",
+          "type": "u32",
+          "offset": 1,
+          "size": 4
+        },
+        {
+          "name": "resolutionTick",
+          "type": "u32",
+          "offset": 5,
+          "size": 4
+        },
+        {
+          "name": "outcome",
+          "type": "u8",
+          "offset": 9,
+          "size": 1,
+          "values": [
+            "0 applied",
+            "1 rejected",
+            "2 expired",
+            "3 replaced",
+            "4 interrupted"
+          ]
+        }
       ],
       "sumBytes": 10,
       "status": "verified"
@@ -205,33 +586,116 @@
   ],
   "entityRecord": {
     "header": [
-      { "name": "entityId", "type": "u16", "size": 2 },
-      { "name": "mask", "type": "u16", "size": 2 }
+      {
+        "name": "entityId",
+        "type": "u16",
+        "size": 2
+      },
+      {
+        "name": "mask",
+        "type": "u16",
+        "size": 2
+      }
     ],
     "bits": [
-      { "bit": 0, "field": "position", "payload": "u16 x, u16 y", "size": 4 },
-      { "bit": 1, "field": "direction", "payload": "i8 dirQ", "size": 1, "quantization": "round(rad * 40)" },
-      { "bit": 2, "field": "flags", "payload": "u16", "size": 2 },
-      { "bit": 3, "field": "hp", "payload": "u16 hp, u16 maxHp", "size": 4 },
-      { "bit": 4, "field": "stamina", "payload": "u16", "size": 2, "visibility": "self_only" },
-      { "bit": 5, "field": "action", "payload": "u8 skillId, u8 phaseTicksLeft", "size": 2 },
-      { "bit": 6, "field": "despawn", "payload": "none", "size": 0 },
-      { "bit": 7, "field": "mana", "payload": "u16", "size": 2, "visibility": "self_only" },
-      { "bit": 8, "field": "entityType", "payload": "u8", "size": 1 }
+      {
+        "bit": 0,
+        "field": "position",
+        "payload": "u16 x, u16 y",
+        "size": 4
+      },
+      {
+        "bit": 1,
+        "field": "direction",
+        "payload": "i8 dirQ",
+        "size": 1,
+        "quantization": "round(rad * 40)"
+      },
+      {
+        "bit": 2,
+        "field": "flags",
+        "payload": "u16",
+        "size": 2
+      },
+      {
+        "bit": 3,
+        "field": "hp",
+        "payload": "u16 hp, u16 maxHp",
+        "size": 4
+      },
+      {
+        "bit": 4,
+        "field": "stamina",
+        "payload": "u16",
+        "size": 2,
+        "visibility": "self_only"
+      },
+      {
+        "bit": 5,
+        "field": "action",
+        "payload": "u8 skillId, u8 phaseTicksLeft",
+        "size": 2
+      },
+      {
+        "bit": 6,
+        "field": "despawn",
+        "payload": "none",
+        "size": 0
+      },
+      {
+        "bit": 7,
+        "field": "mana",
+        "payload": "u16",
+        "size": 2,
+        "visibility": "self_only"
+      },
+      {
+        "bit": 8,
+        "field": "entityType",
+        "payload": "u8",
+        "size": 1
+      },
+      {
+        "bit": 9,
+        "field": "phaseStartTick",
+        "payload": "u32",
+        "size": 4,
+        "visibility": "public"
+      },
+      {
+        "bit": 10,
+        "field": "phaseDurationTicks",
+        "payload": "u16",
+        "size": 2,
+        "visibility": "public"
+      }
     ],
     "ordering": "bit tăng dần",
-    "note": "Không có phaseStartTick/phaseDurationTicks. Đây là lý do cần 0x0201.",
+    "note": "0x0201 thêm bit 9 phaseStartTick và bit 10 phaseDurationTicks; không đổi bit 0–8.",
     "status": "verified"
   },
   "snapshotPhaseGap": {
-    "ruleIds": ["R-WIRE-04"],
-    "needed": ["phaseStartTick", "phaseDurationTicks"],
-    "present": ["phaseTicksLeft"],
+    "ruleIds": [
+      "R-WIRE-04"
+    ],
+    "needed": [
+      "phaseStartTick",
+      "phaseDurationTicks"
+    ],
+    "present": [
+      "phaseTicksLeft"
+    ],
     "why": "Hitstun biến thiên 1–6 tick theo TGPH; phaseTicksLeft một mình không xác định được frame khi vào giữa pha.",
-    "decision": "D-20",
-    "status": "required",
+    "decision": "Q-09 = 0x0201",
+    "status": "resolved",
     "candidateVersion": "0x0201",
-    "mustUpdate": ["serializer", "byte fixtures", "handshake", "client/server version guard"]
+    "mustUpdate": [
+      "serializer",
+      "byte fixtures",
+      "handshake",
+      "client/server version guard"
+    ],
+    "resolution": "Thêm bit 9/10 vào entity record; WELCOME version field = 0x0201; giữ subprotocol nhk.v1.2."
   },
   "layoutContract": {
     "assertions": [
@@ -248,15 +712,27 @@
     {
       "id": "BYTES-WELCOME",
       "packet": "S2C_WELCOME",
-      "inputs": { "version": 512, "selfId": 1, "serverTick": 123456, "mapId": 1, "x": 2048, "y": 2048 },
-      "bytes": "10 00 02 01 00 40 E2 01 00 01 00 00 08 00 08",
+      "inputs": {
+        "version": 513,
+        "selfId": 1,
+        "serverTick": 123456,
+        "mapId": 1,
+        "x": 2048,
+        "y": 2048
+      },
+      "bytes": "10 01 02 01 00 40 E2 01 00 01 00 00 08 00 08",
       "size": 15,
       "status": "verified"
     },
     {
       "id": "BYTES-MOVE-TO",
       "packet": "C2S_MOVE_TO",
-      "inputs": { "seq": 7, "targetX": 100, "targetY": 200, "clientTickLow": 10 },
+      "inputs": {
+        "seq": 7,
+        "targetX": 100,
+        "targetY": 200,
+        "clientTickLow": 10
+      },
       "bytes": "01 07 00 00 00 64 00 C8 00 0A 00",
       "size": 11,
       "status": "verified"
@@ -264,7 +740,12 @@
     {
       "id": "BYTES-CAST-SKILL",
       "packet": "C2S_CAST_SKILL",
-      "inputs": { "seq": 8, "skillId": 2, "aimQ": 0, "clientTickLow": 10 },
+      "inputs": {
+        "seq": 8,
+        "skillId": 2,
+        "aimQ": 0,
+        "clientTickLow": 10
+      },
       "bytes": "02 08 00 00 00 02 00 00 0A 00",
       "size": 10,
       "status": "verified"
@@ -272,7 +753,11 @@
     {
       "id": "BYTES-DASH",
       "packet": "C2S_DASH",
-      "inputs": { "seq": 9, "dirQ": 0, "clientTickLow": 10 },
+      "inputs": {
+        "seq": 9,
+        "dirQ": 0,
+        "clientTickLow": 10
+      },
       "bytes": "03 09 00 00 00 00 00 0A 00",
       "size": 9,
       "status": "verified"
@@ -280,7 +765,9 @@
     {
       "id": "BYTES-PING",
       "packet": "C2S_PING",
-      "inputs": { "clientTimeMs": 0 },
+      "inputs": {
+        "clientTimeMs": 0
+      },
       "bytes": "04 00 00 00 00 00 00 00 00",
       "size": 9,
       "status": "verified"
@@ -288,7 +775,16 @@
     {
       "id": "BYTES-TELEGRAPH",
       "packet": "S2C_TELEGRAPH_SPAWN",
-      "inputs": { "castId": 42, "startTick": 100, "impactTick": 110, "casterId": 1, "skillId": 2, "originX": 50, "originY": 60, "dirQ": -1000 },
+      "inputs": {
+        "castId": 42,
+        "startTick": 100,
+        "impactTick": 110,
+        "casterId": 1,
+        "skillId": 2,
+        "originX": 50,
+        "originY": 60,
+        "dirQ": -1000
+      },
       "bytes": "12 2A 00 00 00 64 00 00 00 6E 00 00 00 01 00 02 32 00 3C 00 18 FC",
       "size": 22,
       "status": "verified"
@@ -296,7 +792,15 @@
     {
       "id": "BYTES-COMBAT",
       "packet": "S2C_COMBAT_EVENT",
-      "inputs": { "serverTick": 110, "castId": 42, "attackerId": 1, "targetId": 2, "damage": 48, "hitstunTicks": 4, "chillTicks": 60 },
+      "inputs": {
+        "serverTick": 110,
+        "castId": 42,
+        "attackerId": 1,
+        "targetId": 2,
+        "damage": 48,
+        "hitstunTicks": 4,
+        "chillTicks": 60
+      },
       "bytes": "13 6E 00 00 00 2A 00 00 00 01 00 02 00 30 00 04 00 3C 00",
       "size": 19,
       "status": "verified"
@@ -304,7 +808,10 @@
     {
       "id": "BYTES-PONG",
       "packet": "S2C_PONG",
-      "inputs": { "clientTimeMs": 0, "serverTick": 100 },
+      "inputs": {
+        "clientTimeMs": 0,
+        "serverTick": 100
+      },
       "bytes": "14 00 00 00 00 00 00 00 00 64 00 00 00",
       "size": 13,
       "status": "verified"
@@ -312,7 +819,10 @@
     {
       "id": "BYTES-CANCEL",
       "packet": "S2C_TELEGRAPH_CANCEL",
-      "inputs": { "castId": 42, "serverTick": 120 },
+      "inputs": {
+        "castId": 42,
+        "serverTick": 120
+      },
       "bytes": "15 2A 00 00 00 78 00 00 00",
       "size": 9,
       "status": "verified"
@@ -320,7 +830,11 @@
     {
       "id": "BYTES-ACTION-RESULT",
       "packet": "S2C_ACTION_RESULT",
-      "inputs": { "seq": 7, "resolutionTick": 105, "outcome": 0 },
+      "inputs": {
+        "seq": 7,
+        "resolutionTick": 105,
+        "outcome": 0
+      },
       "bytes": "16 07 00 00 00 69 00 00 00 00",
       "size": 10,
       "status": "verified"
@@ -328,9 +842,41 @@
     {
       "id": "BYTES-SNAPSHOT-DELTA-ONE",
       "packet": "S2C_SNAPSHOT_DELTA",
-      "inputs": { "serverTick": 123, "ackSeq": 5, "lastResolvedMoveSeq": 4, "entityCount": 1, "entity": { "entityId": 1, "mask": 1, "x": 2048, "y": 2048 } },
+      "inputs": {
+        "serverTick": 123,
+        "ackSeq": 5,
+        "lastResolvedMoveSeq": 4,
+        "entityCount": 1,
+        "entity": {
+          "entityId": 1,
+          "mask": 1,
+          "x": 2048,
+          "y": 2048
+        }
+      },
       "bytes": "11 7B 00 00 00 05 00 00 00 04 00 00 00 01 00 01 00 01 00 00 08 00 08",
       "size": 23,
+      "status": "verified"
+    },
+    {
+      "id": "BYTES-SNAPSHOT-PHASE",
+      "packet": "S2C_SNAPSHOT_DELTA",
+      "inputs": {
+        "serverTick": 123,
+        "ackSeq": 5,
+        "lastResolvedMoveSeq": 4,
+        "entityCount": 1,
+        "entity": {
+          "entityId": 1,
+          "mask": 1537,
+          "x": 2048,
+          "y": 2048,
+          "phaseStartTick": 100,
+          "phaseDurationTicks": 3
+        }
+      },
+      "bytes": "11 7B 00 00 00 05 00 00 00 04 00 00 00 01 00 01 00 01 06 00 08 00 08 64 00 00 00 03 00",
+      "size": 29,
       "status": "verified"
     }
   ],
@@ -338,8 +884,21 @@
     "opcodeRequest": "0x20",
     "opcodeResponse": "0x21",
     "encoding": "JSON",
-    "request": ["requestId", "op", "expectedRevision", "configVersion", "params"],
-    "response": ["requestId", "ok", "result", "errorCode", "revision", "configVersion"],
+    "request": [
+      "requestId",
+      "op",
+      "expectedRevision",
+      "configVersion",
+      "params"
+    ],
+    "response": [
+      "requestId",
+      "ok",
+      "result",
+      "errorCode",
+      "revision",
+      "configVersion"
+    ],
     "ops": [
       "inventory.move",
       "inventory.equip",
@@ -354,7 +913,6 @@
     "note": "Schema JSON chi tiết từng op chưa có trong tài liệu; đây là khung đề xuất để dev duyệt."
   },
   "openQuestions": [
-    "Giữ subprotocol nhk.v1.2 hay đổi thành nhk.v2.0 khi version field là 0x0200?",
     "SNAPSHOT_FULL dùng cùng bitmask hay gửi đủ trường không mask?",
     "Có nén hoặc delta theo baseline riêng không?",
     "RPC JSON có giới hạn kích thước mỗi message không?"

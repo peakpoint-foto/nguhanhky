@@ -39,11 +39,11 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-REGEN-03 | Mỗi thanh cộng `max(1, floor(max × 5/100))`, chặn tại max; HP và mana tính riêng | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-REGEN-04 | Vùng an toàn: ngoài giao tranh, đầy HP/mana ngay, nạp hai ô bình lên 5; ưu tiên cao nhất | 01 §02 | `server/world` | T-REGEN | `regen` | W05 | verified |
 | R-REGEN-05 | Cả hai chế độ cửa ải tắt hồi tự nhiên HP và mana | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
-| R-REGEN-06 | Spawn/rời thành không có quái nhắm: đồng hồ 60 tick; nếu đã có giao tranh thì tính từ `t+160` | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | derived — D-02 |
+| R-REGEN-06 | Spawn/rời thành không có quái nhắm: hồi đầu tại `clockStart + 60`; nếu đã có giao tranh thì `lastCombatTick + 160` | 01 §02, Q-04 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-REGEN-07 | Chết xóa hiệu lực; hồi sinh sau 60 tick tại điểm an toàn; không trừ EXP/bền do chết; hao bền đòn kết liễu vẫn tính | 01 §02 | `server/world` | T-REGEN, T-DUR | `regen`, `durability` | W05 | verified |
 | R-POTION-01 | Hai ô bình ngoài túi 24 ô, mỗi ô tối đa 5; cấp sẵn 5 HP + 5 mana; lưu trên hồ sơ | 01 phụ lục Q3 | `shared/content`, `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-02 | Uống hợp lệ tại `u` tiêu 1 bình; cộng +1 mỗi tick từ `u+1` đến `u+60`; chặn trần; mỗi loại tối đa +1/tick | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
-| R-POTION-03 | Uống lại trước khi hết thay lịch còn lại của cùng loại | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | derived — D-03 |
+| R-POTION-03 | Uống lại trước khi hết tạo cửa sổ 60 tick mới; lịch còn lại bị thay | 01 §02, Lõi 1.3 §1.2, Q-05 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-04 | Từ chối khi hết bình, hitstun, đã chết hoặc ở đối chứng; không tiêu bình | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-05 | Đối chứng xóa hiệu lực trước tick đầu và khóa bình; lượt có thưởng dùng bình thật; kết thúc trả trạng thái thật | 01 §02 | `server/world` | T-REGEN, T-ARENA | `regen`, `arena` | W08 | derived — D-09 |
 | R-POTION-06 | Xử lý sát thương/chết trước hồi; dùng mã thao tác để retry không uống hai lần; hạn hiệu lực theo đồng hồ server, reconnect không kéo dài | 01 §02 | `shared/rules`, `server/ledger` | T-REGEN, T-OWN | `regen`, `ledger` | W05 | verified |
@@ -123,7 +123,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-RPC-04 | Hash gồm loại thao tác và tham số nghiệp vụ; một người ghi cho mỗi nhân vật; `SELECT … FOR UPDATE` + revision + session_owner khi commit | 01 §04 | `server/ledger` | T-OWN | `ledger` | W05 | verified |
 | R-OWN-03 | Claim trong transaction riêng: khóa quyền nhận + nhân vật, cộng tiền, đưa từng món vào túi hoặc pending, đánh dấu, tăng revision, lưu kết quả, commit | 01 §04 | `server/ledger` | T-OWN | `ledger` | W05 | verified |
 | R-OWN-04 | Claim lặp không roll lại, không cấp lại; túi đầy → pending; bằng chứng đầy túi → thắng → mất phản hồi → takeover → retry → nhận đúng một lần | 01 §04 | `server/ledger` | T-OWN | `ledger` | W10 | verified |
-| R-OWN-05 | Ràng buộc schema: `items` unique (owner, location, slot) cho bag/equip; `operations` unique (character, request); `reward_claims` unique (character, source); `arena_runs` một RUNNING mỗi nhân vật; `kill_credits` unique (character, spawn); `quest_progress` | 01 §04 | `server/ledger` | T-OWN | `ledger` | W05 | verified |
+| R-OWN-05 | Ràng buộc schema: `items` unique (owner, location, slot) cho bag/equip; `operations` unique (character, request); `reward_claims` unique (character, source); `arena_runs` một RUNNING mỗi nhân vật; `kill_credits` unique (character, spawn); `quest_progress`; `pity_counters` unique (character, item_slot) | 01 §04 | `server/ledger` | T-OWN | `ledger` | W05 | verified |
 | R-OWN-06 | Tên nhân vật: NFC + casefold, chỉ chữ và số, cho dấu tiếng Việt, không khoảng trắng, unique toàn server | 01 §04 | `server/ledger` | T-OWN | `ledger` | W07 | verified |
 | R-OWN-07 | Property test: mỗi item đúng một chủ và một vị trí; tổng tài sản chỉ đổi theo log | 01 §4 quy trình | `tools/qa` | T-OWN | `ledger` | W10 | verified |
 | R-OWN-08 | Đối soát hằng đêm theo loại số dư, itemId, phí, nguồn cấp, nguồn tiêu, quyền thưởng; lệch = dừng mời | 01 §04, §4 | `tools/qa` | T-OWN | `ledger` | W10 | verified |
@@ -135,7 +135,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-ARENA-05 | Ngắt phiên: tick thắng đã phân xử thì xử lý trước ngắt; bỏ trước tick phân xử → ABANDONED | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
 | R-ARENA-06 | Khởi động lại: RUNNING không có worker hợp lệ → ABANDONED; quyền thưởng đã commit vẫn nhận được | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
 | R-ARENA-07 | Replay sự kiện thắng → cùng quyền nhận; pity đúng sau 2 lần trượt | 01 §6 T-ARENA | `server/ledger` | T-ARENA | `arena` | W08 | verified |
-| R-ARENA-08 | Pity theo nhân vật hay theo món | 01 §04 schema | `server/ledger` | T-ARENA, T-ECON | `arena` | W08 | blocked — D-06 |
+| R-ARENA-08 | Pity theo từng món; khóa `(character_id, item_slot)`; tối đa 3 lần thử/món | 01 §04, Q-06 | `server/ledger` | T-ARENA, T-ECON | `arena` | W08 | verified |
 
 ## 8. Kinh tế
 
@@ -151,10 +151,10 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 
 | ID | Luật | Nguồn | Module | Test | Fixture | Tuần | TT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-WIRE-01 | Giao thức 0x0200; RPC tách kênh tick, opcode 0x20 REQUEST / 0x21 RESPONSE trên cùng WebSocket, payload JSON có schema | 01 §4 | `server/rpc`, `client/ui` | T-WIRE | `wire` | W01 | verified |
+| R-WIRE-01 | Giao thức 0x0201; RPC tách kênh tick, opcode 0x20 REQUEST / 0x21 RESPONSE trên cùng WebSocket, payload JSON có schema | 01 §4, Q-09 | `server/rpc`, `client/ui` | T-WIRE | `wire` | W01 | verified |
 | R-WIRE-02 | Kích thước gói: WELCOME 15, TELEGRAPH 22, COMBAT_EVENT 19, ACTION_RESULT 10, PONG 13, CANCEL 9 byte; cộng đúng từng trường | 01 phụ lục §2 | `server/rpc` | T-WIRE | `wire` | W01 | blocked — thiếu layout |
 | R-WIRE-03 | SNAPSHOT header có `lastResolvedMoveSeq` | 01 phụ lục ghi chú v1.1 | `server/rpc` | T-WIRE | `wire` | W04 | verified |
-| R-WIRE-04 | Snapshot phải có `phaseStartTick` và `phaseDurationTicks`; nếu v1.3 thiếu thì lên 0x0201, cập nhật serializer, byte fixture và handshake; không đổi ngầm 0x0200 | 02 §02 | `server/rpc` | T-WIRE, T-MANIFEST | `wire`, `manifest` | W01 | blocked — D-20 |
+| R-WIRE-04 | Snapshot 0x0201 thêm bit 9 `phaseStartTick` (u32) và bit 10 `phaseDurationTicks` (u16); cập nhật serializer, byte fixture, handshake | 02 §02, Q-09 | `server/rpc` | T-WIRE, T-MANIFEST | `wire`, `manifest` | W01 | verified |
 | R-WIRE-05 | Client/server khác phiên bản từ chối có thông báo | 02 §02 | `server/rpc`, `client/ui` | T-WIRE | `wire` | W04 | verified |
 
 ## 10. Manifest hoạt ảnh và art
@@ -249,10 +249,10 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | D-08 | Thiếu 3/7 cổng G0 | Đủ 7 cổng và ngưỡng: COMBAT-DET, SEC-AUTH, NET-FEEL, PERF-SVR, PERF-CLI, ART-SHADER, PLAYTEST | Lõi 1.3 §3 |
 | D-10 | Thiếu định nghĩa Dòng ẩn 2 | Điều kiện: Hộ Tâm Kính ở Cặp 2 hợp lệ và đồng Hành gốc với nhân vật; trị số vẫn thiếu | Lõi 1.3 §1.1 |
 | D-11 | Thiếu bảng cặp | Đủ 5 cặp: 1 Hỏa, 2 Thổ, 3 Kim, 4 Thủy, 5 Mộc; mỗi cặp nhận từ cặp trước | Lõi 1.3 §1.1 |
-| D-20 | Chưa biết có cần 0x0201 | Snapshot chỉ có `phaseTicksLeft`, thiếu start/duration → cần 0x0201 | Lõi 1.3 §2.4, Art 1.3 §02 |
+| D-20 | Chưa biết có cần 0x0201 | **Đã chốt 0x0201**, thêm bit 9/10; giữ subprotocol `nhk.v1.2` | Lõi 1.3 §2.4, Art 1.3 §02, Q-09 |
 | Palette | Thiếu bảng hex | Đủ 3 tầng, 51 token, màu Hành, telegraph, UI | Art 1.1 §2 |
 | 6 kiểm asset | Thiếu 1–6 | Đủ 14 tiêu chí CI | Art 1.1 §6.2 |
-| D-17 | Ô/WU mâu thuẫn | Dev chốt ô = 64 WU, tile 90×45 px; còn xung đột với hệ chiếu gốc, xem Q&A | Quyết định dev 28/11 |
+| D-17 | Ô/WU mâu thuẫn | Dev chốt ô = 64 WU, tile 96×48 px (1,5×); còn Q-02b scale toàn bộ art | Quyết định dev 28/11 |
 
 ### 15.2 Luật bổ sung
 
@@ -290,7 +290,7 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | R-LINK-05 | partial | Điều kiện Dòng ẩn 2 đã rõ; trị số còn thiếu |
 | R-LINK-06 | partial | Bảng 5 cặp đã rõ; trị số/cộng dồn còn thiếu |
 | R-WIRE-02 | verified | Đủ offset/type/size từng gói; byte fixture trong `wire` |
-| R-WIRE-04 | required | Cần 0x0201 vì snapshot thiếu `phaseStartTick`/`phaseDurationTicks` |
+| R-WIRE-04 | verified | Đã chốt 0x0201, thêm bit 9/10 |
 | R-ART-07 | verified | Đủ 14 tiêu chí CI (6 gốc + 8 mới) |
 | R-ART-08 | verified | Palette đã nhập |
 | R-DUR-02 | verified | Alpha 1.2 thắng: không trừ bền khi chết; Lõi 1.3 −10% bị hoãn |
