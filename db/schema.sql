@@ -48,7 +48,7 @@ create table if not exists item_affixes (
 
 create table if not exists reward_claims (
   id uuid primary key default gen_random_uuid(),
-  character_id uuid not null references characters(id) on delete cascade,
+  character_id uuid not null references characters(id),
   source_key text not null,
   roll_json jsonb not null,
   coins_json jsonb not null,
@@ -62,7 +62,7 @@ create table if not exists reward_claims (
 
 create table if not exists operations (
   id uuid primary key default gen_random_uuid(),
-  character_id uuid not null references characters(id) on delete cascade,
+  character_id uuid not null references characters(id),
   request_id text not null,
   content_hash text not null,
   result_json jsonb not null,
@@ -110,7 +110,7 @@ create table if not exists kill_credits (
 
 create table if not exists ledger_entries (
   id bigserial primary key,
-  character_id uuid not null references characters(id) on delete cascade,
+  character_id uuid not null references characters(id),
   kind text not null,
   asset text not null,
   delta bigint not null check (delta <> 0),

@@ -7,12 +7,12 @@ Postgres 16. Schema tối thiểu cho W01, khớp `fixtures/ledger.v0.1.json`.
 ```bash
 export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nguhanhky
 psql "$DATABASE_URL" -f db/schema.sql
-psql "$DATABASE_URL" -c 'select 1'
+psql "$DATABASE_URL" -f db/smoke.sql
 ```
 
 ## CI
 
-GitHub Actions dựng service `postgres:16`, chạy `db/schema.sql`, rồi `select 1`.
+GitHub Actions dựng service `postgres:16`, chạy `db/schema.sql` và `db/smoke.sql` (transaction có rollback).
 
 ## Ghi chú
 

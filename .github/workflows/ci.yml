@@ -33,4 +33,4 @@ jobs:
       - name: Apply DB schema
         run: psql "$DATABASE_URL" -f db/schema.sql
       - name: DB smoke
-        run: psql "$DATABASE_URL" -c "select count(*) from characters;"
+        run: psql "$DATABASE_URL" -f db/smoke.sql
