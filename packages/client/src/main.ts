@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
 import { buildRenderPlan, screenToWorld } from "./render-plan.ts";
 import { ItemRpcController, type ItemRpcKind } from "./item-rpc.ts";
+import { InventoryController } from "./inventory.ts";
 import { decodePacket, encodeCastSkill, encodeMoveTo, type SnapshotDelta } from "../../shared/src/protocol/codec.ts";
 
 const hud = document.querySelector<HTMLDivElement>("#hud")!;
@@ -24,6 +25,7 @@ const itemParam = new URLSearchParams(window.location.search).get("item");
 const validItemId = itemParam !== null && /^[0-9a-f-]{36}$/i.test(itemParam);
 const itemButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-item-action]")];
 const itemStatusEl = document.querySelector<HTMLDivElement>("#item-status");
+const inventoryStatusEl = document.querySelector<HTMLDivElement>("#inventory-status");
 
 const params = new URLSearchParams(window.location.search);
 const wsBase = import.meta.env.VITE_WS_URL ?? params.get("ws") ?? "ws://127.0.0.1:8080";
@@ -34,6 +36,51 @@ for (const key of ["character", "session", "gen"]) {
 }
 const socket = new WebSocket(wsQuery.size > 0 ? `${wsBase}?${wsQuery}` : wsBase);
 const itemController = validItemId ? new ItemRpcController(socket, itemParam!) : undefined;
+
+const apiBase = params.get("api");
+const characterParam = params.get("character");
+const sessionParam = params.get("session");
+const genParam = params.get("gen");
+const inventoryController = apiBase && characterParam && sessionParam && genParam
+  ? new InventoryController({
+    baseUrl: apiBase,
+    characterId: characterParam,
+    sessionId: sessionParam,
+    generation: Number(genParam),
+  })
+  : undefined;
+
+function setInventoryStatus(text: string): void {
+  if (inventoryStatusEl) inventoryStatusEl.textContent = text;
+}
+
+async function runInventory(action: "refresh" | "claim" | "drop" | "quest"): Promise<void> {
+  if (!inventoryController) {
+    setInventoryStatus("thiếu ?api=&character=&session=&gen=");
+    return;
+  }
+  try {
+    if (action === "refresh") {
+      await inventoryController.refresh();
+      setInventoryStatus(inventoryController.summary());
+      return;
+    }
+    if (action === "claim") {
+      const result = await inventoryController.claimAll();
+      setInventoryStatus(`đã nhận ${result.claimed} claim, đặt ${result.placed} item, còn ${result.pending} pending\n${inventoryController.summary()}`);
+      return;
+    }
+    if (action === "drop") {
+      const result = await inventoryController.drop("weapon");
+      setInventoryStatus(`drop weapon: ${result.hit ? "trúng" : "trượt"}${result.guaranteed ? " (bảo đảm)" : ""}\n${inventoryController.summary()}`);
+      return;
+    }
+    const quest = await inventoryController.advanceQuest("hunt-wolves", 1, 3);
+    setInventoryStatus(`quest ${quest.questId}: ${quest.progress} ${quest.state}\n${inventoryController.summary()}`);
+  } catch (error) {
+    setInventoryStatus(`lỗi: ${String(error)}`);
+  }
+}
 
 function setItemStatus(text: string): void {
   if (itemStatusEl) itemStatusEl.textContent = text;
@@ -114,13 +161,16 @@ app.ticker.add(() => {
     worldLayer.addChild(g);
   }
   const self = plan.entities.find((entity) => entity.isSelf);
-  hudText.text = `${status}\ntick ${snapshot.serverTick}\nself ${selfId} hp ${self ? Math.round((self.hpPct ?? 1) * 145) : "?"}/145\nclick to move · 1/2/3 cast basic/Trảm/Khinh Công\nR/T xem-tẩy · Y/U xem-sửa`;
+  hudText.text = `${status}\ntick ${snapshot.serverTick}\nself ${selfId} hp ${self ? Math.round((self.hpPct ?? 1) * 145) : "?"}/145\nclick to move · 1/2/3 cast basic/Trảm/Khinh Công\nR/T xem-tẩy · Y/U xem-sửa · I túi · C nhận · D drop · Q quest`;
 });
 
 window.addEventListener("keydown", (event) => {
   const itemKey = { r: "PREVIEW_REROLL", t: "APPLY_REROLL", y: "PREVIEW_REPAIR", u: "APPLY_REPAIR" } as const;
   const action = itemKey[event.key.toLowerCase() as keyof typeof itemKey];
   if (action) runItemAction(action);
+  const inventoryKey = { i: "refresh", c: "claim", d: "drop", q: "quest" } as const;
+  const inventoryAction = inventoryKey[event.key.toLowerCase() as keyof typeof inventoryKey];
+  if (inventoryAction) void runInventory(inventoryAction);
   if (!snapshot || selfId === 0) return;
   if (event.key === "1" || event.key === "2" || event.key === "3") {
     const skillId = Number(event.key);

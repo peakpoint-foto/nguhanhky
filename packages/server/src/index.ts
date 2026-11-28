@@ -10,3 +10,4 @@ export * from "./migrate.ts";
 export * from "./postgres-ownership.ts";
 export * from "./postgres-drop.ts";
 export * from "./postgres-arena.ts";
+export * from "./inventory-api.ts";

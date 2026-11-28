@@ -16,11 +16,13 @@
       #item-bar button:hover:not(:disabled) { background: #374151; }
       #item-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
       #item-status { position: fixed; left: 12px; bottom: 52px; color: #93c5fd; font: 13px/1.4 ui-monospace, monospace; white-space: pre; }
+      #inventory-status { position: fixed; right: 12px; top: 12px; max-width: 420px; color: #a7f3d0; font: 13px/1.4 ui-monospace, monospace; white-space: pre-wrap; text-align: left; }
     </style>
   </head>
   <body>
     <div id="hud">connecting…</div>
     <div id="item-status"></div>
+    <div id="inventory-status"></div>
     <div id="item-bar">
       <button data-item-action="preview_reroll" disabled>Xem tẩy (R)</button>
       <button data-item-action="apply_reroll" disabled>Tẩy (T)</button>

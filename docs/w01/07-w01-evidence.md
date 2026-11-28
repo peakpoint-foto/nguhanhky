@@ -284,3 +284,20 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
   - WON reward: claim + 50 coin + item, first_arena_win, claim qua `PostgresOwnership.claim` nhận đủ; replay không nhân đôi claim/item; start run mới được sau finish.
   - LOST/ABANDONED/control không claim, không đổi first win.
   - Sai chủ sở hữu → `RUN_NOT_OWNED`; `abandonRunning` chuyển RUNNING → ABANDONED.
+
+## Vòng 18 · Inventory/quest UI nối pipeline Postgres (W08)
+
+- `packages/server/src/inventory-api.ts` (dev API, bind 127.0.0.1):
+  - `GET /api/inventory`: claim pending, bag/equip, pending count, pity, quest, revision; kiểm session + lease.
+  - `POST /api/claim|drop|quest`: claim qua `PostgresOwnership.claim`, drop qua `PostgresDropPipeline.attempt`, quest qua `advanceQuest`; requestId suy ra từ session để idempotent.
+- `packages/client/src/inventory.ts`: `InventoryController` (fetch bind đúng `globalThis`), refresh/claimAll/drop/advanceQuest/summary.
+- `packages/client/src/main.ts` + `index.html`: panel phải; phím **I** tải túi, **C** nhận claim, **D** drop, **Q** tiến quest; lỗi hiện tại panel.
+- Test:
+  - `tests/client-inventory.test.ts` 5 ca: query params, revision khi claim, requestId drop tăng dần, quest body, summary/lỗi.
+  - `tests/e2e/browser-inventory.test.ts`: Chromium + static dist + API + gateway + PG; pity đặt 2 trượt/bảo đảm, quest 2/3.
+    - I → `túi 0 · pending 0`
+    - D → `drop weapon: trúng (bảo đảm)`, pending 1
+    - C → `đã nhận 1 claim, đặt 1 item`, túi 1, pending 0
+    - Q → `hunt-wolves: 3 completed`
+    - DB: item `bag`, quest `completed`, pity reset 0/0/false.
+- Bảo mật: API chỉ bind localhost và yêu cầu `session_owner` + `lease_generation` + lease còn hạn; chưa phải auth production.
