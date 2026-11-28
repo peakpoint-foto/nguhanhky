@@ -29,6 +29,8 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 17 | Gateway `ws`: 2 client, move, hit dummy, reject cast | `tests/gateway.test.ts` |
 | 18 | Postgres claim: idempotent, takeover, conflict, revision, config, reconcile | `tests/postgres-ownership.test.ts` |
 | 22 | Postgres concurrent claim: hai kết nối, coin một lần | `tests/postgres-ownership.test.ts` |
+| 24 | Reroll rule: preview loại type hiện tại, giá theo lượt, roll deterministic | `tests/reroll.test.ts` |
+| 25 | Reroll/repair RPC: apply, retry replay, NOT_ENOUGH_FUNDS, REVISION_MISMATCH, repair free/paid | `tests/postgres-rpc.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -94,6 +96,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Combat FSM/hitbox | xong: basic/Trảm/Khinh Công, hitstun, safe zone |
 | WebSocket gateway | xong: 2 client, move, cast, snapshot, action result |
 | Postgres adapter + migration | xong: `pg`, `schema_migrations`, T-OWN claim/retry/takeover trên PG18 |
+| Ledger RPC tẩy/sửa | xong: preview, apply, phí TP+coin, retry idempotent, REVISION/CONFIG/FUNDS |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |

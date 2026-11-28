@@ -134,6 +134,44 @@ export const STAMINA = {
   chillRegenPattern: [7, 8] as const,
 } as const;
 
+export const AFFIX_POOLS = {
+  weapon: [
+    { type: "Atk", min: 2, max: 6 },
+    { type: "Def", min: 2, max: 6 },
+    { type: "MaxHp", min: 10, max: 30 },
+    { type: "Speed", min: 1, max: 3 },
+    { type: "Accuracy", min: 2, max: 5 },
+  ],
+  armor: [
+    { type: "MaxHp", min: 10, max: 30 },
+    { type: "Def", min: 2, max: 6 },
+    { type: "MaxMana", min: 3, max: 8 },
+    { type: "Dodge", min: 1, max: 3 },
+    { type: "Tgph", min: 5, max: 15 },
+  ],
+  helm: [
+    { type: "MaxHp", min: 10, max: 30 },
+    { type: "Def", min: 2, max: 6 },
+    { type: "MaxMana", min: 3, max: 8 },
+    { type: "Dodge", min: 1, max: 3 },
+    { type: "Tgph", min: 5, max: 15 },
+  ],
+  heart_mirror: [
+    { type: "MaxHp", min: 10, max: 30 },
+    { type: "Def", min: 2, max: 6 },
+    { type: "MaxMana", min: 3, max: 8 },
+    { type: "Dodge", min: 1, max: 3 },
+    { type: "Tgph", min: 5, max: 15 },
+  ],
+  amulet: [
+    { type: "MaxHp", min: 10, max: 30 },
+    { type: "MaxMana", min: 3, max: 8 },
+    { type: "Accuracy", min: 2, max: 5 },
+    { type: "Luck", min: 1, max: 3 },
+    { type: "AllResist", min: 1, max: 3 },
+  ],
+} as const;
+
 export const DURABILITY = {
   max: 100,
   hitsPerPoint: 10,
@@ -232,6 +270,7 @@ const FINGERPRINT = JSON.stringify({
   STAT_CAPS,
   STAMINA,
   DURABILITY,
+  AFFIX_POOLS,
   REROLL,
   DROP,
   FIRST_WIN,
