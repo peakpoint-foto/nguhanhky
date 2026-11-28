@@ -31,6 +31,7 @@ import type {
 export interface GatewayOptions {
   autoTick?: boolean;
   tickMs?: number;
+  resolveBinding?: (url: string | undefined) => ItemBinding | undefined;
 }
 
 interface ClientState {
@@ -65,6 +66,7 @@ export class GameGateway {
   readonly vitals = new VitalsSystem();
   readonly clients = new Map<number, ClientState>();
   readonly bindings = new Map<number, ItemBinding>();
+  private resolver?: (url: string | undefined) => ItemBinding | undefined;
   private server?: WebSocketServer;
   private timer?: NodeJS.Timeout;
   private nextId = 1;
@@ -85,8 +87,9 @@ export class GameGateway {
   }
 
   async start(port = 0, options: GatewayOptions = {}): Promise<number> {
+    this.resolver = options.resolveBinding;
     this.server = new WebSocketServer({ port });
-    this.server.on("connection", (socket) => this.attach(socket));
+    this.server.on("connection", (socket, request) => this.attach(socket, request.url));
     await once(this.server, "listening");
     if (options.autoTick ?? true) {
       this.timer = setInterval(() => this.step(), options.tickMs ?? 50);
@@ -146,7 +149,7 @@ export class GameGateway {
     }
   }
 
-  private attach(socket: WebSocket): void {
+  private attach(socket: WebSocket, url?: string): void {
     const id = this.nextId++;
     const entity = this.combat.addEntity({
       id,
@@ -172,6 +175,8 @@ export class GameGateway {
       itemQueue: Promise.resolve(),
     };
     this.clients.set(id, client);
+    const binding = this.resolver?.(url);
+    if (binding) this.bindings.set(id, binding);
     this.vitals.add(String(id), { hpMax: 145, manaMax: 100, hp: 145, mana: 100, potionHp: 5, potionMana: 5, clockStartTick: this.tick });
     this.send(client, encodeWelcome({
       version: PROTOCOL_VERSION,

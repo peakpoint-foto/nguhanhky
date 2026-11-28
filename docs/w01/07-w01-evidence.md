@@ -163,3 +163,34 @@ Nguồn đối chiếu: `fixtures/damage.v0.1.json`, `fixtures/attack-timing.v0.
 - `packages/client/src/main.ts`: phím R/T/Y/U và 4 nút DOM gọi preview/apply tẩy/sửa; item lấy từ `?item=<uuid>`; HUD hiển thị kết quả/lỗi.
 - `packages/client/index.html`: thanh nút + vùng trạng thái; nút tắt khi thiếu item id.
 - Test `tests/client-item-rpc.test.ts` 7 ca: encode 4 packet + revision, revision chỉ tăng khi apply ok, lỗi giữ revision, `ACTION_RESULT` lệch seq bị bỏ, kết quả về sai thứ tự vẫn đúng kind, payload hỏng không ném lỗi, format đủ 4 hành động.
+
+## Vòng 11 · Browser E2E cho client item RPC (W04)
+
+Lệnh:
+
+```
+npm run build:client
+DATABASE_URL=... node --test tests/e2e/browser-item-rpc.test.ts
+```
+
+- Dựng Postgres + gateway thật (`resolveBinding` đọc `character/session/gen` từ URL WebSocket), phục vụ `packages/client/dist` bằng static server, mở Chromium headless.
+- Trang `/?item=<uuid>&character=...&session=s1&gen=...&ws=...`; chờ nút bật và `body[data-ws=open]`.
+- Bấm phím R/T/Y/U; đọc `#item-status` sau mỗi lần; kiểm DB sau T và U.
+
+Kết quả local:
+
+```
+✔ built client drives reroll and repair RPC through a real browser
+tests 1 / pass 1 / fail 0
+```
+
+- R → “xem tẩy: … 1 TP + 20 coin … rev 0”.
+- T → rev 1; DB `tp_locked 9`, `coin_locked 80`, `revision 1`.
+- Y → “xem sửa: … miễn phí … rev 1”.
+- U → “sửa: bền 100 … rev 2”; DB durability 100.
+- `pageerror` rỗng.
+
+Lỗi thật bắt được khi làm E2E:
+- Phím item bị guard `snapshot/selfId` chặn → đã tách xử lý phím item ra trước guard.
+- `seq` item RPC trùng không gian với cast/move → cấp namespace `0x80000000`, thêm test chống nhầm `ACTION_RESULT`.
+- Thiếu tín hiệu socket mở cho E2E → `body[data-ws]`.

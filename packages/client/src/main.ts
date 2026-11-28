@@ -25,7 +25,14 @@ const validItemId = itemParam !== null && /^[0-9a-f-]{36}$/i.test(itemParam);
 const itemButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-item-action]")];
 const itemStatusEl = document.querySelector<HTMLDivElement>("#item-status");
 
-const socket = new WebSocket(import.meta.env.VITE_WS_URL ?? "ws://127.0.0.1:8080");
+const params = new URLSearchParams(window.location.search);
+const wsBase = import.meta.env.VITE_WS_URL ?? params.get("ws") ?? "ws://127.0.0.1:8080";
+const wsQuery = new URLSearchParams();
+for (const key of ["character", "session", "gen"]) {
+  const value = params.get(key);
+  if (value) wsQuery.set(key, value);
+}
+const socket = new WebSocket(wsQuery.size > 0 ? `${wsBase}?${wsQuery}` : wsBase);
 const itemController = validItemId ? new ItemRpcController(socket, itemParam!) : undefined;
 
 function setItemStatus(text: string): void {
@@ -62,9 +69,11 @@ for (const button of itemButtons) {
 socket.binaryType = "arraybuffer";
 socket.addEventListener("open", () => {
   status = "connected";
+  document.body.dataset.ws = "open";
 });
 socket.addEventListener("close", () => {
   status = "disconnected";
+  document.body.dataset.ws = "closed";
 });
 socket.addEventListener("message", (event) => {
   const packet = decodePacket(new Uint8Array(event.data as ArrayBuffer));
@@ -109,14 +118,14 @@ app.ticker.add(() => {
 });
 
 window.addEventListener("keydown", (event) => {
+  const itemKey = { r: "PREVIEW_REROLL", t: "APPLY_REROLL", y: "PREVIEW_REPAIR", u: "APPLY_REPAIR" } as const;
+  const action = itemKey[event.key.toLowerCase() as keyof typeof itemKey];
+  if (action) runItemAction(action);
   if (!snapshot || selfId === 0) return;
   if (event.key === "1" || event.key === "2" || event.key === "3") {
     const skillId = Number(event.key);
     socket.send(encodeCastSkill({ seq: ++seq, skillId, aimQ: 0, clientTickLow: 0 }));
   }
-  const itemKey = { r: "PREVIEW_REROLL", t: "APPLY_REROLL", y: "PREVIEW_REPAIR", u: "APPLY_REPAIR" } as const;
-  const action = itemKey[event.key.toLowerCase() as keyof typeof itemKey];
-  if (action) runItemAction(action);
 });
 
 void hud;

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ITEM_SEQ_BASE,
   ItemRpcController,
   formatMessage,
   opcodeForKind,
@@ -42,7 +43,7 @@ test("client sends the four item RPC packets with the current revision", () => {
     "PREVIEW_REPAIR",
     "APPLY_REPAIR",
   ]);
-  assert.deepEqual(decoded.map((packet) => packet.seq), [1, 2, 3, 4]);
+  assert.deepEqual(decoded.map((packet) => packet.seq), [ITEM_SEQ_BASE + 1, ITEM_SEQ_BASE + 2, ITEM_SEQ_BASE + 3, ITEM_SEQ_BASE + 4]);
   const apply = decoded[1];
   if (apply.type !== "APPLY_REROLL") throw new Error("expected apply reroll");
   assert.equal(apply.itemId, ITEM_ID);
@@ -160,4 +161,15 @@ test("formatMessage covers every client action", () => {
   assert.match(formatMessage("APPLY_REPAIR", true, undefined, { durability: 100, cost: 60 }, 3), /bền 100 · phí 60/);
   assert.match(formatMessage("PREVIEW_REPAIR", true, undefined, { points: 10, cost: 10, free: false }, 2), /10 điểm/);
   assert.match(formatMessage(null, true, undefined, {}, 1), /item: ok/);
+});
+
+test("cast seq numbers cannot collide with item RPC replies", () => {
+  const socket = new FakeSocket();
+  const controller = new ItemRpcController(socket, ITEM_ID, 0);
+  const itemSeq = controller.applyReroll();
+  assert.ok(itemSeq >= ITEM_SEQ_BASE);
+  assert.equal(controller.handle(encodeActionResult({ seq: 1, resolutionTick: 5, outcome: 0 })), null);
+  const state = controller.handle(encodeActionResult({ seq: itemSeq, resolutionTick: 6, outcome: 0 }));
+  assert.ok(state);
+  assert.equal(state.ok, true);
 });

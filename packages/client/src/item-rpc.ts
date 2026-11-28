@@ -30,6 +30,8 @@ export interface ItemRpcUiState {
   message: string;
 }
 
+export const ITEM_SEQ_BASE = 0x80000000;
+
 const KIND_LABEL: Record<ItemRpcKind, string> = {
   PREVIEW_REROLL: "xem tẩy",
   APPLY_REROLL: "tẩy",
@@ -52,7 +54,7 @@ export class ItemRpcController {
   }
 
   request(kind: ItemRpcKind, options: ItemRpcRequestOptions = {}): number {
-    const seq = ++this.seq;
+    const seq = ITEM_SEQ_BASE + ++this.seq;
     this.pending.set(seq, kind);
     this.socket.send(encodeItemRpc({
       type: kind,

@@ -10,7 +10,8 @@
     "test:fixtures": "node tools/qa/verify-fixtures.mjs",
     "test:rules": "node --test tests/*.test.ts",
     "db:check": "psql \"$DATABASE_URL\" -c 'select 1'",
-    "build:client": "npm run build --workspace @nhk/client"
+    "build:client": "npm run build --workspace @nhk/client",
+    "test:e2e": "npm run build:client && node --test tests/e2e/*.test.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
-    "@types/ws": "^8.18.2"
+    "@types/ws": "^8.18.2",
+    "playwright": "^1.58.0"
   }
 }
