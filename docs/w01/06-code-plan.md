@@ -1,0 +1,96 @@
+# W01 · Kế hoạch code nền tảng
+
+**Trạng thái:** đang triển khai · **Người viết:** DeepSeek V4.1 Flash · **Ngày:** 28/11/2026
+
+## 0. Mục tiêu
+
+Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng, rules là hàm thuần, server có trace combat tối thiểu, client có placeholder, CI có Postgres 16. Không cần build step.
+
+## 1. Acceptance criteria
+
+| # | Tiêu chí | Cách kiểm |
+| ---: | --- | --- |
+| 1 | `npm test` chạy fixture integrity + rule tests | output thật |
+| 2 | Damage C8 khớp 48/61/135/148 và biên 99/100/101 | `tests/rules.test.ts` |
+| 3 | Nhịp 13/19, Bài A 159/174, hitstun/TGPH | `tests/rules.test.ts` |
+| 4 | Regen t=200, +60, bình 60 tick, refresh | `tests/rules.test.ts` |
+| 5 | 5 cặp liên kết, Dòng ẩn 2, 36% | `tests/rules.test.ts` |
+| 6 | Stats clamp/caps, thể lực | `tests/rules.test.ts` |
+| 7 | Độ bền, tiến trình, giá tẩy, pity, khóa | `tests/rules.test.ts` |
+| 8 | Manifest 1.2.0, phaseFrames, chọn frame, hướng | `tests/manifest.test.ts` |
+| 9 | PCG32 cùng seed → cùng hash; Bài A/B trace | `tests/replay.test.ts` |
+| 10 | Placeholder dùng palette đã duyệt | `tests/client-placeholder.test.ts` |
+| 11 | CI GitHub Actions + Postgres 16 + schema | `.github/workflows/ci.yml`, `db/schema.sql` |
+| 12 | Clean checkout không cần cài dependency | Node 24+ chạy TS trực tiếp |
+
+## 2. Kiến trúc
+
+```
+packages/shared/src/content/      một nguồn số, configVersion content-0.1.0
+packages/shared/src/rules/        hàm thuần: damage, attack, regen, links, stats,
+                                  durability, progress, economy, lock
+packages/shared/src/contracts/    manifest schema + validate + chọn frame
+packages/shared/src/rng/          PCG32 seed 64-bit
+packages/server/src/              trace Bài A/B, replay seed
+packages/client/src/              placeholder hình học + palette
+tools/qa/verify-fixtures.mjs      kiểm JSON, hash, ruleId, byte fixture
+tests/                            node:test, không dependency
+db/schema.sql                     Postgres 16 tối thiểu
+.github/workflows/ci.yml          test + schema + smoke
+```
+
+## 3. Quyết định kỹ thuật
+
+- **Không build step**: Node 24+ strip TypeScript. Cấm enum/namespace/parameter property.
+- **Không dependency runtime**: dùng `node:test`, `node:assert`, `node:crypto`.
+- **Import tương đối có đuôi `.ts`** để Node ESM phân giải trực tiếp.
+- **Content là một object** `CONTENT` + `CONFIG_VERSION`; rules không đọc fixture.
+- **Fixture là hợp đồng**: test đọc JSON và so với rules.
+- **PCG32** dùng BigInt, seed chuỗi băm FNV-1a 64-bit nếu không phải số.
+- **DB** dùng Postgres 16; `pity_counters` theo món; `ledger_entries` append-only.
+
+## 4. Map test → fixture
+
+| Test | Fixture |
+| --- | --- |
+| `damage C8` | `damage.v0.1.json` |
+| `attack speed/Bài A` | `attack-timing.v0.2.json` |
+| `regen/potion` | `regen.v0.1.json` |
+| `links` | `links.v0.2.json` |
+| `stats` | `stats.v0.1.json` |
+| `durability` | `durability.v0.1.json` |
+| `progress` | `progress.v0.1.json` |
+| `economy` | `economy.v0.1.json`, `reroll.v0.1.json` |
+| `lock` | `lock.v0.1.json` |
+| `manifest` | `manifest.v0.1.json` |
+| `replay` | `determinism.v0.1.json` |
+
+## 5. Trạng thái
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Content + configVersion | xong |
+| Rules damage/attack/regen/links/stats/durability/progress/economy/lock | xong |
+| Manifest validator + chọn frame | xong |
+| PCG32 + replay | xong |
+| Trace Bài A/B | xong |
+| Placeholder client | xong |
+| DB schema | xong |
+| CI | xong |
+| Client render thật | W04 |
+| Ledger/RPC | W05 |
+| World tick/AI | W03 |
+
+## 6. Lệnh kiểm
+
+```bash
+npm test
+~/harness/gates/verify.sh .
+```
+
+## 7. Ghi chú phối hợp
+
+- Bên viết: DeepSeek V4.1 Flash (trực tiếp, không qua worker khác).
+- Bên verify: subagent `verifier` (Sonnet 5.5), khác họ model.
+- Gate: `~/harness/gates/verify.sh .`.
+- Nếu gate fail 2 lần hoặc chạm schema/migration, escalate L2 và dùng `verifier_strong`.

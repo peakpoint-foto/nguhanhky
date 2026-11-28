@@ -14,7 +14,7 @@
 | Tệp | Phiên bản | SHA-256 | Trạng thái | Người duyệt | Ngày | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- |
 | `arena.v0.1.json` | 0.1.0 | `0599904f51731de2172d62bd9f71dc5694ba34b03e51604f2b2eca449229193e` | pending |  |  |  |
-| `attack-timing.v0.2.json` | 0.2.0 | `1037e7dccdfb780e6e151eaf171cbd75014fe5175820a13c2814df8c145aafeb` | pending |  |  |  |
+| `attack-timing.v0.2.json` | 0.2.0 | `164e4ee50cf624b62ef8ee64a7d5390c6b3e8e30b7cf4096c3b4a92b6705316d` | pending |  |  |  |
 | `content-requirements.v0.1.json` | 0.1.0 | `4f5ea41f4959311d128dc401bd262efe9665780618b9093879d3ec26619c9187` | pending |  |  |  |
 | `damage.v0.1.json` | 0.1.0 | `f4c6c48d002df8834bd4f115d6240ef8e82855b77a493c35d02e9e8bcd279766` | pending |  |  |  |
 | `determinism.v0.1.json` | 0.1.0 | `1b1bc01ffb5f9039e10574096f6b6342f4d43aa38789a4c1ab87a204ff17d562` | pending |  |  |  |

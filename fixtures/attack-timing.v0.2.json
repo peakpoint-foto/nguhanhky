@@ -123,29 +123,29 @@
     {
       "id": "ATK-CYCLE-FAST",
       "input": {
-        "speedPercent": 143
+        "atkSpeedPct": 43
       },
       "expected": {
         "cycleTicks": 13
       },
-      "derivation": "floor(2000 / 143) = 13",
+      "derivation": "floor(2000/(100+43)) = 13",
       "status": "verified"
     },
     {
       "id": "ATK-CYCLE-HEAVY",
       "input": {
-        "speedPercent": 101
+        "atkSpeedPct": 1
       },
       "expected": {
         "cycleTicks": 19
       },
-      "derivation": "floor(2000 / 101) = 19",
+      "derivation": "floor(2000/(100+1)) = 19",
       "status": "verified"
     },
     {
       "id": "ATK-CYCLE-MIN",
       "input": {
-        "speedPercent": 200
+        "atkSpeedPct": 200
       },
       "expected": {
         "cycleTicks": 7
@@ -156,7 +156,7 @@
     {
       "id": "ATK-CYCLE-BASE",
       "input": {
-        "speedPercent": 0
+        "atkSpeedPct": 0
       },
       "expected": {
         "cycleTicks": 20

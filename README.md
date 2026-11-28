@@ -5,7 +5,7 @@ Repo thực thi Closed Alpha theo bộ bàn giao 01/02/03, đã nhập thêm Lõ
 ## Trạng thái
 
 - Tuần: **W01 — Nền tảng**
-- Cổng hiện tại: **đã duyệt tài liệu nguồn, ma trận, fixture và Q&A; chờ Bài B replay + T-ECON**
+- Cổng hiện tại: **đã duyệt tài liệu nguồn, ma trận, fixture và Q&A; đã dựng code nền W01**
 - Chưa có dòng code sản phẩm nào. Agent chỉ được viết code sau khi dev duyệt fixture và các quyết định còn mở.
 - Đã chốt: **ô = 64 WU, tile vẽ 96×48 px (1,5×)**; chỉ tile, frame nhân vật/Elite giữ cũ (D-17/Q-02/Q-02b).
 - Closed Alpha 1.0 **không có**; đang soạn đặc tả thay thế tại `docs/w01/05-alpha-1.0-gap-spec.md`.
@@ -26,7 +26,8 @@ fixtures/      Fixture số, lịch tick, wire, cổng G0, palette, manifest
 4. `docs/w01/04-qa.md` — **Q&A chốt các điểm còn mở**.
 5. `docs/w01/05-alpha-1.0-gap-spec.md` — đặc tả thay thế cho phần Alpha 1.0 bị thiếu.
 6. `docs/w01/03-open-decisions.md` — quyết định gốc và trạng thái.
-7. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
+7. `docs/w01/06-code-plan.md` — kiến trúc code và acceptance criteria.
+8. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
 
 ## Nguồn
 
@@ -38,6 +39,20 @@ fixtures/      Fixture số, lịch tick, wire, cổng G0, palette, manifest
 | `04-Thiet-Ke-Loi-v1.1.md` | Lịch sử, không dùng khi xung đột |
 | `05-Thiet-Ke-Loi-v1.3.md` | Chuẩn combat/tick/wire |
 | `06-Art-Bible-1.1.md` | Palette + 6 kiểm asset |
+
+## Chạy
+
+```bash
+npm test
+~/harness/gates/verify.sh .
+```
+
+DB thử:
+
+```bash
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nguhanhky
+psql "$DATABASE_URL" -f db/schema.sql
+```
 
 ## Quy ước
 
