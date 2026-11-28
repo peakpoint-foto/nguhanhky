@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `72d85cb` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `5d4137b` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 48
-pass 48
+tests 62
+pass 62
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 48 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 62 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
@@ -84,5 +84,12 @@ services:
 
 - Bên viết: DeepSeek V4.1 Flash.
 - Bên verify: subagent `verifier` (Sonnet 5.5), khác họ model.
-- Vòng trước: 3 MAJOR + 8 MINOR; đã sửa.
-- Vòng code: đang chạy lại trên `06a0234`.
+- Vòng 1 (docs/fixture): 1 MAJOR + 8 MINOR; đã sửa.
+- Vòng 2 (ledger): 4 MAJOR + 6 MINOR; đã sửa:
+  - Session check trước operations; phiên cũ replay → `SESSION_INVALID`.
+  - Thắng đầu chỉ cấp gói đầu; lần sau roll 50% + pity theo ô.
+  - `configVersion` đi qua claim; lỗi trả `reloadRequired` + `revision`.
+  - PCG32 khớp vector chuẩn seed 42/stream 54 (`0xa15c02b7`).
+  - Test đọc thêm `regen`, `links`, `stats`, `durability`, `progress`, `economy`, `reroll`.
+  - Pity cap 2; chặn trùng slot bag; lease/logout; `ledger_entries`; pending→bag; arena RPC.
+- Vòng 3: đang chạy lại trên `5d4137b`.
