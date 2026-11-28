@@ -34,6 +34,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 26 | Reroll giữ cân sổ ledger: grant 10/100 → 9/80, balanced | `tests/postgres-rpc.test.ts` |
 | 27 | Atlas: 5 facing, idle/run timing, validator bắt pivot sai và facing thiếu | `tests/atlas.test.ts` |
 | 28 | Gateway item RPC E2E qua WebSocket + PG: preview→apply→retry→repair→thiếu tiền→revision cũ→chưa bind | `tests/gateway-item-rpc.test.ts` |
+| 29 | Replay Bài B: timeline fixture, hitstun, seed PCG32, hash vàng; T-DMG 48/61/135/148 + 48/140/240 | `tests/tdmg-replay.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -101,6 +102,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Postgres adapter + migration | xong: `pg`, `schema_migrations`, T-OWN claim/retry/takeover trên PG18 |
 | Ledger RPC tẩy/sửa | xong: preview, apply, phí TP+coin, retry idempotent, REVISION/CONFIG/FUNDS |
 | Gateway item RPC | xong: opcode 0x05–0x08, `ITEM_RESULT` 0x18 + ACTION_RESULT, hàng đợi tuần tự, binding nhân vật |
+| Replay Bài B + T-DMG | xong: 13/10 cửa sổ, hitstun 0 lệch, hash vàng PCG32, 48/140/240 khớp fixture |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Atlas frame/pivot | xong: 5 hướng S/SW/W/NW/N, idle 2 frame 24 tick, run 4 frame 2 tick, validator |
 | Art pilot spec | xong rubric + protocol; ảnh concept chặn do credit ảnh hết |

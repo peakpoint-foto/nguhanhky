@@ -9,7 +9,7 @@
 - **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
 - **Alpha 1.0 không có**: đã lập đặc tả thay thế cho bảng EXP, max mana, pool trị số/trọng số, giá tẩy, drop table, preset cửa ải, Bài B; đã duyệt phần lớn 28/11.
 - **Đã chốt**: tile 96×48 px (1,5×), protocol 0x0201, trừ bền khi chết theo Alpha 1.2.
-- **Đã chốt thêm**: manifest 1.2.0, CI/DB/benchmark, RNG, configVersion, mã lỗi, TGPH, độ bền, lan khóa. Chỉ còn Bài B chờ replay và T-ECON chờ code.
+- **Đã chốt thêm**: manifest 1.2.0, CI/DB/benchmark, RNG, configVersion, mã lỗi, TGPH, độ bền, lan khóa. Bài B đã replay; còn T-ECON chờ code.
 
 **Đề xuất:** dùng Lõi v1.3 làm nguồn chuẩn cho combat/tick/wire; dùng Alpha 1.2 cho luật Alpha; dùng Art 1.3 cho hình ảnh; Art 1.1 chỉ nhập palette và 6 kiểm asset. Không dùng Lõi v1.1 khi xung đột.
 
@@ -36,7 +36,7 @@ Thứ tự quyền lực:
 | ---: | --- | --- | --- | --- | --- |
 | 1 | Layout từng trường wire | Lõi 1.3 | **Đã có** | §2.4, bảng opcode + entity bits | `fixtures/wire.v0.2.json` |
 | 2 | Bảy cổng G0 + ngưỡng | Lõi 1.3 | **Đã có** | §3 | `fixtures/gates.v0.1.json` |
-| 3 | Quy tắc Bài B | Gap spec §7 | **Chờ replay** | Luật đã soạn | `attack-timing` |
+| 3 | Quy tắc Bài B | Gap spec §7 | **Đã có replay** | Luật + trace | `attack-timing` |
 | 4 | Bảng EXP/pool | Gap spec §1–5 | **Đã duyệt 28/11** | Placeholder trị số | `progress`, `reroll`, `economy` |
 | 5 | Palette | Art 1.1 | **Đã có** | §2.2 | `fixtures/palette.v0.1.json` |
 | 6 | Sáu kiểm asset đầu | Art 1.1 | **Đã có** | §6.2 | `manifest.assetCi` đủ 14 |

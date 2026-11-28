@@ -122,6 +122,52 @@ export interface SeedReplay {
   hash: string;
 }
 
+export interface BaiBReplayInput extends BaiBBuildInput {
+  seed: string;
+  hitstunTicks?: number;
+}
+
+export interface BaiBReplayWindowLog {
+  windowIndex: number;
+  inputA: number;
+  inputB: number;
+  blockedByHitstun: boolean;
+}
+
+export interface BaiBReplayResult {
+  seed: string;
+  trace: BaiBResult;
+  inputLog: BaiBReplayWindowLog[];
+  inputLogHash: string;
+  delayedWindows: number;
+  hash: string;
+}
+
+export function runBaiBReplay(input: BaiBReplayInput): BaiBReplayResult {
+  const rng = new Pcg32(input.seed);
+  const hitstunTicks = input.hitstunTicks ?? 3;
+  const trace = runBaiBForBuild(input);
+  let stunnedUntil = -1;
+  let delayedWindows = 0;
+  const inputLog = trace.windows.map((window) => {
+    const inputA = rng.nextUint32();
+    const inputB = rng.nextUint32();
+    const blockedByHitstun = window.telegraphStartTick < stunnedUntil;
+    if (blockedByHitstun) delayedWindows += 1;
+    stunnedUntil = window.impactTick + hitstunTicks;
+    return { windowIndex: window.windowIndex, inputA, inputB, blockedByHitstun };
+  });
+  const inputLogHash = hashObject({ seed: input.seed, inputLog });
+  return {
+    seed: input.seed,
+    trace,
+    inputLog,
+    inputLogHash,
+    delayedWindows,
+    hash: hashObject({ traceHash: trace.hash, inputLogHash }),
+  };
+}
+
 export function runSeedReplay(seed: string, count = 16): SeedReplay {
   const rng = new Pcg32(seed);
   const values = Array.from({ length: count }, () => rng.nextUint32());

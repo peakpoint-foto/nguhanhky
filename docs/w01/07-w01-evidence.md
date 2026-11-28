@@ -124,3 +124,35 @@ services:
   - `startArenaRpc` chỉ trả DTO `{id, mode, state}`.
   - `spendLocked` từ chối giá âm/NaN/phân số.
 - Vòng 8: **PASS**, không còn BLOCKER/MAJOR. 3 MINOR đã dọn: token không phải chuỗi → `false`; secret lặp ký tự yếu bị từ chối; `traceDigest` placeholder được ghi rõ sẽ thay bằng hash trace thật ở W04/W08.
+
+## Vòng 9 · Replay Bài B + T-DMG (W04)
+
+Lệnh:
+
+```
+node --test tests/tdmg-replay.test.ts
+npm test
+~/harness/gates/verify.sh .
+```
+
+Kết quả local:
+
+```
+✔ T-DMG canonical damage fixtures match 48/61/135/148
+✔ T-DMG skill constants 48/140/240 match the attack-timing fixture
+✔ Bài B replay matches the fixture timeline and hitstun never shifts a window
+✔ Bài B replay is seed-stable and PCG32-driven
+✔ Bài B trace hash is pinned for the approved seed
+tests 5 / pass 5 / fail 0
+[gate] test PASS
+```
+
+Nguồn đối chiếu: `fixtures/damage.v0.1.json`, `fixtures/attack-timing.v0.2.json` (`baiA`, `baiB`, `skills`).
+
+- T-DMG: mọi case có `expected.damage` khớp `calcDamage`; bốn mốc canon 48/61/135/148 đúng; hằng số kỹ năng 48 (đánh thường), 140 (Trảm Phong base), 240 WU (Khinh Công tổng) khớp fixture.
+- Bài B: Nhanh 13 cửa sổ, Nặng 10; cửa sổ đầu `hit 0 / telegraph 20 / impact 30`, cửa sổ cuối Nhanh `156/176/186`, Nặng `171/191/201`; nhận 130 vs 100, còn 15 vs 45 HP; `compareBaiB = heavy`.
+- Hitstun 3 tick sau mỗi impact không đẩy cửa sổ nào (`delayedWindows = 0` cho cả hai build) → hitstun không làm lệch số đòn.
+- Replay cùng seed `bai-b-replay-alpha` cho cùng trace hash; seed khác đổi input log nhưng không đổi trace (RNG không can thiệp kết quả combat).
+- Hash vàng (PCG32 seed `bai-b-replay-alpha`):
+  - Nhanh: trace `9af0f468fc54367f0a221750aab03cf6307c4a9fe0d4824ef1c39629ebe930d8`, combined `8d31dcd07b5ff6b546b46c67198faae8a5344f4f008b2593f63d7995e03377e4`.
+  - Nặng: trace `a9f6a76d91ceab99d0ba587750e9ce5ce3639aef66618d4d8ee6b8f54c30208f`, combined `9ac76b1e1547277c1f6a5e0831050ea249eaa7433ecc7097525d825d5364a262`.

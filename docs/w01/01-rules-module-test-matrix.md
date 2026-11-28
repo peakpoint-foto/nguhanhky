@@ -60,7 +60,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-ATK-01 | Chu kỳ đánh = `floor(2000 / speedPercent)` tick; Nhanh 143% → 13, Nặng 101% → 19 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-02 | Bài A Nhanh: `ceil(600/48)=13` đòn; đòn 13 bắt đầu tick 156, active tick 159 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-03 | Bài A Nặng: `ceil(600/61)=10` đòn; đòn 10 bắt đầu tick 171, active tick 174 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
-| R-ATK-04 | Bài B: bia 600 HP, mỗi đòn mở cửa sổ phản công tại hit+20/impact+30, damage 10, hitstun 3; mục tiêu 13/10 cửa sổ, Nặng thắng | 01 §03, Gap spec §7 | `shared/rules`, `tools/qa` | T-DMG | `attack-timing` | W04 | proposed — chờ replay |
+| R-ATK-04 | Bài B: bia 600 HP, mỗi đòn mở cửa sổ phản công tại hit+20/impact+30, damage 10, hitstun 3; mục tiêu 13/10 cửa sổ, Nặng thắng | 01 §03, Gap spec §7 | `shared/rules`, `tools/qa` | T-DMG | `attack-timing` | W04 | verified — replay `tests/tdmg-replay.test.ts` |
 | R-ATK-05 | TGPH thuộc {5,10,15,20,25}; giảm hitstun `floor(TGPH/25)` tick; 25 → hitstun Elite 3→2 | 01 phụ lục C7 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-06 | Giảm thời gian Băng Sát: `ceil(base × (10000 − min(bp,8000)) / 10000)` | 01 phụ lục C8 | `shared/rules` | T-DMG | `damage` | W04 | verified |
 | R-ATK-07 | Chu kỳ chiêu Elite 60 tick; phương án 80 chỉ bật nếu replay A/B chứng minh | 01 §7 | `shared/content` | T-DMG, T-ARENA | `attack-timing` | W08 | open |
