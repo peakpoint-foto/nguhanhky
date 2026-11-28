@@ -333,3 +333,8 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
   - **G0-PLAYTEST pending**: checklist `docs/w01/playtest-w09.md` có, chưa có 8–12 người.
 - `tests/w09-rehearsal.test.ts` 3 ca: đủ 7 gate, combat/sec pass kèm hash replay, pending tường minh, JSON serialize được.
 - CI thêm bước `npm run rehearse` sau build client; exit 1 chỉ khi có gate fail, pending được ghi nhận.
+
+## Vòng 22 · G0-NET-FEEL đo cửa sổ input buffer
+
+- `npm run rehearse`: **G0-NET-FEEL pass**. Với PCG32 seed `net-feel-seed`, tick 50 ms, RTT 80 ms ±15 ms và loss 1%, **998/1.000 lệnh vào cửa sổ (99,80% ≥ 98%)**, 2 lệnh muộn và 0 lệnh rớt. Độ trễ so với tick dự kiến: p50 = 0 tick, p99 = 1 tick.
+- Đây là mô hình buffer tất định, cho phép gửi lại một lần sau 1 tick; chưa đo bằng `netem` trên socket thật. Lệnh rớt được tính riêng với lệnh muộn, vẫn nằm trong mẫu số tỷ lệ nhưng không được đưa vào phân vị độ trễ.

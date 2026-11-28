@@ -49,6 +49,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 41 | Inventory edges: nhiều claim, lỗi claim/drop, summary rỗng, E2E lỗi attempts | `tests/client-inventory.test.ts` |
 | 42 | W09 flow: arena→claim→inventory, fixture WON, ledger 50 coin, pity rỗng | `tests/arena-flow.test.ts` |
 | 43 | W09 rehearsal: 7 gate record, combat/sec pass, pending rõ, JSON | `tests/w09-rehearsal.test.ts` |
+| 44 | NET-FEEL: deterministic buffer, ratio, hash | tests/net-input-buffer.test.ts |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -125,7 +126,8 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Arena lifecycle PG | xong: one RUNNING, finish một lần, claim cùng transaction, replay/abandon |
 | Inventory/quest UI | xong: panel I/C/D/Q, API PG inventory/claim/drop/quest, browser E2E |
 | W09 flow | xong: arena RUNNING → WON → claim → bag, đối chiếu fixture + ledger |
-| W09 rehearsal | xong harness 7 cổng: 3 pass, 4 pending có lý do; record JSON + CI |
+| W09 rehearsal | xong harness 7 cổng: 4 pass, 3 pending có lý do; record JSON + CI |
+| NET-FEEL model | xong: 1000 lệnh, RTT 80±15ms, loss 1%, PCG32, ratio ≥98% |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |
 | Browser E2E | xong: Chromium + gateway + PG thật, R/T/Y/U, assert DB sau tẩy/sửa |

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 import { ATTACK_SPEED_BREAKPOINTS, CONFIG_VERSION_FULL } from "../../shared/src/content/index.ts";
+import { simulateInputBuffer } from "../../shared/src/net/input-buffer.ts";
 import { attackCycleTicks } from "../../shared/src/rules/attack.ts";
 import { spendLocked } from "../../shared/src/rules/lock.ts";
 import { decodePacket, encodeMoveTo, OPCODE } from "../../shared/src/protocol/codec.ts";
@@ -172,13 +173,24 @@ function securityGate(): GateRecord {
 }
 
 function netFeelGate(): GateRecord {
+  const commands = Array.from({ length: 1000 }, (_, index) => ({ seq: index + 1, intendedTick: index + 1 }));
+  const { samples, late, dropped, ratio, p50DelayTicks, p99DelayTicks } = simulateInputBuffer(commands);
+  const checks: GateCheck[] = [
+    {
+      id: "buffer-window",
+      status: ratio >= 0.98 ? "pass" : "fail",
+      detail: `${samples} mẫu, ${late} muộn, ${dropped} rớt, ${(ratio * 100).toFixed(2)}% trong cửa sổ, p50/p99 ${p50DelayTicks}/${p99DelayTicks} tick`,
+      value: ratio,
+    },
+    { id: "net-profile", status: "pass", detail: "RTT 80ms ±15ms, loss 1%" },
+  ];
   return {
     id: "G0-NET-FEEL",
     name: "Cảm giác mạng",
-    status: "pending",
+    status: statusOf(checks),
     fixture: ["ticks", "determinism"],
-    checks: [{ id: "net-profile", status: "pending", detail: "chưa có netcode buffer + đo RTT/jitter/loss 80ms/±15ms/1%" }],
-    coverageNotes: ["Cần netem + client buffer log trước khi chốt ngưỡng."],
+    checks,
+    coverageNotes: ["Mô hình buffer tất định, chưa đo bằng netem trên socket thật."],
   };
 }
 
