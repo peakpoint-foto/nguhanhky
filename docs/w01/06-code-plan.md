@@ -47,6 +47,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 39 | Inventory E2E: I/C/D/Q với PG thật, item vào bag, quest completed, pity reset | `tests/e2e/browser-inventory.test.ts` |
 | 40 | Arena scenarios PG: first-win-once, pity win sau, claim sống qua abandon sweep | `tests/postgres-arena.test.ts` |
 | 41 | Inventory edges: nhiều claim, lỗi claim/drop, summary rỗng, E2E lỗi attempts | `tests/client-inventory.test.ts` |
+| 42 | W09 flow: arena→claim→inventory, fixture WON, ledger 50 coin, pity rỗng | `tests/arena-flow.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -122,6 +123,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Drop pipeline PG | xong: attempt→claim→inventory, replay idempotent, full bag pending, quest_progress |
 | Arena lifecycle PG | xong: one RUNNING, finish một lần, claim cùng transaction, replay/abandon |
 | Inventory/quest UI | xong: panel I/C/D/Q, API PG inventory/claim/drop/quest, browser E2E |
+| W09 flow | xong: arena RUNNING → WON → claim → bag, đối chiếu fixture + ledger |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |
 | Browser E2E | xong: Chromium + gateway + PG thật, R/T/Y/U, assert DB sau tẩy/sửa |

@@ -160,8 +160,8 @@ test("finish checks ownership and abandonRunning clears orphans", { skip: !enabl
     assert.equal(denied.error, "RUN_NOT_OWNED");
 
     const orphan = await arena.start({ characterId: thief.character.id, mode: "reward" });
-    const abandoned = await arena.abandonRunning();
-    assert.ok(abandoned >= 2);
+    const abandoned = (await arena.abandonRunning(owner.character.id)) + (await arena.abandonRunning(thief.character.id));
+    assert.equal(abandoned, 2);
     const ownerRun = await arena.findRun(started.run!.id);
     const orphanRun = await arena.findRun(orphan.run!.id);
     assert.equal(ownerRun?.state, "ABANDONED");
@@ -251,7 +251,7 @@ test("adjudicated win keeps its claim through an abandon sweep", { skip: !enable
     const finished = await arena.finish({ characterId: character.id, runId: started.run!.id, outcome: "WON", requestId: "win-before-abandon" });
     assert.ok(finished.result?.claimId);
 
-    await arena.abandonRunning();
+    await arena.abandonRunning(character.id);
     const run = await arena.findRun(started.run!.id);
     assert.equal(run?.state, "WON");
     assert.equal(await claimCount(pool, character.id), 1);

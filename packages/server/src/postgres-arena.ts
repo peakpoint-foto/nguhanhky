@@ -151,10 +151,13 @@ export class PostgresArena {
     }
   }
 
-  async abandonRunning(): Promise<number> {
-    const result = await this.pool.query(
-      "update arena_runs set state='ABANDONED', ended_at=now() where state='RUNNING'",
-    );
+  async abandonRunning(characterId?: string): Promise<number> {
+    const result = characterId
+      ? await this.pool.query(
+        "update arena_runs set state='ABANDONED', ended_at=now() where state='RUNNING' and character_id=$1",
+        [characterId],
+      )
+      : await this.pool.query("update arena_runs set state='ABANDONED', ended_at=now() where state='RUNNING'");
     return result.rowCount ?? 0;
   }
 

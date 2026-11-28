@@ -310,3 +310,12 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
   - WON đã phân xử vẫn giữ claim qua `abandonRunning`; claim sau đó đặt được vào bag.
 - `tests/client-inventory.test.ts` thêm 3 ca (tổng 8): claimAll nhiều claim tăng revision từng lần, lỗi claim/drop nổi lên đúng, summary rỗng vẫn đọc được.
 - `tests/e2e/browser-inventory.test.ts`: thêm nhánh lỗi — đặt `attempts=3`, bấm D → panel hiện `ITEM_ATTEMPTS_EXHAUSTED`, không tạo thêm item.
+
+## Vòng 20 · W09 end-to-end arena → claim → inventory
+
+- `tests/arena-flow.test.ts` chạy một lượt đầy đủ trên PG18 + HTTP inventory:
+  - Fixture `ARENA-WON-REWARD`: start RUNNING (chưa ended_at) → finish WON → run WON có ended_at.
+  - Claim trong transaction: status `pending`, 50 coin, 1 item; inventory đọc được claim, bag 0, pending 1, first win true, pity rỗng.
+  - `POST /api/claim` → placed 1, pending 0, coins 50; inventory sau claim: bag 1 slot 0, pending 0, claim 0, coin 50, TP 0.
+  - Ledger tổng `coin_locked = 50`, các asset khác 0; reward_claim chuyển `claimed`; first_arena_win true.
+- Scoped `abandonRunning(characterId?)`; test cũ đổi sang scope theo nhân vật để tránh race giữa các file test chạy song song.
