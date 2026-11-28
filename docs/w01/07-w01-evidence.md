@@ -194,3 +194,15 @@ Lỗi thật bắt được khi làm E2E:
 - Phím item bị guard `snapshot/selfId` chặn → đã tách xử lý phím item ra trước guard.
 - `seq` item RPC trùng không gian với cast/move → cấp namespace `0x80000000`, thêm test chống nhầm `ACTION_RESULT`.
 - Thiếu tín hiệu socket mở cho E2E → `body[data-ws]`.
+
+## Vòng 12 · T-ECON trên ledger/Postgres (W05)
+
+- `tests/econ.test.ts` đối chiếu `fixtures/economy.v0.1.json` + `fixtures/reroll.v0.1.json`:
+  - Giá tẩy: 1→1 TP/20 coin, 15/16→8 TP/160 coin, clamp 999; đơn điệu không âm.
+  - Tuyến hướng dẫn: thắng đầu 1 TP + 50 coin đủ phí tẩy lượt 1, dư 0 TP/30 coin; loot 1,75 lần thử/món, 4/7 món/lần; pity sau 2 trượt.
+- Postgres + ledger thật:
+  - Tẩy 2 lượt: chỉ trừ đúng giá từng lượt; gửi lại cùng `requestId` không tạo entry, không trừ lần hai.
+  - `REVISION_MISMATCH` và `NOT_ENOUGH_FUNDS` không đổi số dư/ledger.
+  - Sửa miễn phí trước thắng đầu không tạo entry; sửa sau thắng trừ 60 coin đúng một entry.
+  - `reconcile` cân: TP 8, coin 90, mọi số dư ≥ 0.
+  - Hash vàng ledger `0aad8620…22a2113`; hash vàng số dư `d8d8c07a…4925186d`.
