@@ -225,7 +225,7 @@ W01 ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng k
 
 | Hạng mục W01 | Luật liên quan | Trạng thái fixture |
 | --- | --- | --- |
-| Nhập nguồn, ghi phiên bản/vị trí | — | Đã lập sổ; 3 tài liệu gốc còn thiếu |
+| Nhập nguồn, ghi phiên bản/vị trí | — | Đã nhập Lõi v1.1, Lõi v1.3, Art 1.1; còn Closed Alpha 1.0 |
 | Ma trận luật → module → test | tất cả | Bản này |
 | Fixture số và lịch tick | T-DMG, T-REGEN, T-EXP, T-TICK, T-DUR, T-LINK, T-REROLL, T-LOCK, T-ARENA, T-ECON | Bộ `fixtures/` v0.1 |
 | `configVersion` | R-CONTENT-01/02 | Đề xuất, chờ duyệt |
@@ -236,3 +236,74 @@ W01 ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng k
 | Replay cùng seed | T-REPLAY | Hợp đồng đã có, hash chờ code |
 | Placeholder | R-ART-01 | Checklist, chưa dựng |
 | Art: checklist nguồn + khung 5 hướng | R-ART-10, R-MAN-05 | Checklist, chưa dựng |
+
+## 15. Bổ sung sau khi nhập Lõi v1.3 và Art 1.1
+
+Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-1.1.md`. Lõi v1.1 chỉ để tham khảo lịch sử, không dùng số khi xung đột.
+
+### 15.1 Quyết định/điểm đã giải quyết
+
+| Mã | Trước | Nay | Nguồn |
+| --- | --- | --- | --- |
+| D-07 | 96 WU vs 120 WU mơ hồ | 96 WU là bán kính cung đánh thường; 120 WU = 96 + bán kính quái 24 | Lõi 1.3 §2.2, §2.1 |
+| D-08 | Thiếu 3/7 cổng G0 | Đủ 7 cổng và ngưỡng: COMBAT-DET, SEC-AUTH, NET-FEEL, PERF-SVR, PERF-CLI, ART-SHADER, PLAYTEST | Lõi 1.3 §3 |
+| D-10 | Thiếu định nghĩa Dòng ẩn 2 | Điều kiện: Hộ Tâm Kính ở Cặp 2 hợp lệ và đồng Hành gốc với nhân vật; trị số vẫn thiếu | Lõi 1.3 §1.1 |
+| D-11 | Thiếu bảng cặp | Đủ 5 cặp: 1 Hỏa, 2 Thổ, 3 Kim, 4 Thủy, 5 Mộc; mỗi cặp nhận từ cặp trước | Lõi 1.3 §1.1 |
+| D-20 | Chưa biết có cần 0x0201 | Snapshot chỉ có `phaseTicksLeft`, thiếu start/duration → cần 0x0201 | Lõi 1.3 §2.4, Art 1.3 §02 |
+| Palette | Thiếu bảng hex | Đủ 3 tầng, 51 token, màu Hành, telegraph, UI | Art 1.1 §2 |
+| 6 kiểm asset | Thiếu 1–6 | Đủ 14 tiêu chí CI | Art 1.1 §6.2 |
+| D-17 | Ô/WU mâu thuẫn | Dev chốt ô = 64 WU, tile 90×45 px; còn xung đột với hệ chiếu gốc, xem Q&A | Quyết định dev 28/11 |
+
+### 15.2 Luật bổ sung
+
+| ID | Luật | Nguồn | Module | Test | Fixture | Tuần | TT |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R-TICK-10 | Map 64×64 ô, mỗi ô 64 WU, tọa độ 0..4095; cờ BLOCKED/SAFE_ZONE/MOB_ZONE/LOW_OBS; LOW_OBS chặn đi bộ và Khinh Công, cho đạn tầm xa đi qua | Lõi 1.3 §2.1 | `server/world` | T-TICK | `ticks` | W03 | verified |
+| R-TICK-11 | Player radius 20 WU, mob 24 WU; thực thể đi xuyên nhau; va chạm cứng chỉ với BLOCKED/LOW_OBS/biên; trượt theo từng trục | Lõi 1.3 §2.1 | `server/world` | T-TICK | `ticks` | W03 | verified |
+| R-TICK-12 | Đi bộ 11 WU/tick; Băng Sát −35% tốc; thể lực thang ×10 max 1000, +15/tick, khi Băng Sát luân phiên +7/+8 | Lõi 1.3 §2.1, §2.2 | `shared/rules` | T-TICK | `ticks`, `stats` | W03 | verified |
+| R-TICK-13 | Spatial grid 256 WU; AOI 768 WU; mở rộng truy vấn cung theo bán kính collider mục tiêu 24 WU | Lõi 1.3 §2.3 | `server/world` | T-TICK | `ticks` | W03 | verified |
+| R-TICK-14 | Buffer 3 tick; tối đa 25 message/giây/socket; giữ 32 lệnh; hiệu chỉnh <2 WU bỏ, 2–48 WU mượt 100 ms, >48 WU snap; nội suy 100 ms | Lõi 1.3 §2.4 | `client/ui`, `server/rpc` | T-TICK, T-WIRE | `ticks`, `wire` | W04 | verified |
+| R-ATK-08 | Đánh thường: windup 3, active 1, recovery = chu kỳ − 4; cung 96 WU/60°, 45 sát thương, 4 hitstun | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-09 | Trảm Phong: windup 10, active 2, recovery 4; cung 180 WU/45°, 140 sát thương, 6 hitstun, Băng Sát 60 tick, 25 mana, cooldown 80 | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-10 | Khinh Công: active 5, mỗi bước ≤48 WU, recovery 1, tổng 240 WU, 40 thể lực, cooldown 30, không i-frame | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-11 | Tốc đánh 0–200%; chu kỳ `max(7, floor(2000/(100+pct)))`; 14 mốc 0..151 → 20..7 tick | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-12 | Hitstun khóa đi bộ/cast/dash, ngắt windup và dash, xóa buffer; đòn đã phát giữ hiệu lực; nhiều hitstun/Băng Sát lấy hạn xa nhất | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-13 | Một mục tiêu tối đa một cú trúng mỗi lần thi triển; bỏ cặp đánh nếu một bên ở ô an toàn; tâm/hướng khóa lúc windup | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-ATK-14 | Chỉ tiêu tài nguyên và bắt đầu cooldown ở tick thực thi; lệnh bị từ chối/hết hạn giữ tài nguyên; chiêu đã bắt đầu bị ngắt giữ phí và cooldown | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
+| R-STAT-01 | Chỉ số dùng `clamp((Base+ΣFlat)×(1+ΣPct), Min, Max)`; trần kháng 75% (âm −50%), tốc đánh 0–200%, giảm thời gian hiệu ứng 80% | Lõi 1.3 §1.1 | `shared/rules` | T-DMG | `stats` | W05 | verified |
+| R-STAT-02 | Thể lực thang ×10, max 1000, +15/tick, Băng Sát +7/+8, chặn trần sau mỗi tick | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `stats`, `ticks` | W04 | verified |
+| R-AFFIX-01 | 4 dòng hiện theo ô; không trùng loại trên cùng món; danh sách loại theo ô | Lõi 1.3 §1.2 | `shared/content` | T-REROLL | `stats` | W05 | verified |
+| R-AFFIX-02 | 2 dòng ẩn theo Hành món; 5 Bậc cấp 10/30/50/70/90; phân giải 1/3/8/20/50 Tinh Phách | Lõi 1.3 §1.2 | `shared/content` | T-REROLL, T-ECON | `stats` | W05 | verified |
+| R-GATE-01 | Bảy cổng G0 với kịch bản/ngưỡng: COMBAT-DET, SEC-AUTH, NET-FEEL, PERF-SVR, PERF-CLI, ART-SHADER, PLAYTEST | Lõi 1.3 §3 | `tools/qa` | T-PERF, T-REPLAY | `gates` | W06 | verified |
+| R-GATE-02 | Hồ sơ mạng 80 ms RTT, jitter ±15 ms, mất gói 1%; đo cả mạng sạch; đạt cả 7 cổng trên cùng build | Lõi 1.3 §3 | `tools/qa` | T-PERF, T-REPLAY | `gates` | W06 | verified |
+| R-ART-11 | Sáu tiêu chí asset 1–6: manifest, đồng bộ atlas, alpha nhị phân, normal hợp lệ, tải lạnh <4 MB, giấy phép | Art 1.1 §6.2 | `tools/qa` | T-ART-CI | `manifest` | W01 | verified |
+| R-ART-12 | Palette 3 tầng, 51 token hex; màu Hành, telegraph, UI, LOW_OBS/BLOCKED | Art 1.1 §2 | `client/ui` | T-ART-CI | `palette` | W01 | verified |
+
+### 15.3 Cập nhật trạng thái dòng cũ
+
+| ID | Trạng thái mới | Ghi chú |
+| --- | --- | --- |
+| R-TICK-04 | verified | 96 WU cung + 24 WU collider quái = 120 WU; Elite 172 WU |
+| R-TICK-05 | verified | LOW_OBS chặn đi bộ và Khinh Công, cho đạn tầm xa |
+| R-ATK-01 | verified | 14 mốc tốc đánh; công thức `max(7, floor(2000/(100+pct)))` |
+| R-ATK-05 | verified | Hitstun gốc: đánh thường 4, Trảm 6; TGPH `max(1, base − floor(RR/25))` |
+| R-LINK-05 | partial | Điều kiện Dòng ẩn 2 đã rõ; trị số còn thiếu |
+| R-LINK-06 | partial | Bảng 5 cặp đã rõ; trị số/cộng dồn còn thiếu |
+| R-WIRE-02 | verified | Đủ offset/type/size từng gói; byte fixture trong `wire` |
+| R-WIRE-04 | required | Cần 0x0201 vì snapshot thiếu `phaseStartTick`/`phaseDurationTicks` |
+| R-ART-07 | verified | Đủ 14 tiêu chí CI (6 gốc + 8 mới) |
+| R-ART-08 | verified | Palette đã nhập |
+| R-DUR-02 | verified | Alpha 1.2 thắng: không trừ bền khi chết; Lõi 1.3 −10% bị hoãn |
+| R-REROLL-06 | partial | Biết giá tăng lũy tiến và chạm trần ở lần 15; chưa có bảng giá |
+| R-EXP-06 | blocked | Có 5 Bậc và phân giải; vẫn thiếu bảng EXP theo cấp/max mana |
+
+### 15.4 Tổng hợp lại
+
+| Hạng mục | Trước | Sau |
+| --- | ---: | ---: |
+| Luật trong ma trận | 113 | 133 |
+| Nguồn gốc đã nhập | 3 | 5 (thêm Lõi 1.1, Lõi 1.3, Art 1.1; còn Alpha 1.0) |
+| Cổng G0 có ngưỡng | 4 tên, rời rạc | 7/7 |
+| Kích thước gói wire có layout | 0/6 | 6/6 + 4 gói C2S + snapshot |
+| Tiêu chí asset CI | 8/14 | 14/14 |
+| Palette | 0 token | 51 token |

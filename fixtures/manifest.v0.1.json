@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-MAN-01", "R-MAN-02", "R-MAN-03", "R-MAN-04", "R-MAN-05", "R-ART-01", "R-ART-02", "R-ART-03", "R-ART-04", "R-ART-05", "R-ART-06", "R-ART-07", "R-ART-08", "R-ART-09", "R-ART-10"],
+  "ruleIds": ["R-MAN-01", "R-MAN-02", "R-MAN-03", "R-MAN-04", "R-MAN-05", "R-ART-01", "R-ART-02", "R-ART-03", "R-ART-04", "R-ART-05", "R-ART-06", "R-ART-07", "R-ART-08", "R-ART-09", "R-ART-10", "R-ART-11"],
   "sources": [
     { "doc": "02-Art-Bible-1.3", "section": "02", "quote": "clock dùng ticksPerFrame. phase dùng danh sách chỉ số frame cục bộ cho mỗi pha server thực sự phát." },
     { "doc": "02-Art-Bible-1.3", "section": "phụ lục 3.4", "quote": "frames[min(k − 1, floor(t × k / L))] với L = số tick của pha, t = số tick đã qua, k = số frame của pha." }
@@ -11,7 +11,7 @@
   "schema": {
     "schemaVersion": "1.2.0",
     "decision": "D-01",
-    "note": "02 §02 ghi 'Manifest hoạt ảnh 1.2.0'; phụ lục 3.4 ghi '1.1.0'. Đề xuất dùng 1.2.0; chờ dev chốt.",
+    "note": "Ba giá trị xuất hiện: 1.0.0 (Art 1.1), 1.1.0 (Art 1.3 phụ lục), 1.2.0 (Art 1.3 §02). Đề xuất 1.2.0 cho manifest mới; chờ dev chốt.",
     "animation": {
       "required": ["drive"],
       "driveValues": ["clock", "phase"],
@@ -135,18 +135,46 @@
     "screenY": "(wx + wy) * 0.3536 - z * 0.6124",
     "wuPerPxX": 0.7071,
     "wuPerPxZ": 0.6124,
+    "coreProjection": {
+      "screenX": "(wx - wy) / 2",
+      "screenY": "(wx + wy) / 4",
+      "source": "Lõi v1.3 §2.1 và Art 1.1 §1.2",
+      "note": "Hai tài liệu gốc dùng hệ này, tức 64 WU = 64×32 px."
+    },
+    "worldCellWu": 64,
+    "tilePxChosen": [90, 45],
+    "tilePxCore": [64, 32],
     "pivot": { "64": { "x": 32, "y": 52 }, "96": { "x": 48, "y": 76 } },
     "collider": {
       "player": { "wu": 20, "footEllipsePx": [28, 14] },
       "monster": { "wu": 24, "footEllipsePx": [34, 17] },
-      "shape": "square footprint projected to ellipse; collision shape cần chốt (D-17)"
+      "shape": "hình vuông footprint chiếu thành ellipse; hình dạng va chạm chốt là AABB vuông (D-17)"
     },
     "bodyHeight": { "px": [36, 40], "wu": [58.8, 65.3] },
-    "scaleMismatch": {
-      "status": "open",
-      "decision": "D-17",
-      "detail": "Tile 64×32 px tương ứng ô ~45,25 WU theo hệ số trên, nhưng thân người 59–65 WU lại 'khoảng một ô'. Cần chốt ô = 64 WU hay 45,25 WU."
+    "decision": {
+      "id": "D-17",
+      "status": "derived",
+      "chosen": "ô = 64 WU, tile vẽ 90×45 px",
+      "consequence": "Ô 64 WU dưới hệ 0,7071/0,3536 rộng 90,5 px và cao 45,25 px. Tile 90×45 để mép lẻ 0,5 px; cần chốt có chấp nhận hay dùng 96×48 px (1,5× nguyên) / 64×32 px (hệ Lõi).",
+      "sourceConflict": "Lõi v1.3 và Art 1.1 nói 64×32; Art 1.3 nói 90,5×45,25."
     }
+  },
+  "frameSizes": [
+    { "asset": "character", "framePx": [64, 64], "pivot": [32, 52], "source": "Art 1.1 §3.1" },
+    { "asset": "monster", "framePx": [64, 64], "pivot": [32, 52], "source": "Art 1.1 §3.1" },
+    { "asset": "elite", "framePx": [96, 96], "pivot": [48, 76], "source": "Art 1.1 §3.1" },
+    { "asset": "npcBlacksmith", "framePx": [64, 64], "pivot": [32, 52], "source": "Art 1.1 §3.1" },
+    { "asset": "vfxSword", "framePx": [96, 96], "pivot": [48, 68], "source": "Art 1.1 §3.1" },
+    { "asset": "tile", "framePx": [90, 45], "pivot": [45, 22], "source": "D-17; Art 1.1 nói 64×32", "status": "derived" },
+    { "asset": "prop", "framePx": [64, 64], "pivot": [32, 48], "source": "Art 1.1 §3.1; hoặc 64×96 với pivot (32, H-16)" },
+    { "asset": "icon", "framePx": [32, 32], "pivot": [0, 0], "source": "Art 1.1 §3.1" }
+  ],
+  "supersededAnimationTable": {
+    "source": "Art 1.1 §3.2",
+    "framesPerDirection": 29,
+    "states": ["idle 4", "run 6", "attack_basic 4", "cast_windup 4", "cast_active 2", "hitstun 2", "dash 3", "dead 4"],
+    "rule": "Không dùng bảng này để sản xuất. Art 1.3 §02 rút còn 16 frame/hướng và gộp cast_windup + cast_active thành cast. Chỉ giữ frame size và pivot.",
+    "status": "superseded"
   },
   "artScale": {
     "formula": "max(2, round(2 * DPR))",
@@ -216,26 +244,35 @@
   },
   "assetCi": {
     "existing": [
-      { "id": 7, "criterion": "Khung chuẩn: chân trong ellipse pivot, đỉnh đầu 36–40 px", "threshold": "lệch ≤ 1 px; chiều cao cùng hướng lệch ≤ 2 px" },
-      { "id": 8, "criterion": "Chân chạm đất trong idle và run", "threshold": "hàng pixel đặc thấp nhất trong pivotY ± 2" },
-      { "id": 9, "criterion": "Mask normal trùng mask alpha diffuse; normal không lượng tử theo palette", "threshold": "0 pixel lệch" },
-      { "id": 10, "criterion": "Mọi hoạt ảnh phase đủ phaseFrames cho pha định nghĩa kỹ năng dùng", "threshold": "0 thiếu" },
-      { "id": 11, "criterion": "Font đủ 134 chữ cái có dấu (67 thường + 67 hoa), dấu chồng không chạm dòng trên", "threshold": "0 ký tự thiếu" },
-      { "id": 12, "criterion": "Tương phản viền telegraph trên nền 8 đèn", "threshold": "≥ 3:1 mọi khu; có ảnh giả lập mù màu" },
-      { "id": 13, "criterion": "Dung lượng tách tải lạnh/tải nền theo manifest", "threshold": "< 4 MB, cảnh báo > 2,5 MB" },
-      { "id": 14, "criterion": "Mỗi file asset có dòng nguồn trong ASSETS_LICENSE.md", "threshold": "0 file thiếu" }
+      { "id": 1, "criterion": "Hợp lệ manifest: schemaVersion, normalPolarity, frameWidth/Height, pivotX/Y là số nguyên", "threshold": "0 lỗi", "source": "Art 1.1 §6.2" },
+      { "id": 2, "criterion": "Đồng bộ atlas: diffuse và normal cùng kích thước; frameIndices không vượt số ô", "threshold": "khớp tuyệt đối", "source": "Art 1.1 §6.2" },
+      { "id": 3, "criterion": "Alpha nhị phân trên diffuse nhân vật/quái/props/tiles", "threshold": "0 pixel bán trong suốt", "source": "Art 1.1 §6.2" },
+      { "id": 4, "criterion": "Normal hợp lệ: vector giải mã dài [0.90, 1.10], Z > 0", "threshold": "100% pixel đặc", "source": "Art 1.1 §6.2" },
+      { "id": 5, "criterion": "Ngân sách tải lạnh: JS + Map + asset bắt buộc", "threshold": "< 4 MB", "source": "Art 1.1 §6.2" },
+      { "id": 6, "criterion": "Tuân thủ IP: mỗi thư mục asset mới có dòng nguồn trong ASSETS_LICENSE.md", "threshold": "0 thiếu", "source": "Art 1.1 §6.2" },
+      { "id": 7, "criterion": "Khung chuẩn: chân trong ellipse pivot, đỉnh đầu 36–40 px", "threshold": "lệch ≤ 1 px; chiều cao cùng hướng lệch ≤ 2 px", "source": "Art 1.3 §7" },
+      { "id": 8, "criterion": "Chân chạm đất trong idle và run", "threshold": "hàng pixel đặc thấp nhất trong pivotY ± 2", "source": "Art 1.3 §7" },
+      { "id": 9, "criterion": "Mask normal trùng mask alpha diffuse; normal không lượng tử theo palette", "threshold": "0 pixel lệch", "source": "Art 1.3 §7" },
+      { "id": 10, "criterion": "Mọi hoạt ảnh phase đủ phaseFrames cho pha định nghĩa kỹ năng dùng", "threshold": "0 thiếu", "source": "Art 1.3 §7" },
+      { "id": 11, "criterion": "Font đủ 134 chữ cái có dấu (67 thường + 67 hoa), dấu chồng không chạm dòng trên", "threshold": "0 ký tự thiếu", "source": "Art 1.3 §7" },
+      { "id": 12, "criterion": "Tương phản viền telegraph trên nền 8 đèn", "threshold": "≥ 3:1 mọi khu; có ảnh giả lập mù màu", "source": "Art 1.3 §7" },
+      { "id": 13, "criterion": "Dung lượng tách tải lạnh/tải nền theo manifest", "threshold": "< 4 MB, cảnh báo > 2,5 MB", "source": "Art 1.3 §7" },
+      { "id": 14, "criterion": "Mỗi file asset có dòng nguồn trong ASSETS_LICENSE.md", "threshold": "0 file thiếu", "source": "Art 1.3 §7" }
     ],
-    "missing": {
+    "inheritanceNote": {
       "ids": [1, 2, 3, 4, 5, 6],
-      "status": "blocked",
-      "source": "Art Bible 1.1",
-      "note": "02 §07 nói 'giữ nguyên 6 tiêu chí pnpm qa:assets của bản 1.1' nhưng không chép nội dung."
+      "source": "Art Bible 1.1 §6.2",
+      "note": "Đã nhập đủ 6 tiêu chí gốc. Tiêu chí 1 phải kiểm schemaVersion đã chốt (đề xuất 1.2.0), không phải 1.0.0 của Art 1.1.",
+      "status": "verified"
     }
   },
   "palette": {
-    "status": "blocked",
-    "needed": ["ba tầng tương phản", "bảng hex", "màu LOW_OBS/BLOCKED", "3 màu lưỡi kiếm tập"],
-    "source": "Art Bible 1.1"
+    "status": "verified",
+    "fixture": "palette.v0.1.json",
+    "tiers": 3,
+    "tokens": 51,
+    "source": "Art Bible 1.1 §2",
+    "note": "Đã nhập bảng hex; cần chốt 3 màu lưỡi Kiếm tập (#7a6a58, #8b95a5) và màu LOW_OBS/BLOCKED."
   },
   "font": {
     "status": "open",

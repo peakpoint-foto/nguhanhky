@@ -46,6 +46,14 @@ pnpm test:fixtures      # chạy toàn bộ fixture
 pnpm replay --seed ...  # chạy lại cùng seed, so hash
 ```
 
+## Tệp hiện có
+
+- `damage`, `attack-timing`, `ticks`, `regen`, `progress`: số học, nhịp, thời gian.
+- `links`, `stats`, `durability`, `reroll`, `lock`: trang bị và Thợ rèn.
+- `arena`, `ledger`, `economy`: sở hữu, cửa ải, kinh tế.
+- `wire` (v0.2), `gates`, `manifest`, `palette`: giao thức, 7 cổng G0, hoạt ảnh, màu.
+- `determinism`, `content-requirements`: replay và danh mục content.
+
 ## Duyệt
 
 Ghi vào `APPROVALS.md`: tệp, phiên bản, SHA-256, người duyệt, ngày, ghi chú. CI so hash và chặn PR sửa tệp đã duyệt nếu thiếu nhãn.

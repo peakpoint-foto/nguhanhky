@@ -1,0 +1,168 @@
+{
+  "fixtureSet": "links",
+  "version": "0.2.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-LINK-01", "R-LINK-02", "R-LINK-03", "R-LINK-04", "R-LINK-05", "R-LINK-06", "R-LINK-07", "R-LINK-08"],
+  "sources": [
+    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "1.1", "quote": "Vòng ngoài: 10 món … 5 cặp chạy theo vòng Mộc → Hỏa → Thổ → Kim → Thủy → Mộc. … Cặp 1: Áo + Dây chuyền — nhận kích từ Cặp 5. …" },
+    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "1.1", "quote": "Trung Cung: … kích ẩn Dòng ẩn 1 khi đồng Hành với nhân vật hoặc được Hành gốc của nhân vật sinh ra, và kích ẩn Dòng ẩn 2 khi Hộ Tâm Kính ở Cặp 2 đang hợp lệ và đồng Hành gốc với nhân vật." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C4", "quote": "Tooltip Áo: 'Cần Thắt lưng hoặc Nhẫn dưới Hành Mộc — mở ở mốc sau'." }
+  ],
+  "elements": {
+    "order": ["Mộc", "Hỏa", "Thổ", "Kim", "Thủy"],
+    "generates": { "Mộc": "Hỏa", "Hỏa": "Thổ", "Thổ": "Kim", "Kim": "Thủy", "Thủy": "Mộc" },
+    "status": "verified"
+  },
+  "pairs": [
+    { "pair": 1, "slots": ["armor", "amulet"], "canonicalElement": "Hỏa", "receivesFromPair": 5, "requiredSourceElement": "Mộc" },
+    { "pair": 2, "slots": ["helm", "heart_mirror"], "canonicalElement": "Thổ", "receivesFromPair": 1, "requiredSourceElement": "Hỏa" },
+    { "pair": 3, "slots": ["boots", "ring_top"], "canonicalElement": "Kim", "receivesFromPair": 2, "requiredSourceElement": "Thổ" },
+    { "pair": 4, "slots": ["bracer", "pendant"], "canonicalElement": "Thủy", "receivesFromPair": 3, "requiredSourceElement": "Kim" },
+    { "pair": 5, "slots": ["belt", "ring_bottom"], "canonicalElement": "Mộc", "receivesFromPair": 4, "requiredSourceElement": "Thủy" }
+  ],
+  "pairDerivation": {
+    "chain": "Mộc → Hỏa → Thổ → Kim → Thủy → Mộc",
+    "evidence": [
+      "Cặp 1 nhận từ Cặp 5; Cặp 5 = Mộc ⇒ Cặp 1 = Hỏa",
+      "Áo Hỏa → Mũ Thổ khớp Cặp 1 Hỏa, Cặp 2 Thổ",
+      "Tooltip C4 cần Thắt lưng/Nhẫn dưới Hành Mộc khớp Cặp 5 = Mộc"
+    ],
+    "status": "derived"
+  },
+  "functional": {
+    "rule": "isFunctional = đúng ô + đủ cấp yêu cầu + độ bền > 0",
+    "consequences": [
+      "Bền 0 mất toàn bộ chỉ số",
+      "Bền 0 mất tư cách kích hoạt cặp sau",
+      "Sửa xong khôi phục"
+    ],
+    "status": "verified"
+  },
+  "activation": {
+    "rule": "Với cặp đích P, đếm món hợp lệ ở cặp trước có Hành = requiredSourceElement. ≥1 mở Dòng ẩn 1; đủ 2 mở Dòng ẩn 2.",
+    "countsOnlyFunctional": true,
+    "countsOnlyMatchingElement": true,
+    "status": "verified"
+  },
+  "character": {
+    "id": "CHAR-THUY",
+    "element": "Thủy",
+    "generatedElement": "Mộc"
+  },
+  "weaponHiddenLine1": [
+    { "id": "LINK-WEAPON-THUY", "input": { "weaponElement": "Thủy" }, "expected": { "active": true, "reason": "same_element" }, "status": "verified" },
+    { "id": "LINK-WEAPON-MOC", "input": { "weaponElement": "Mộc" }, "expected": { "active": true, "reason": "generated_by_character" }, "status": "verified" },
+    { "id": "LINK-WEAPON-KIM", "input": { "weaponElement": "Kim" }, "expected": { "active": false, "reason": "not_same_or_generated" }, "status": "verified" },
+    { "id": "LINK-WEAPON-HOA", "input": { "weaponElement": "Hỏa" }, "expected": { "active": false, "reason": "not_same_or_generated" }, "status": "verified" },
+    { "id": "LINK-WEAPON-THO", "input": { "weaponElement": "Thổ" }, "expected": { "active": false, "reason": "not_same_or_generated" }, "status": "verified" }
+  ],
+  "weaponHiddenLine2": [
+    {
+      "id": "LINK-WEAPON-LINE2-ON",
+      "input": { "heartMirrorSlot": "heart_mirror", "heartMirrorElement": "Thủy", "heartMirrorFunctional": true },
+      "expected": { "active": true, "reason": "heart_mirror_valid_and_same_element" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-LINE2-WRONG-ELEMENT",
+      "input": { "heartMirrorSlot": "heart_mirror", "heartMirrorElement": "Thổ", "heartMirrorFunctional": true },
+      "expected": { "active": false, "reason": "heart_mirror_not_same_element" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-LINE2-BROKEN",
+      "input": { "heartMirrorSlot": "heart_mirror", "heartMirrorElement": "Thủy", "heartMirrorFunctional": false },
+      "expected": { "active": false, "reason": "heart_mirror_not_functional" },
+      "status": "verified"
+    }
+  ],
+  "pairActivationCases": [
+    {
+      "id": "LINK-ARMOR-0-SOURCES",
+      "targetPair": 1,
+      "input": { "previousPairValidMatchingItems": 0 },
+      "expected": { "line1": false, "line2": false },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-ARMOR-1-SOURCE",
+      "targetPair": 1,
+      "input": { "previousPairValidMatchingItems": 1 },
+      "expected": { "line1": true, "line2": false },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-ARMOR-2-SOURCES",
+      "targetPair": 1,
+      "input": { "previousPairValidMatchingItems": 2 },
+      "expected": { "line1": true, "line2": true },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-PAIR2-ONE-SOURCE",
+      "targetPair": 2,
+      "input": { "previousPairValidMatchingItems": 1, "sourceElement": "Hỏa" },
+      "expected": { "line1": true, "line2": false },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-TWO-TARGETS-DIFFERENT-ELEMENT",
+      "targetPair": 2,
+      "input": {
+        "targets": [
+          { "slot": "helm", "element": "Thổ" },
+          { "slot": "heart_mirror", "element": "Thủy" }
+        ],
+        "previousPairValidMatchingItems": 1,
+        "sourceElement": "Hỏa"
+      },
+      "expected": {
+        "helmLine1": true,
+        "heartMirrorLine1": false,
+        "reason": "Hỏa sinh Thổ, không sinh Thủy; mỗi đích xét theo Hành của chính nó"
+      },
+      "status": "derived"
+    }
+  ],
+  "invalidation": [
+    { "id": "LINK-DURABILITY-ZERO", "input": { "sourceDurability": 0 }, "expected": { "functional": false, "active": false }, "status": "verified" },
+    { "id": "LINK-REPAIR-RESTORES", "input": { "sourceDurability": 0, "repairedTo": 100 }, "expected": { "functional": true, "active": true }, "status": "verified" },
+    { "id": "LINK-MISSING-LEVEL", "input": { "characterLevel": 3, "requiredLevel": 5 }, "expected": { "functional": false, "active": false }, "status": "derived" },
+    { "id": "LINK-WRONG-SLOT", "input": { "sourceSlot": "helm" }, "expected": { "functional": false, "active": false }, "status": "verified" }
+  ],
+  "armorToHat": {
+    "targetPair": 1,
+    "sourcePair": 5,
+    "sourceElement": "Mộc",
+    "targetElement": "Hỏa",
+    "example": "Áo Hỏa được kích bởi Thắt lưng hoặc Nhẫn dưới Hành Mộc",
+    "fixtureOnly": {
+      "reason": "Cặp 5 chưa có trong lát cắt Alpha; kiểm bằng fixture GM.",
+      "tooltip": "Cần Thắt lưng hoặc Nhẫn dưới Hành Mộc — mở ở mốc sau"
+    },
+    "status": "verified"
+  },
+  "hiddenAffixTypes": {
+    "note": "Loại dòng ẩn theo Hành món đồ; trị số và trọng số vẫn thiếu.",
+    "Kim": { "defenseAccessory": ["kháng độc %", "giảm trúng độc %", "phản đòn cận chiến"], "weapon": ["sát thương vật lý %", "hút sinh lực %", "phá giáp"] },
+    "Mộc": { "defenseAccessory": ["kháng lôi %", "giảm choáng %", "sinh lực tối đa"], "weapon": ["độc sát theo tick", "hút nội lực %", "bỏ qua né tránh"] },
+    "Thủy": { "defenseAccessory": ["kháng hỏa %", "giảm thời gian làm chậm %", "nội lực tối đa"], "weapon": ["băng sát", "hút sinh/nội lực %"] },
+    "Hỏa": { "defenseAccessory": ["kháng băng %", "giảm thời gian làm chậm %", "hồi thể lực"], "weapon": ["hỏa sát", "sát thương chí mạng %", "hút nội lực %"] },
+    "Thổ": { "defenseAccessory": ["kháng vật lý %", "CHSTTNL %", "giảm choáng %"], "weapon": ["lôi sát", "CHSTTNL %", "sát thương nội công %"] },
+    "status": "partial"
+  },
+  "necklaceProbability": {
+    "draws": 2,
+    "pFirePerDraw": 0.2,
+    "pAtLeastOneFire": 0.36,
+    "exactCombinations": [
+      { "id": "NN", "probability": 0.64, "hasFire": false },
+      { "id": "NH", "probability": 0.16, "hasFire": true },
+      { "id": "HN", "probability": 0.16, "hasFire": true },
+      { "id": "HH", "probability": 0.04, "hasFire": true }
+    ],
+    "derivation": "1 − (4/5)² = 0,36",
+    "status": "verified"
+  }
+}

@@ -1,232 +1,213 @@
 # W01 · Rà soát tài liệu nguồn
 
-**Trạng thái:** draft để dev duyệt · **Ngày:** 28/11/2026 · **Phạm vi:** W01, cổng nền tảng
+**Trạng thái:** draft để dev duyệt · **Cập nhật:** 28/11/2026 · **Phạm vi:** W01, cổng nền tảng
 
 ## 0. Kết luận điều hành
 
-Bộ bàn giao 01/02/03 đủ để chốt **số học, lịch tick, hợp đồng giao dịch, manifest hoạt ảnh và ngân sách art**. Bộ này **không đủ để bắt đầu code các phần kế thừa** vì thiếu ba tài liệu gốc mà chính kế hoạch 03 §03 yêu cầu:
+Đã nhập thêm ba tài liệu gốc: **Thiết Kế Lõi v1.3**, **Thiết Kế Lõi v1.1** (lịch sử) và **Art Bible 1.1**. Ba tài liệu này giải quyết phần lớn hạng mục kế thừa của 03 §03:
 
-| Thiếu | Hệ quả |
-| --- | --- |
-| Thiết Kế Lõi v1.3 | Không có layout từng trường wire, không có bảy cổng G0 và ngưỡng gốc, không có chi tiết tick/world |
-| Closed Alpha 1.0 | Không có bảng EXP theo cấp, pool dòng, bảng giá tẩy, drop table, quy tắc Bài B, thông số quái/quest/cửa ải |
-| Art Bible 1.1 | Không có bảng palette hex, sáu kiểm tra asset đầu |
+- **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
+- **Còn thiếu**: **Closed Alpha 1.0** — bảng EXP theo cấp, max mana, pool trị số/trọng số, bảng giá tẩy đầy đủ, drop table, preset cửa ải, quy tắc Bài B.
+- **Xung đột mới cần chốt**: phép chiếu/tile (Lõi 1.3 + Art 1.1 nói 64 WU = 64×32 px; quyết định dev là 90×45 px), phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0), protocol 0x0102 vs 0x0200, trừ bền khi chết.
 
-Lưu ý quan trọng: 01 nhận được là **Alpha 1.2**, phụ lục của nó là **Alpha 1.1** (bản vá), không phải Alpha 1.0. 02 nhận được là **Art 1.3**, phụ lục là **Art 1.2**, không phải Art 1.1. Cả hai đều thiếu đúng một thế hệ so với danh sách kế thừa.
+**Đề xuất:** dùng Lõi v1.3 làm nguồn chuẩn cho combat/tick/wire; dùng Alpha 1.2 cho luật Alpha; dùng Art 1.3 cho hình ảnh; Art 1.1 chỉ nhập palette và 6 kiểm asset. Không dùng Lõi v1.1 khi xung đột.
 
-**Đề xuất:** duyệt ngay phần không phụ thuộc tài liệu thiếu (fixture số, lịch tick, hợp đồng ledger/arena, manifest, ngân sách art). Các phần wire, G0, Bài B, pool, palette, sáu kiểm asset phải chờ tài liệu hoặc đặc tả thay thế được duyệt trước khi code.
-
-## 1. Hồ sơ tài liệu nhận được
+## 1. Hồ sơ tài liệu
 
 | Tệp | Tên | Dòng | Byte | SHA-256 | Vai trò |
 | --- | --- | ---: | ---: | --- | --- |
-| `docs/source/01-Closed-Alpha-1.2.txt` | Closed Alpha 1.2 | 405 | 33.817 | `acee8f3a…e47fff` | Luật mới, ưu tiên cao nhất cho gameplay |
-| `docs/source/02-Art-Bible-1.3.txt` | Art Bible 1.3 | 453 | 31.705 | `994e249a…47c2b6` | Luật mới, ưu tiên cao nhất cho hình ảnh |
+| `docs/source/01-Closed-Alpha-1.2.txt` | Closed Alpha 1.2 | 405 | 33.817 | `acee8f3a…e47fff` | Luật Alpha mới, ưu tiên cao nhất cho gameplay |
+| `docs/source/02-Art-Bible-1.3.txt` | Art Bible 1.3 | 453 | 31.705 | `994e249a…47c2b6` | Luật hình ảnh mới |
 | `docs/source/03-Ke-hoach-ban-giao-agent.txt` | Kế hoạch thực thi | 29 | 8.524 | `af0f5637…d95b6c` | Quy trình, cổng, thứ tự ưu tiên |
+| `docs/source/04-Thiet-Ke-Loi-v1.1.md` | Thiết Kế Lõi v1.1 | 463 | 30.076 | `22df021a…bfc5ac` | **Lịch sử**, không dùng khi xung đột |
+| `docs/source/05-Thiet-Ke-Loi-v1.3.md` | Thiết Kế Lõi v1.3 | 149 | 28.901 | `5ec7f107…4fc3b8` | **Chuẩn** cho combat, tick, wire, topology |
+| `docs/source/06-Art-Bible-1.1.md` | Art Bible 1.1 | 283 | 28.439 | `8674d8a4…7edf36` | **Kế thừa** palette + 6 kiểm asset |
 
-Thứ tự quyền lực theo 03 §03:
+Thứ tự quyền lực:
 
-- Gameplay: **01 mới → phần Alpha 1.1 giữ lại → Alpha 1.0 → Lõi v1.3**. Không dùng Lõi v1.1.
-- Hình ảnh: **02 mới → phần Art 1.2 giữ lại → Art 1.1**.
+- Gameplay: **Alpha 1.2 mới → phần Alpha 1.1 giữ lại → Alpha 1.0 → Lõi v1.3**.
+- Hình ảnh: **Art 1.3 mới → phần Art 1.2 giữ lại → Art 1.1**.
+- Lõi v1.1: chỉ tham khảo lịch sử; mọi số trùng với v1.3 đều lấy v1.3.
 
-Quy tắc đọc: phần đánh số đầu tài liệu thay thế mọi phát biểu cũ về cùng vấn đề. Phụ lục chỉ dùng để tra bảng, fixture và chi tiết còn hiệu lực. Khi phụ lục mâu thuẫn phần đầu, phần đầu thắng.
+## 2. Sổ kế thừa (03 §03)
 
-## 2. Sổ kế thừa bắt buộc (03 §03)
-
-| # | Hạng mục kế thừa | Nguồn bắt buộc | Trạng thái | Vị trí hiện có | Chặn |
+| # | Hạng mục | Nguồn | Trạng thái | Vị trí | Ghi chú |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | Layout từng trường wire | Lõi v1.3 | **Thiếu** | Chỉ có tổng byte: 01 phụ lục §2 (WELCOME 15, TELEGRAPH 22, COMBAT_EVENT 19, ACTION_RESULT 10, PONG 13, CANCEL 9) | T-WIRE, serializer, handshake W04 |
-| 2 | Bảy cổng G0 + ngưỡng gốc | Lõi v1.3 | **Thiếu một phần** | Bốn tên cổng rải trong 01 §7 và 02 §1/§7; ngưỡng rời rạc | W06, quyết định normal/instance |
-| 3 | Quy tắc Bài B | Alpha 1.0 | **Thiếu** | Chỉ có kết luận "13 cửa sổ vs 10 cửa sổ → Nặng thắng" (01 §03, phụ lục §2) | T-DMG phần Bài B, W04 |
-| 4 | Bảng EXP/pool | Alpha 1.0 | **Thiếu một phần** | Có mốc 60/500/1.040/1.280; thiếu bảng EXP theo cấp, pool dòng, bảng giá tẩy, drop table | T-EXP, T-REROLL, T-ECON, W05/W08 |
-| 5 | Palette | Art 1.1 | **Thiếu** | 02 phụ lục §1 chỉ nói "giữ bảng hex cụ thể" | Palette, Kiếm tập palette swap, CI art |
-| 6 | Sáu kiểm tra asset đầu | Art 1.1 | **Thiếu** | 02 §07 nói "giữ nguyên 6 tiêu chí" nhưng chỉ liệt kê 7–14 | `pnpm qa:assets`, W01 art |
-| 7 | Toàn bộ Closed Alpha 1.0 | Alpha 1.0 | **Thiếu** | Chỉ có bản vá 1.1 trong phụ lục 01 | W05, W07–W09 |
-| 8 | Toàn bộ Thiết Kế Lõi v1.3 | Lõi v1.3 | **Thiếu** | Chỉ được trích dẫn | W03–W04 |
-| 9 | Toàn bộ Art Bible 1.1 | Art 1.1 | **Thiếu** | Chỉ có bản vá 1.2 trong phụ lục 02 | Art T1–T5 |
+| 1 | Layout từng trường wire | Lõi 1.3 | **Đã có** | §2.4, bảng opcode + entity bits | `fixtures/wire.v0.2.json` |
+| 2 | Bảy cổng G0 + ngưỡng | Lõi 1.3 | **Đã có** | §3 | `fixtures/gates.v0.1.json` |
+| 3 | Quy tắc Bài B | Alpha 1.0 | **Thiếu** | Chỉ có kết luận 13/10 | `attack-timing` để blocked |
+| 4 | Bảng EXP/pool | Alpha 1.0 | **Thiếu một phần** | Có mốc EXP, 5 Bậc, loại dòng; thiếu bảng cấp, trị số, trọng số, giá tẩy | `progress`, `reroll`, `economy` |
+| 5 | Palette | Art 1.1 | **Đã có** | §2.2 | `fixtures/palette.v0.1.json` |
+| 6 | Sáu kiểm asset đầu | Art 1.1 | **Đã có** | §6.2 | `manifest.assetCi` đủ 14 |
+| 7 | Closed Alpha 1.0 | Alpha 1.0 | **Thiếu** | — | Chặn W05, W07–W09 |
+| 8 | Lõi v1.3 | Lõi 1.3 | **Đã có** | Toàn bộ | Nguồn chuẩn |
+| 9 | Art 1.1 | Art 1.1 | **Đã có** | Toàn bộ | Chỉ nhập phần còn hiệu lực |
 
-**Kết luận:** repo nguồn `peakpoint-foto/nguhanhky` đang trống. Không có tài liệu gốc nào để nhập. Cần dev cung cấp ba tệp trên, hoặc duyệt đặc tả thay thế cho từng hạng mục trước khi agent code phần tương ứng.
+## 3. Phần đã giải quyết nhờ tài liệu mới
 
-## 3. Phần W01 chạy được ngay, không phụ thuộc tài liệu thiếu
-
-1. **Fixture số học C8**: 48/61/135/148, biên 99/100/101 bp, sát thương tối thiểu 1, công thức số nguyên.
-2. **Lịch tick và T-REGEN**: 20 TPS, cửa sổ giao tranh 100, hồi sau 160, chu kỳ 20, bình u+1…u+60, hồi sinh 60.
-3. **Nhịp đánh**: chu kỳ 13/19 tick, Bài A active 159/174.
-4. **Tiến trình đã biết**: 60/500/1.040/1.280 EXP, cấp 2/6/9/10, 27 điểm, HP 145.
-5. **Hợp đồng ledger/arena**: transaction, revision, requestId, claim một lần, takeover, WON/LOST/ABANDONED.
-6. **Manifest hoạt ảnh**: drive clock/phase, `phaseFrames`, chọn frame theo pha server, 16 frame/hướng.
-7. **Ngân sách art**: tải lạnh 4 MB, 8 đèn, DPR 1/1,25, telegraph ≥3:1, 14 tiêu chí CI (8 đã có).
-8. **Hợp đồng tất định**: cùng seed → cùng kết quả, thứ tự instance, không dùng đồng hồ thực.
-
-## 4. Phần bị chặn và trường dữ liệu còn thiếu
-
-| Mảng | Trường/quyết định thiếu | Gói bị chặn |
+| Hạng mục | Kết quả | Nguồn |
 | --- | --- | --- |
-| Wire | Tên trường, thứ tự, kiểu, endian của WELCOME/TELEGRAPH/COMBAT_EVENT/ACTION_RESULT/PONG/CANCEL/SNAPSHOT; opcode đầy đủ; schema JSON RPC | W04, một phần W01 (T-WIRE) |
-| G0 | Danh sách đủ bảy cổng; ngưỡng p99 từng cổng; kịch bản đo; tiêu chí đạt | W06 |
-| Bài B | Timeline từng cơ hội phản công, cửa sổ, điều kiện tính | W04 |
-| Tiến trình | Bảng EXP theo cấp 1–12; max mana theo cấp; tăng trưởng chỉ số; điểm tiềm năng tiêu vào gì | W05, W07 |
-| Trang bị | Pool dòng theo ô/Bậc; trọng số; giá trị min/max; bảng ẩn theo Hành; độ bền gốc; cặp liên kết | W05, W09 |
-| Tẩy | Bảng giá theo `reroll_count` (lượt 1, 15, 16…); nguồn Tiền Vạn/Tinh Phách mở | W05, W09 |
-| Cửa ải | Preset đầy đủ; HP/chiêu Elite; chu kỳ 60 hay 80; bảng thưởng; pity theo món hay theo nhân vật | W08 |
-| Kinh tế | Drop table; giá trị phân giải; nguồn thu; trọng số roll | W11 |
-| Art | Palette hex; sáu kiểm asset 1–6; tỉ lệ ô/WU; pivot cho khung 96; font | Art W01–W05, W06 |
-| Hạ tầng | Máy benchmark, mạng, Postgres, CI provider | W01 gate |
+| Wire | Đủ opcode 0x01–0x17, kích thước, offset, kiểu; entity bitmask 0–8; RPC 0x20/0x21 | Lõi 1.3 §2.4, Alpha 1.2 §4 |
+| G0 | 7 cổng: COMBAT-DET, SEC-AUTH, NET-FEEL, PERF-SVR, PERF-CLI, ART-SHADER, PLAYTEST | Lõi 1.3 §3 |
+| Mạng | 80 ms RTT, jitter ±15 ms, mất gói 1%; p99 tick <5 ms; 60 FPS, 1% low ≥55; tải lạnh <4 MB | Lõi 1.3 §3 |
+| Cặp liên kết | 1 Hỏa, 2 Thổ, 3 Kim, 4 Thủy, 5 Mộc; mỗi cặp nhận từ cặp trước | Lõi 1.3 §1.1 |
+| Dòng ẩn 2 | Hộ Tâm Kính Cặp 2 hợp lệ + đồng Hành gốc nhân vật | Lõi 1.3 §1.1 |
+| Dòng ẩn theo Hành | Đủ loại cho Kim/Mộc/Thủy/Hỏa/Thổ; trị số còn thiếu | Lõi 1.3 §1.2 |
+| 4 dòng hiện | Danh sách loại theo ô; không trùng loại trên cùng món | Lõi 1.3 §1.2 |
+| 5 Bậc | Cấp 10/30/50/70/90; phân giải 1/3/8/20/50 Tinh Phách | Lõi 1.3 §1.2 |
+| Combat | Đánh thường 3/1/rest, 96 WU/60°, 45 dmg, 4 hitstun; Trảm 10/2/4, 180 WU/45°, 140 dmg, 6 hitstun, 60 chill, 25 mana, CD 80; Khinh Công 5 tick, 48 WU/bước, 240 WU, 40 thể lực, CD 30 | Lõi 1.3 §2.2 |
+| Tốc đánh | 14 mốc 0..151% → 20..7 tick; `max(7, floor(2000/(100+pct)))` | Lõi 1.3 §2.2 |
+| TGPH | `max(1, base − floor(RR/25))`; hitstun gốc 4/6 | Lõi 1.3 §2.2 |
+| Chỉ số | `clamp((Base+ΣFlat)×(1+ΣPct), Min, Max)`; kháng 75%/−50%, tốc đánh 0–200%, giảm hiệu ứng 80% | Lõi 1.3 §1.1 |
+| Thể lực | ×10, max 1000, +15/tick, Băng Sát +7/+8 | Lõi 1.3 §2.2 |
+| Map | 64×64 ô × 64 WU; cờ BLOCKED/SAFE_ZONE/MOB_ZONE/LOW_OBS; tọa độ 0..4095 | Lõi 1.3 §2.1 |
+| Va chạm | Player 20 WU, mob 24 WU; đi xuyên nhau; cứng với BLOCKED/LOW_OBS/biên | Lõi 1.3 §2.1 |
+| Di chuyển | 11 WU/tick; Băng Sát −35%; dash 48 WU/bước | Lõi 1.3 §2.1, §2.2 |
+| AOI/input | Grid 256 WU, AOI 768 WU, buffer 3 tick, 25 msg/s, 32 lệnh, hiệu chỉnh 2/48 WU | Lõi 1.3 §2.3–2.4 |
+| Palette | 3 tầng, 51 token hex, màu Hành/telegraph/UI | Art 1.1 §2.2 |
+| Asset CI | Đủ 14 tiêu chí (6 gốc + 8 mới) | Art 1.1 §6.2, Art 1.3 §7 |
 
-## 5. Xung đột và mơ hồ đã phát hiện
+## 4. Phần còn thiếu hoặc cần chốt
 
-Mỗi mục ghi rõ vị trí, vấn đề, đề xuất. Các mục cần dev chốt được đánh số `D-xx` và chuyển sang `03-open-decisions.md`.
+| Mảng | Thiếu | Gói bị chặn |
+| --- | --- | --- |
+| Alpha 1.0 | Bảng EXP 1–12, max mana/lực, tăng trưởng chỉ số, tiêu điểm tiềm năng | W05, W07 |
+| Bài B | Timeline từng cơ hội phản công, điều kiện đòn hợp lệ | W04 |
+| Tẩy | Bảng giá đầy đủ theo `reroll_count`; biết tăng lũy tiến và chạm trần lần 15 | W05, W09 |
+| Trang bị | Trị số/trọng số dòng hiện và ẩn; độ bền gốc; giá sửa | W05, W09 |
+| Cửa ải | Preset đầy đủ; HP/chiêu Elite; bảng thưởng; pity theo món hay nhân vật | W08 |
+| Kinh tế | Drop table, giá trị phân giải, nguồn Tiền Vạn/Tinh Phách mở | W11 |
+| RPC | Schema JSON từng op; mã lỗi | W05 |
+| Đối soát | Bảng `ledger_entries` hay mở rộng `operations` | W05 |
+| Tất định | Thuật toán RNG, seed, stream | W01 exit |
+| Hạ tầng | Máy benchmark, GPU, trình duyệt, DPR, CI, Postgres | W01 gate |
+| Art | Font cụ thể; ba màu kiếm tập đã có nhưng cần xác nhận; tỉ lệ tile/projection | W01/W05 |
 
-### A-01 · Phiên bản manifest mâu thuẫn
-- **Vị trí:** 02 §02 tiêu đề "Manifest hoạt ảnh 1.2.0"; 02 phụ lục §3.4 lại viết `schemaVersion: '1.1.0'`.
-- **Vấn đề:** không rõ số nào là `schemaVersion` của tệp manifest.
-- **Đề xuất:** dùng `schemaVersion: "1.2.0"` cho manifest (khớp tài liệu mới), coi `1.1.0` trong phụ lục là lịch sử. CI từ chối mọi phiên bản khác. → **D-01**
+## 5. Xung đột và mơ hồ
 
-### A-02 · Đồng hồ hồi phục khi chưa từng giao tranh
-- **Vị trí:** 01 §02 — "ở t+100 ra khỏi giao tranh… tại t+160 hồi lần đầu" và "nhân vật vừa xuất hiện ngoài thành chưa có lịch sử giao tranh, bắt đầu đồng hồ 60 tick từ lúc xuất hiện".
-- **Vấn đề:** hai câu cho hai mốc hồi đầu khác nhau (+160 và +60).
-- **Đề xuất:** hai nhánh rõ ràng:
-  - Có `lastCombatTick`: hồi đầu tại `lastCombatTick + 160`.
-  - Không có lịch sử giao tranh: hồi đầu tại `clockStartTick + 60`, với `clockStartTick` = lúc spawn hoặc lúc rời thành không bị nhắm.
-- **Ảnh hưởng:** T-REGEN, cảm giác hồi máu khi mới vào game. → **D-02**
+### A-01 · Phiên bản manifest có ba giá trị
+- **Vị trí:** Art 1.1 §6.2 ghi `schemaVersion === '1.0.0'`; Art 1.3 phụ lục 3.4 ghi `1.1.0`; Art 1.3 §02 ghi "Manifest hoạt ảnh 1.2.0".
+- **Đề xuất:** dùng `1.2.0` cho manifest mới; tiêu chí CI 1 kiểm giá trị đã chốt, không phải 1.0.0. → **D-01**
 
-### A-03 · Uống lại bình "thay lịch còn lại"
-- **Vị trí:** 01 §02 — "Uống lại trước khi hết chỉ thay lịch còn lại của cùng loại".
-- **Vấn đề:** có hai cách hiểu: (a) thay bằng lịch 60 tick mới từ tick uống mới, kéo dài tổng; (b) giữ nguyên hạn cũ, chỉ đặt lại nhịp cộng.
-- **Đề xuất:** chọn (a) — mỗi lần uống hợp lệ tạo cửa sổ 60 tick mới; uống sớm không có lợi vì mất 1 bình. Cần chốt vì ảnh hưởng kinh tế bình. → **D-03**
+### A-02 · Hồi đầu khi chưa từng giao tranh
+- **Vị trí:** Alpha 1.2 §02: `t+160` và "đồng hồ 60 tick".
+- **Đề xuất:** có `lastCombatTick` → `+160`; không có → `clockStart + 60`. → **D-02**
 
-### A-04 · Giá tẩy lượt 1 bị cắt cụt
-- **Vị trí:** 01 phụ lục §2 — "Giá tẩy lượt 1: min(1,15) TP + 20 tiền"; T-REROLL yêu cầu test "giá lượt 1, 15, 16".
-- **Vấn đề:** `min(1,15)` không phải biểu thức hợp lệ; thiếu bảng giá theo `reroll_count`.
-- **Đề xuất:** coi lượt 1 = 1 TP + 20 tiền (đủ bằng thưởng lần thắng đầu: 1 TP + 50 tiền). Lượt 15/16 phải lấy từ Alpha 1.0. Không tự bịa bảng giá. → **D-04**, **blocked**
+### A-03 · Uống lại bình
+- **Vị trí:** Alpha 1.2 §02 "thay lịch còn lại"; Lõi 1.3 §1.2 "chỉ làm mới thời lượng".
+- **Đề xuất:** cửa sổ 60 tick mới từ lần uống mới. → **D-03**
 
-### A-05 · "0,571 món/lượt" hiểu sai đơn vị
-- **Vị trí:** 01 phụ lục §2 — "Kỳ vọng 0,571 món/lượt, tối đa 3 lượt/món".
-- **Vấn đề:** 0,571 = 4/7 là **món trên mỗi lần thử**, không phải mỗi lượt cửa ải. "Lượt" đang mang hai nghĩa.
-- **Đề xuất:** đặt tên `expectedItemsPerAttempt = 4/7`; `maxAttemptsPerItem = 3`; không dùng "lượt" trong content. → **D-05**
+### A-04 · Giá tẩy
+- **Vị trí:** Alpha 1.2 phụ lục "min(1,15) TP + 20 tiền"; Lõi 1.3 §1.1 "tăng lũy tiến và chạm trần ở lần 15".
+- **Kết quả:** biết lượt 1 = 1 TP + 20 tiền; lượt 15 là trần; lượt 16 bằng lượt 15. Chưa có bảng giá. → **D-04**
 
-### A-06 · Pity một cột nhưng bảo hiểm theo món
-- **Vị trí:** 01 §04 schema `characters.pity_counter` (một cột); 01 §03 "bảo hiểm tối đa 3 lượt đủ điều kiện/món"; T-ARENA "pity đúng sau 2 lần trượt".
-- **Vấn đề:** một lượt có thể có nhiều món; một bộ đếm theo nhân vật không đủ để bảo hiểm từng món.
-- **Đề xuất:** hoặc (a) bảo hiểm theo `(character_id, item_slot)` và thêm bảng/cột, hoặc (b) mỗi lượt chỉ có đúng một món đủ điều kiện pity. Cần chốt trước W08. → **D-06**
+### A-05 · "0,571 món/lượt"
+- **Kết quả:** `4/7` là món/lần thử, không phải lượt cửa ải. Đổi tên `expectedItemsPerAttempt`. → **D-05**
 
-### A-07 · Tầm với 120 WU và cung VFX 96 WU
-- **Vị trí:** 01 phụ lục §3 — "Kiếm với tới 120 WU"; 02 §3.5 — cung 96 WU/60° và 180 WU/45°.
-- **Vấn đề:** không rõ 96 WU là cung đánh thường hay bán kính hitbox; 120 WU là tầm với hay tầm với + collider.
-- **Đề xuất:** tách hai trường trong content: `attack.reachWu` (hitbox) và `vfx.arcRadiusWu` (hình ảnh). Fixture ghi cả hai, chưa gán vì thiếu bảng chiêu. → **D-07**
+### A-06 · Pity theo nhân vật hay theo món
+- **Vị trí:** schema `characters.pity_counter`; bảo hiểm "tối đa 3 lượt/món".
+- **Đề xuất:** theo `(character_id, itemSlot)` nếu một lượt có nhiều món. → **D-06**
 
-### A-08 · Bảy cổng G0 nhưng chỉ có bốn tên
-- **Vị trí:** 01 §7 nhắc `G0-NET-FEEL`, `G0-PERF-SVR`; 02 §1/§7 nhắc `G0-PERF-CLI`, `G0-ART-SHADER`; 03 §02 W06 nói "bảy cổng".
-- **Vấn đề:** thiếu ba cổng và ngưỡng gốc của cả bảy.
-- **Đề xuất:** không suy đoán tên. Ghi W06 là **blocked** cho tới khi có Lõi v1.3. → **D-08**
+### A-07 · Tầm với 120 WU (đã giải quyết)
+- **Kết quả:** cung đánh thường 96 WU + bán kính quái 24 WU = 120 WU. Elite 172 WU là tầm riêng của Elite. Không còn xung đột.
 
-### A-09 · Quy ước hướng và phép chiếu (đã kiểm, không phải lỗi)
-- **Vị trí:** 02 §3.1.
-- **Kết quả kiểm:** nhất quán nếu dùng hệ:
-  - `screenX = (wx − wy) · 0,7071`
-  - `screenY = (wx + wy) · 0,3536 − z · 0,6124`
-  - `θ = atan2(wy, wx)`, `i = round(θ/45°) mod 8`, `0…7 = SE, S, SW, W, NW, N, NE, E`.
-- **Kiểm chứng:** footprint 20 WU vuông → 28,28 × 14,14 px (khớp 28 × 14); thân 36–40 px / 0,6124 = 58,8–65,3 WU (khớp "khoảng một ô"); tám hướng khớp bảng.
-- **Việc cần làm:** đưa hệ này vào fixture manifest để agent không tự đoán.
+### A-08 · Bảy cổng G0 (đã giải quyết)
+- **Kết quả:** đủ 7 cổng và ngưỡng trong Lõi 1.3 §3. Xem `fixtures/gates.v0.1.json`.
+
+### A-09 · Phép chiếu và tile
+- **Vị trí:** Lõi 1.3 §2.1 và Art 1.1 §1.2 dùng `sx=(wx−wy)/2`, `sy=(wx+wy)/4` → 64 WU = 64×32 px. Art 1.3 §3.1 dùng 0,7071/0,3536 → 64 WU ≈ 90,5×45,25 px. Dev chốt ô 64 WU, tile 90×45 px.
+- **Vấn đề:** 90×45 không phải bội nguyên của 32; tiling 64 WU sẽ lẻ 0,5 px mỗi mép. Nếu giữ hệ Lõi, tile đúng là 64×32.
+- **Đề xuất:** chốt một trong ba: (a) giữ 90×45 và đổi phép chiếu sang 0,7071/0,3536, chấp nhận mép lẻ; (b) dùng 96×48 px (1,5× nguyên) với ô 64 WU; (c) dùng 64×32 px đúng Lõi/Art 1.1. → **D-22**
 
 ### A-10 · Bình và tài sản khi vào/ra cửa ải
-- **Vị trí:** 01 §02.
-- **Vấn đề:** nói rõ đối chứng khóa bình và xóa hiệu lực trước tick đầu, nhưng không nói số bình và hạn hiệu lực được khôi phục thế nào sau bài.
-- **Đề xuất:** coi đối chứng là snapshot/restore: không tiêu bình thật, không đổi hạn hiệu lực thật; kết thúc trả nguyên trạng. Lượt có thưởng dùng bình thật. → **D-09**
+- **Vị trí:** Alpha 1.2 §02.
+- **Đề xuất:** snapshot/restore số bình, hạn hiệu lực, vật phẩm, độ bền. → **D-09**
 
-### A-11 · Vùng an toàn có xóa hiệu lực bình không
-- **Vị trí:** 01 §02 — "Vùng an toàn ưu tiên cao nhất: ngoài giao tranh, đầy HP/mana và nạp hai ô bình lên 5."
-- **Vấn đề:** không nói hiệu lực bình đang chạy có bị xóa không.
-- **Đề xuất:** giữ hiệu lực (không xóa), vì vào vùng an toàn đã đầy máu/mana; tránh mất bình oan. Gộp vào **D-09**.
+### A-11 · Vùng an toàn có xóa hiệu lực bình
+- **Đề xuất:** giữ hiệu lực; vào vùng an toàn đã đầy máu/mana. Gộp **D-09**.
 
-### A-12 · `def` trong công thức là phần trăm
-- **Vị trí:** 01 phụ lục §3, C8.
-- **Vấn đề:** không ghi kiểu; công thức dùng `(100 + def)` nên `def = 20` nghĩa là 20%.
-- **Đề xuất:** đặt `defensePercent` là số nguyên, fixture ghi rõ. Không phải xung đột, chỉ cần khóa tên.
+### A-12 · `def` là phần trăm
+- **Kết quả:** `def=20` = 20%; giữ tên `defensePercent`.
 
-### A-13 · Dòng ẩn 2 của Kiếm và Hộ Tâm Kính Thủy
-- **Vị trí:** 01 §6 T-LINK.
-- **Vấn đề:** có ca test "Hộ Tâm Kính Thủy bật dòng ẩn 2 Kiếm" nhưng thiếu định nghĩa dòng ẩn 2 và trị số.
-- **Đề xuất:** lấy từ Alpha 1.0; trước đó đánh dấu fixture `blocked`. → **D-10**
+### A-13 · Dòng ẩn 2 của Kiếm (điều kiện đã rõ)
+- **Kết quả:** Hộ Tâm Kính ở Cặp 2 hợp lệ và đồng Hành gốc với nhân vật. Trị số dòng ẩn 2 vẫn thiếu. → **D-10** (partial)
 
-### A-14 · Cặp liên kết chưa có bảng đầy đủ
-- **Vị trí:** 01 phụ lục C4 — Cặp 5 = Thắt lưng, Nhẫn dưới; T-LINK "hai đích khác Hành cùng cặp".
-- **Vấn đề:** thiếu danh sách cặp 1–5 và quy tắc "cùng cặp".
-- **Đề xuất:** lấy từ Alpha 1.0; fixture chỉ giữ ma trận 0/1/2 nguồn và ca Áo Hỏa → Mũ Thổ. → **D-11**
+### A-14 · Bảng cặp liên kết (đã rõ)
+- **Kết quả:** 5 cặp Hỏa/Thổ/Kim/Thủy/Mộc; mỗi cặp nhận từ cặp trước. Trị số/cộng dồn còn thiếu. → **D-11** (partial)
 
 ### A-15 · Bảng EXP theo cấp và max mana
-- **Vị trí:** 01 §03 và phụ lục §2 chỉ có bốn mốc cộng dồn.
-- **Vấn đề:** không thể suy ra ngưỡng từng cấp duy nhất từ bốn mốc; không có max mana theo cấp.
-- **Đề xuất:** fixture chỉ khóa bốn mốc đã biết; bảng đầy đủ chờ Alpha 1.0. T-EXP chạy được phần replay bốn mốc. → **D-12**
+- **Kết quả:** có 5 Bậc và phân giải; vẫn thiếu bảng EXP 1–12, max mana/lực. → **D-12**
 
 ### A-16 · Chu kỳ Elite 60 hay 80
-- **Vị trí:** 01 §7 — phương án tăng 60 → 80 nếu hai build "như nhau".
-- **Trạng thái:** quyết định mở có chủ đích, chốt ở W08 sau replay A/B. Không chặn W01.
+- **Trạng thái:** quyết định mở có chủ đích, chốt ở W08.
 
-### A-17 · Phân bổ "+5 TGPH (tổng 15)"
-- **Vị trí:** 01 phụ lục C7.
-- **Đề xuất:** hiểu là **3 món thưởng × +5 TGPH = 15**, theo câu cũ "+1 TGPH × 3 món". Ghi `rewardTgphPerItem: 5`, `rewardTgphItemCount: 3`. → **D-13**
+### A-17 · Phân bổ +5 TGPH
+- **Đề xuất:** 3 món × +5 = 15. → **D-13**
 
-### A-18 · Bài B thiếu timeline
-- **Vị trí:** 01 §03.
-- **Vấn đề:** chỉ có kết luận; yêu cầu "ghi timeline từng cơ hội phản công" nhưng không có quy tắc.
-- **Đề xuất:** fixture `Bài B` để `blocked`; T-DMG chạy Bài A và số học trước. → **D-14**
+### A-18 · Bài B
+- **Trạng thái:** thiếu; fixture blocked. → **D-14**
 
-### A-19 · Mã lỗi RPC chưa liệt kê
-- **Vị trí:** 01 §04 — "lỗi trả mã và trạng thái cần tải lại, không thu phí".
-- **Vấn đề:** client cần danh sách mã để xử lý; chưa có.
-- **Đề xuất:** đề xuất bộ tối thiểu: `REVISION_MISMATCH`, `CONFIG_MISMATCH`, `SESSION_INVALID`, `REQUEST_CONFLICT`, `NOT_ENOUGH_FUNDS`, `POOL_EXHAUSTED`, `SLOT_RESERVED`, `NOT_IN_SAFE_ZONE`, `IN_COMBAT`, `DURABILITY_ZERO`, `CLAIM_ALREADY_DONE`, `VALIDATION_ERROR`. Chờ dev duyệt. → **D-15**
+### A-19 · Mã lỗi RPC
+- **Đề xuất:** bộ mã trong `ledger.v0.1.json`. → **D-15**
 
-### A-20 · Thiếu bảng ghi đối soát
-- **Vị trí:** 01 §04 — schema tối thiểu có `operations` nhưng không có bảng ledger entry; yêu cầu "đối soát theo từng loại số dư, itemId, phí, nguồn cấp, nguồn tiêu".
-- **Vấn đề:** `operations.result` là JSON, không đủ để job đối soát hằng đêm truy vấn theo nguồn/thu.
-- **Đề xuất:** thêm bảng `ledger_entries` (character_id, currency/item, delta, source, sink, ref_operation_id, revision) hoặc tách cột trong `operations`. Cần chốt trước W05. → **D-16**
+### A-20 · Bảng ghi đối soát
+- **Đề xuất:** thêm `ledger_entries` append-only. → **D-16**
 
-### A-21 · Tỉ lệ ô/WU mâu thuẫn với kích thước tile
-- **Vị trí:** 02 §3.1 — "1 WU ngang = 0,7071 px"; tile nền 64 × 32 px; "thân người 36–40 px ≈ 59–65 WU, khoảng một ô"; bản đồ 64 × 64.
-- **Vấn đề:** nếu một ô = 64 WU thì hình thoi phải rộng ~90,5 px và cao ~45,25 px, không phải 64 × 32. Nếu tile 64 × 32 px thì ô chỉ ~45,25 WU, và thân người 59–65 WU sẽ cao hơn một ô.
-- **Đề xuất:** chốt một trong ba: (a) ô = 64 WU, tile vẽ 90 × 45 px; (b) ô = 45,25 WU, tile 64 × 32 px; (c) giữ tile 64 × 32 px nhưng đổi hệ số WU/px. Đây là chặn cho W03 và cho việc dựng map. → **D-17**
+### A-21 · Protocol 0x0102 vs 0x0200
+- **Vị trí:** Lõi 1.3 §2.4 dùng subprotocol `nhk.v1.2`, version field `0x0102`; Alpha 1.2 §4 nâng lên `0x0200` vì thêm RPC.
+- **Đề xuất:** version field `0x0200`; giữ subprotocol `nhk.v1.2` hoặc đổi `nhk.v2.0`. → **D-23**
 
-### A-22 · Collider vuông hay tròn
-- **Vị trí:** 02 §3.1 — "Collider người chơi 20 WU → ellipse chân 28 × 14 px".
-- **Vấn đề:** 28 × 14 là hình chiếu của **hình vuông** 20 WU, không phải hình tròn. Cần chốt hình dạng va chạm.
-- **Đề xuất:** dùng hình vuông 20 WU (AABB) cho va chạm mặt đất, ellipse chỉ để vẽ. Gộp vào **D-17**.
+### A-22 · Trừ bền khi chết
+- **Vị trí:** Lõi 1.3 §1.2 nói trừ 10% khi bị hạ; Alpha 1.2 C3 nói Alpha không trừ bền khi chết.
+- **Đề xuất:** Alpha 1.2 thắng; ghi rõ luật 10% hoãn sau Alpha.
 
-### A-23 · Chưa có thuật toán RNG
-- **Vị trí:** 03 §02 W01 — "replay cùng seed cho cùng kết quả".
-- **Vấn đề:** chưa chọn PRNG, chưa có quy tắc seed, chưa có thứ tự tiêu thụ ngẫu nhiên.
-- **Đề xuất:** PCG32 hoặc xoshiro128\*\*, seed 64-bit lưu trong fixture; cấm `Math.random`, thời gian thực, thứ tự object không xác định. → **D-18**
+### A-23 · Manifest lịch sử
+- **Vị trí:** Art 1.1 §3.2 có 8 trạng thái, 29 frame/hướng; Art 1.3 §02 rút còn 16 frame/hướng, gộp cast.
+- **Đề xuất:** dùng bảng Art 1.3; chỉ giữ frame size/pivot của Art 1.1. Ghi rõ bảng cũ đã bị thay.
 
-### A-24 · Hạ tầng W01 chưa chốt
-- **Vị trí:** 03 §02 W01 — "chốt máy/mạng benchmark, dựng CI, DB thử".
-- **Đề xuất:** GitHub Actions (repo đã ở GitHub), Postgres 16 trong service container, benchmark trên macOS + Chrome và một máy Windows văn phòng nếu có. Cần dev xác nhận cấu hình thật. → **D-19**
+### A-24 · Tile 90×45 và pixel art
+- **Vấn đề:** 90×45 không chia hết cho 64×32; nếu vẽ tile 90×45 và lặp theo ô 64 WU, mép sẽ lệch 0,5 px. Nếu zoom nguyên 2×, ô thành 180×90, vẫn lệch 1 px so với 181×90,5.
+- **Đề xuất:** xem **D-22**; ưu tiên 96×48 hoặc 64×32 để giữ lưới pixel nguyên.
 
-## 6. Đề xuất cấu trúc repo và traceability
+## 6. Ảnh hưởng tới W01
+
+W01 vẫn có thể đóng phần lớn:
+
+1. **Wire**: đã có layout và byte fixture; còn quyết định 0x0201 và subprotocol.
+2. **G0**: đã có 7 cổng; còn máy benchmark.
+3. **Fixture số**: C8, nhịp đánh, hitstun, thể lực, tiến trình, liên kết, palette, manifest đã có.
+4. **Hợp đồng ledger/arena**: không đổi.
+5. **Content**: đã có cấu trúc; giá trị trị số/EXP/pool còn chờ Alpha 1.0.
+6. **Art**: đã có palette, 14 tiêu chí, frame size/pivot; còn chốt tile/projection và font.
+
+## 7. Việc cần dev quyết ngay
+
+| Ưu tiên | Quyết định | Chặn |
+| --- | --- | --- |
+| P0 | D-00 cung cấp Alpha 1.0 hoặc duyệt đặc tả thay thế | EXP, pool, giá tẩy, drop, preset, Bài B |
+| P0 | D-22 tile 90×45 vs 64×32 vs 96×48 và phép chiếu | W03, map, art |
+| P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
+| P1 | D-20/D-23 0x0201 và subprotocol | W01 wire, W04 |
+| P1 | D-18 RNG, D-19 hạ tầng | W01 exit |
+| P2 | D-01, D-05, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
+| P3 | D-10, D-11, D-12, D-14 | W04–W11 |
+
+## 8. Đề xuất cấu trúc repo
 
 ```
 docs/source/                     bản gốc, bất biến
 docs/w01/                        hồ sơ cổng W01
 fixtures/                        fixture số + lịch tick + biên bản duyệt
 packages/shared/src/content/     một tệp nguồn số, có configVersion (khi code)
-packages/shared/rules/           hàm thuần: stats, damage, links, reroll, durability, exp, lock
-server/world|ledger|session|rpc/ theo 01 §4
+packages/shared/rules/           hàm thuần
+server/world|ledger|session|rpc/
 client/ui/
 tools/qa/
 ```
 
 Quy ước ID:
 
-- Luật: `R-<MIỀN>-<số>` (ví dụ `R-REGEN-03`), ánh xạ 1-1 với dòng trong ma trận.
-- Test: giữ mã tài liệu `T-DMG`, `T-REGEN`…; bổ sung `T-WIRE`, `T-MANIFEST`, `T-REPLAY`, `T-CONTENT`, `T-TICK`, `T-PERF`.
+- Luật: `R-<MIỀN>-<số>` (ví dụ `R-REGEN-03`).
+- Test: giữ `T-DMG`, `T-REGEN`…; bổ sung `T-WIRE`, `T-MANIFEST`, `T-REPLAY`, `T-CONTENT`, `T-TICK`, `T-PERF`, `T-GATE`.
 - Fixture: `<miền>.<version>.json`, mỗi ca có `id`, `ruleIds`, `expected`, `derivation`, `status`.
-- `configVersion`: semver `content-0.1.0` cộng hash nội dung, tăng khi đổi bất kỳ số nào.
-
-## 7. Việc cần dev quyết ngay để không chặn W01
-
-| Ưu tiên | Quyết định | Chặn gì |
-| --- | --- | --- |
-| P0 | Cung cấp Lõi v1.3 / Alpha 1.0 / Art 1.1, hoặc duyệt "đặc tả thay thế" cho từng mảng | Wire, G0, pool, palette, Art CI |
-| P0 | D-17 tỉ lệ ô/WU và hình dạng collider | W03, map, art |
-| P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
-| P1 | D-18 RNG, D-19 hạ tầng | W01 exit |
-| P2 | D-01, D-05, D-13, D-15, D-16 | Manifest, đặt tên, RPC, đối soát |
+- `configVersion`: semver + hash nội dung.

@@ -1,13 +1,44 @@
 # W01 · Quyết định cần dev chốt
 
-**Trạng thái:** chờ duyệt · **Quy tắc:** mỗi quyết định có một khuyến nghị; dev có thể chọn khác. Quyết định đã chốt ghi ngày và người chốt, sau đó không đổi nếu không có phiên bản mới.
+**Trạng thái:** chờ duyệt · **Cập nhật:** 28/11/2026 · **Quy tắc:** mỗi quyết định có một khuyến nghị; dev có thể chọn khác. Quyết định đã chốt ghi ngày và người chốt, sau đó không đổi nếu không có phiên bản mới.
+
+## Cập nhật sau khi nhập Lõi v1.3 và Art 1.1
+
+| Mã | Trạng thái | Nội dung |
+| --- | --- | --- |
+| D-00 | một phần | Đã có Lõi 1.3 và Art 1.1; **còn thiếu Closed Alpha 1.0** |
+| D-01 | mở | Manifest có ba giá trị 1.0.0 / 1.1.0 / 1.2.0 |
+| D-02 | mở | Hồi đầu khi chưa từng giao tranh: +60 hay +160 |
+| D-03 | mở, nghiêng (1) | Lõi 1.3 nói "làm mới thời lượng" |
+| D-04 | một phần | Biết lượt 1 và trần lần 15; chưa có bảng giá |
+| D-05 | **đã giải quyết** | 4/7 món/lần thử |
+| D-06 | mở | Pity theo món hay theo nhân vật |
+| D-07 | **đã giải quyết** | 96 WU cung + 24 WU quái = 120 WU |
+| D-08 | **đã giải quyết** | Đủ 7 cổng G0 và ngưỡng |
+| D-09 | mở | Snapshot bình khi vào/ra cửa ải |
+| D-10 | một phần | Điều kiện Dòng ẩn 2 đã rõ; trị số còn thiếu |
+| D-11 | một phần | 5 cặp đã rõ; trị số/cộng dồn còn thiếu |
+| D-12 | một phần | 5 Bậc + phân giải đã rõ; bảng EXP/max mana còn thiếu |
+| D-13 | mở | 3 món × +5 TGPH |
+| D-14 | chặn | Bài B cần Alpha 1.0 |
+| D-15 | mở | Bộ mã lỗi RPC |
+| D-16 | mở | Bảng `ledger_entries` |
+| D-17 | **đã chốt một phần** | Ô 64 WU, tile 90×45; còn D-22 về phép chiếu |
+| D-18 | mở | RNG |
+| D-19 | một phần | Hồ sơ mạng đã có; còn máy/CI/DB |
+| D-20 | **đã rõ hướng** | Snapshot thiếu phase fields → cần 0x0201 |
+| D-21 | mở | Định dạng configVersion |
+| D-22 | **mới** | 90×45 hay 64×32 hay 96×48; đổi phép chiếu hay không |
+| D-23 | **mới** | Giữ subprotocol `nhk.v1.2` hay đổi `nhk.v2.0` |
+
+Các mục D-05, D-07, D-08 đã đủ bằng chứng, không cần hỏi lại. D-17 đã có quyết định của dev nhưng cần xác nhận hệ quả kỹ thuật ở D-22.
 
 ## 0. Ưu tiên
 
 | Mức | Quyết định | Chặn |
 | --- | --- | --- |
 | P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
-| P0 | D-17 tỉ lệ ô/WU, collider | W03, map, art |
+| P0 | D-22 tile 90×45 / 96×48 / 64×32 và phép chiếu | W03, map, art |
 | P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
 | P1 | D-18, D-19 | W01 exit |
 | P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
@@ -293,6 +324,8 @@
 
 ## D-17 · Tỉ lệ ô/WU và hình dạng collider
 
+**Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **90×45 px**. Hệ quả phép chiếu và mép lẻ chuyển sang **D-22** để xác nhận.
+
 **Câu hỏi:** một ô bản đồ rộng bao nhiêu WU; collider là vuông hay tròn?
 
 **Bối cảnh:**
@@ -379,6 +412,49 @@
 **Khuyến nghị:** (1). RPC so khớp chuỗi tuyệt đối; telemetry lưu cả chuỗi.
 
 **Ảnh hưởng:** R-CONTENT-02, T-CONTENT.
+
+---
+
+## D-22 · Tile 90×45 và phép chiếu
+
+**Câu hỏi:** giữ tile 90×45 px với ô 64 WU, hay đổi sang 96×48 / 64×32?
+
+**Bối cảnh:**
+
+- Lõi v1.3 §2.1 và Art 1.1 §1.2: `sx=(wx−wy)/2`, `sy=(wx+wy)/4`; ô 64 WU = **64×32 px**.
+- Art 1.3 §3.1: `1 WU ngang = 0,7071 px`, `1 WU cao = 0,6124 px`; ô 64 WU ≈ **90,5×45,25 px**.
+- Dev đã chốt: ô 64 WU, tile **90×45 px**.
+
+**Vấn đề:** 90×45 không phải bội nguyên của 32. Lặp tile theo ô 64 WU sẽ lẻ 0,5 px mỗi mép; zoom nguyên 2× cho 180×90 px, vẫn lệch so với 181×90,5. Pixel art thường cần lưới nguyên.
+
+**Lựa chọn:**
+
+1. Giữ 90×45, đổi phép chiếu sang 0,7071/0,3536, chấp nhận mép lẻ và xử lý bằng overlap 1 px.
+2. Dùng **96×48 px** (1,5× nguyên của 64×32) với ô 64 WU; gần 90×45 nhất mà vẫn chia hết.
+3. Dùng **64×32 px** đúng Lõi/Art 1.1; ít chi tiết hơn nhưng khớp nguồn và ngân sách.
+4. Coi 90×45 là độ phân giải nguồn, downscale về 64×32 khi đóng atlas.
+
+**Khuyến nghị:** (2) nếu muốn nhiều chi tiết và lưới nguyên; (3) nếu ưu tiên khớp nguồn và giảm dung lượng. Nếu chọn (1), phải đổi toàn bộ hằng số camera, collider px và kiểm lại G0-PERF-CLI.
+
+**Ảnh hưởng:** W03 map/collision, art tile, camera, benchmark, ngân sách 4 MB.
+
+---
+
+## D-23 · Tên subprotocol
+
+**Câu hỏi:** giữ `nhk.v1.2` hay đổi `nhk.v2.0` khi version field là `0x0200`?
+
+**Bối cảnh:** Lõi 1.3 đàm phán subprotocol `nhk.v1.2` và gửi version `0x0102`; Alpha 1.2 nâng version field lên `0x0200` nhưng không nói đổi tên subprotocol.
+
+**Lựa chọn:**
+
+1. Giữ `nhk.v1.2`, chỉ kiểm version field `0x0200` (khuyến nghị nếu muốn tương thích tên cũ).
+2. Đổi `nhk.v2.0` cho khớp version.
+3. Bỏ subprotocol, chỉ dùng version field.
+
+**Khuyến nghị:** (1) hoặc (2), miễn handshake từ chối client khác version. Ghi vào `wire.v0.2.json`.
+
+**Ảnh hưởng:** W01 wire, W04 handshake.
 
 ---
 

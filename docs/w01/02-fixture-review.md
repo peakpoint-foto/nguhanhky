@@ -1,6 +1,6 @@
 # W01 · Duyệt bộ fixture đầu tiên
 
-**Trạng thái:** chờ dev duyệt · **Bộ:** `fixtures/*.v0.1.json` · **configVersion:** `content-0.1.0`
+**Trạng thái:** chờ dev duyệt · **Bộ:** `fixtures/` v0.2 · **configVersion:** `content-0.1.0`
 
 ## 0. Mục đích
 
@@ -20,23 +20,26 @@
 | Tệp | Nội dung | Mục | verified | derived | blocked/open | Duyệt ngay? |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `damage.v0.1.json` | C8, bốn fixture gốc, biên làm tròn, tối thiểu 1, giảm Băng Sát | 13 | 9 | 4 | 0 | **Có** |
-| `attack-timing.v0.1.json` | Chu kỳ 13/19, Bài A 159/174, TGPH, Bài B | 11 | 9 | 0 | 2 | **Có** (Bài A) |
-| `ticks.v0.1.json` | 20 TPS, cửa sổ giao tranh, hồi, hồi sinh, instance, tầm với | 31 | 23 | 8 | 0 | **Có** |
+| `attack-timing.v0.2.json` | Chu kỳ 13/19, 14 mốc tốc đánh, Bài A 159/174, hitstun, Khinh Công, Bài B | 22 | 18 | 0 | 2 | **Có** |
+| `ticks.v0.1.json` | 20 TPS, hồi, map, va chạm, AOI, input, thể lực, instance | 43 | 30 | 9 | 1 | **Có** |
 | `regen.v0.1.json` | T-REGEN, ví dụ t=200, hủy ở 360, bình, vùng an toàn, cửa ải | 15 | 10 | 4 | 1 | **Có** |
 | `progress.v0.1.json` | 60/500/1.040/1.280, cấp, điểm, HP, kill credit, chết | 17 | 15 | 0 | 2 | **Có** (mốc) |
 | `durability.v0.1.json` | 10 đòn, chết, bền 0, sửa, đòn kết liễu | 12 | 8 | 0 | 4 | Một phần |
-| `links.v0.1.json` | Thủy/Mộc/Kim, Áo Hỏa → Mũ Thổ, 0/1/2 nguồn, 36% | 16 | 11 | 3 | 3 | Một phần |
+| `links.v0.2.json` | 5 cặp Hỏa/Thổ/Kim/Thủy/Mộc, Dòng ẩn 1/2, Áo Hỏa → Mũ Thổ, 36% | 24 | 20 | 3 | 1 partial | **Có** (cấu trúc) |
+| `stats.v0.1.json` | Clamp, caps, thể lực, 4 dòng hiện, 2 dòng ẩn, 5 Bậc | 18 | 16 | 0 | 2 | **Có** (cấu trúc) |
 | `reroll.v0.1.json` | Preview, reserved slot, loại trừ, hết pool, phí | 15 | 8 | 4 | 3 | Một phần |
 | `lock.v0.1.json` | Bốn số dư, lây khóa khi tẩy/sửa/phân giải | 10 | 6 | 3 | 1 | Một phần |
 | `arena.v0.1.json` | WON/LOST/ABANDONED, claim, preset, pity, restart | 19 | 15 | 1 | 3 | **Có** (state) |
 | `ledger.v0.1.json` | RPC, revision, takeover, claim, DB kill, schema, property | 32 | 27 | 5 | 0 | **Có** |
 | `economy.v0.1.json` | 1.000×20, phân vị, kiểm cứng, 4/7 | 22 | 8 | 1 | 13 | Sau |
-| `wire.v0.1.json` | 0x0200, opcode, kích thước gói, snapshot, 0x0201 | 16 | 6 | 0 | 10 | **Không** |
-| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, chiếu, normal, CI | 7 anim + 4 frame + 10 hướng | 5 | 0 | 4 | **Có** (schema) |
+| `wire.v0.2.json` | 0x0200, 14 opcode, offset/type/size, entity bits, byte fixture, 0x0201 | 28 | 26 | 1 | 1 | **Có** |
+| `gates.v0.1.json` | 7 cổng G0, hồ sơ mạng 80 ms/jitter/1% | 10 | 9 | 0 | 1 | **Có** |
+| `manifest.v0.1.json` | Drive, phaseFrames, chọn frame, hướng, chiếu, normal, 14 tiêu chí CI | 10 | 7 | 2 | 2 | **Có** (schema) |
+| `palette.v0.1.json` | 3 tầng, 51 token hex, màu Hành/telegraph/UI | 1 | 1 | 0 | 0 | **Có** |
 | `determinism.v0.1.json` | Seed, replay, cấm nguồn bất định, golden | 5 | 0 | 2 | 3 | **Có** (hợp đồng) |
-| `content-requirements.v0.1.json` | Danh mục bảng content cần nhập | 28 bảng | 7 known | 2 | 19 partial/blocked/open | **Có** (checklist) |
+| `content-requirements.v0.1.json` | Danh mục 28 bảng content cần nhập | 28 | 2 + 8 known | 1 | 3 blocked + 1 open + 13 partial | **Có** (checklist) |
 
-Tổng theo trạng thái: **160 verified**, **37 derived**, **39 blocked**, **8 open**; thêm 7 bảng content `known`, 13 bảng `partial` và 12 mục metadata `pending_*`/`required`. Toàn bộ khoảng **275 mục**.
+Tổng theo trạng thái: **235 verified**, **40 derived**, **26 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 1 `superseded` và 9 mục metadata `pending_*`/`required`. Toàn bộ khoảng **335 mục**.
 
 ## 3. Phạm vi duyệt ngay (P0 cho W01)
 
@@ -47,7 +50,7 @@ Tổng theo trạng thái: **160 verified**, **37 derived**, **39 blocked**, **8
 3. **Hợp đồng sở hữu** — `ledger`, `arena` phần trạng thái/claim.
 4. **Manifest và tất định** — `manifest` phần schema, `determinism` phần hợp đồng.
 
-Các nhóm còn lại (`reroll`, `links`, `economy`, art palette, wire) có thể duyệt từng phần khi có tài liệu gốc.
+Nhờ Lõi v1.3 và Art 1.1, các nhóm trước đây bị chặn đã duyệt được: **wire** (đủ layout + byte fixture), **gates** (đủ 7 cổng), **palette** (51 token), **links** (đủ 5 cặp), **stats** (clamp/caps). Các nhóm còn thiếu trị số: `reroll`, `economy`, `content-requirements` phần giá trị.
 
 ## 4. Kiểm chứng số học tiêu biểu
 
@@ -81,6 +84,19 @@ dmg = max(1, floor((base + flat) × (10000 + bp) × 100 / (10000 × (100 + def))
 
 Quy ước: đòn đầu bắt đầu tick 0; nếu đánh số từ 1 thì mọi giá trị +1. Cần dev xác nhận quy ước này.
 
+Bổ sung từ Lõi v1.3:
+
+| Chiêu | Windup | Active | Recovery | Cung | Sát thương | Hitstun | Tài nguyên |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| Đánh thường | 3 | 1 | chu kỳ − 4 | 96 WU / 60° | 45 | 4 | 0 |
+| Trảm Phong | 10 | 2 | 4 | 180 WU / 45° | 140 | 6 | 25 mana, CD 80 |
+| Khinh Công | 0 | 5 | 1 | 48 WU/bước, 240 WU | 0 | 0 | 40 thể lực, CD 30 |
+
+- 14 mốc tốc đánh: 0→20, 1→19, 6→18, 12→17, 18→16, 26→15, 34→14, 43→13, 54→12, 67→11, 82→10, 101→9, 123→8, 151→7.
+- Công thức: `max(7, floor(2000/(100 + atkSpeedPct)))`.
+- TGPH: `max(1, baseHitstun − floor(recoveryRating/25))`; hitstun gốc 4/6.
+- Tầm với 120 WU = cung 96 WU + bán kính quái 24 WU; Elite 172 WU là tầm riêng.
+
 ### 4.3 Hồi phục
 
 Với `t = 200`:
@@ -102,22 +118,45 @@ Lượng hồi: HP 145 → `max(1, floor(145×5/100)) = 7`; mana 100 → 5. Mana
 - Món trên mỗi lần thử: `1/1,75 = 4/7 ≈ 0,5714`.
 - Tài liệu ghi "0,571 món/lượt" — đề xuất đổi thành "món/lần thử" để tránh lẫn với lượt cửa ải.
 
+### 4.5 Wire
+
+Đã dựng đủ 14 opcode và 11 byte fixture. Kiểm tự động: tổng byte khớp khai báo.
+
+| Gói | Byte | Trường chính |
+| --- | ---: | --- |
+| WELCOME | 15 | version, selfId, serverTick, mapId, x, y |
+| MOVE_TO | 11 | seq, x, y, clientTickLow |
+| CAST_SKILL | 10 | seq, skillId, aimQ, clientTickLow |
+| DASH | 9 | seq, dirQ, clientTickLow |
+| TELEGRAPH_SPAWN | 22 | castId, startTick, impactTick, casterId, skillId, origin, dirQ |
+| COMBAT_EVENT | 19 | serverTick, castId, attacker, target, damage, hitstun, chill |
+| ACTION_RESULT | 10 | seq, resolutionTick, outcome |
+| PONG | 13 | clientTimeMs, serverTick |
+| TELEGRAPH_CANCEL | 9 | castId, serverTick |
+| SNAPSHOT_DELTA | biến thiên | header 15 B + entity record |
+
+Điểm cần chốt: snapshot thiếu `phaseStartTick`/`phaseDurationTicks` → **0x0201** (Q-09).
+
+### 4.6 Bảy cổng G0
+
+Đã nhập đủ: `G0-COMBAT-DET`, `G0-SEC-AUTH`, `G0-NET-FEEL`, `G0-PERF-SVR`, `G0-PERF-CLI`, `G0-ART-SHADER`, `G0-PLAYTEST`. Hồ sơ mạng: 80 ms RTT, jitter ±15 ms, mất gói 1%.
+
 ## 5. Các điểm cần dev chốt ngay trong bộ fixture
 
 | Mã | Nội dung | Ảnh hưởng | Đề xuất |
 | --- | --- | --- | --- |
-| D-01 | `schemaVersion` manifest là `1.2.0` hay `1.1.0` | CI asset, client | `1.2.0` |
-| D-02 | Hồi đầu khi chưa từng giao tranh: +60 hay +160 | T-REGEN, cảm giác vào game | +60 từ lúc spawn/rời thành |
-| D-03 | Uống lại bình: nối 60 tick mới hay giữ hạn cũ | T-REGEN, kinh tế bình | nối 60 tick mới |
-| D-04 | Giá tẩy lượt 1 `min(1,15)` | T-REROLL | 1 TP + 20 tiền; lượt 15/16 chờ Alpha 1.0 |
-| D-05 | "0,571 món/lượt" | T-ECON, đặt tên | 4/7 món/lần thử |
-| D-06 | Pity theo nhân vật hay theo món | T-ARENA, T-ECON | theo món, thêm khóa `(character, itemSlot)` |
+| D-00 | Còn thiếu Closed Alpha 1.0 | EXP, pool, giá tẩy, drop, preset, Bài B | cung cấp tệp hoặc duyệt đặc tả thay thế |
+| D-01 | `schemaVersion` manifest: 1.0.0 / 1.1.0 / 1.2.0 | CI asset, client | `1.2.0` |
+| D-02 | Hồi đầu khi chưa từng giao tranh: +60 hay +160 | T-REGEN | +60 từ lúc spawn/rời thành |
+| D-03 | Uống lại bình: nối 60 tick mới hay giữ hạn cũ | T-REGEN | nối 60 tick mới |
+| D-04 | Bảng giá tẩy đầy đủ | T-REROLL | lượt 1 = 1 TP + 20 tiền; chờ bảng |
+| D-06 | Pity theo nhân vật hay theo món | T-ARENA, T-ECON | theo món, khóa `(character, itemSlot)` |
 | D-09 | Bình khi vào/ra cửa ải | T-ARENA | snapshot/restore |
-| D-17 | Ô = 64 WU hay 45,25 WU; collider vuông/tròn | W03, map, art | chốt trước W03 |
+| D-17/D-22 | Tile 90×45 vs 64×32 vs 96×48 | W03, map, art | xem Q&A |
 | D-18 | RNG | W01 exit | PCG32 hoặc xoshiro128\*\*, seed 64-bit |
-| D-20 | Snapshot có đủ phase fields hay lên 0x0201 | W01, W04 | chờ Lõi v1.3 |
+| D-20/D-23 | 0x0201 và subprotocol | W01, W04 | 0x0201; giữ `nhk.v1.2` hoặc đổi `nhk.v2.0` |
 
-Danh sách đầy đủ ở `docs/w01/03-open-decisions.md`.
+Danh sách đầy đủ và mẫu trả lời ở `docs/w01/04-qa.md`; quyết định gốc ở `docs/w01/03-open-decisions.md`.
 
 ## 6. Quy trình duyệt
 

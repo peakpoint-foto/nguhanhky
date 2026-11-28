@@ -1,0 +1,132 @@
+{
+  "fixtureSet": "gates",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-GATE-01", "R-GATE-02", "R-TICK-08"],
+  "sources": [
+    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "3", "quote": "Đạt cả bảy cổng trên cùng một build ứng viên. Chạy mạng sạch và hồ sơ 80 ms RTT, jitter ±15 ms, mất gói IP 1%." }
+  ],
+  "networkProfile": {
+    "clean": "mạng sạch, ghi RTT thực tế",
+    "target": { "rttMs": 80, "jitterMs": 15, "packetLossPct": 1 },
+    "notes": [
+      "Ghi RTT thực tế, kiểu jitter và chiều áp dụng",
+      "Dùng netem để bao phủ truy lại TCP và chờ đúng thứ tự",
+      "Bài thiếu message ở tầng ứng dụng là kịch bản riêng"
+    ],
+    "status": "verified"
+  },
+  "gates": [
+    {
+      "id": "G0-COMBAT-DET",
+      "name": "Tất định và luật combat",
+      "scenario": "Replay cùng input theo tick trên cùng môi trường chạy; fixture 14 mốc tốc đánh, hit hai tick chỉ gây sát thương một lần, đòn đồng thời, windup bị ngắt, dash 240 WU trên đường trống, va chạm dọc dash, vùng an toàn, hitstun và tỷ lệ Băng Sát.",
+      "pass": [
+        "Cùng input → cùng trạng thái và sự kiện",
+        "14/14 mốc tốc đánh đúng",
+        "Một mục tiêu nhận tối đa một cú trúng mỗi lần thi triển",
+        "Đòn đồng thời phân xử theo (attackerEntityId ASC, targetEntityId ASC)",
+        "Windup bị ngắt không phát đòn",
+        "Dash 240 WU đúng trên đường trống",
+        "Hitstun và Băng Sát đúng tỷ lệ"
+      ],
+      "fixture": ["attack-timing", "determinism", "ticks"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-SEC-AUTH",
+      "name": "An toàn server-authoritative",
+      "scenario": "Fixture wire và kiểm thử phòng thủ cho opcode, chiều dài, miền dữ liệu, input quá tần suất và hành động bất hợp lệ.",
+      "pass": [
+        "Từ chối 100% gói sai opcode/độ dài/miền",
+        "Không phát sinh sát thương gian lận",
+        "State và tài nguyên chỉ đổi khi server chấp nhận",
+        "Không xuyên tường",
+        "Gateway xử lý quá tải theo cấu hình và ngắt kết nối khi vượt ngưỡng"
+      ],
+      "fixture": ["wire", "ledger"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-NET-FEEL",
+      "name": "Cảm giác mạng",
+      "scenario": "Ghi phân bố input → phản hồi hình ảnh → kết quả server; hiệu chỉnh vị trí/phút, độ lớn hiệu chỉnh, sai lệch hiển thị với impactTick.",
+      "pass": [
+        "Buffer thực thi trên 98% trong nhóm lệnh đến đúng cửa sổ, đủ điều kiện, không bị thay hoặc ngắt",
+        "Báo số mẫu và tỷ lệ input đến muộn",
+        "Khóa ngưỡng độ trễ và hiệu chỉnh sau chạy thăm dò, trước nghiệm thu"
+      ],
+      "fixture": ["ticks", "determinism"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-PERF-SVR",
+      "name": "Hiệu năng server",
+      "scenario": "Soak 30 phút với 10 socket + 40 bot; rồi 30 phút với 50 socket hoạt động tập trung cùng AOI.",
+      "pass": [
+        "p99 xử lý tick dưới 5 ms",
+        "0 GC pause quá 5 ms trong từng bài",
+        "RSS đầu/cuối cửa sổ ổn định sau làm nóng, tăng dưới 5%",
+        "Báo riêng tick trễ lịch, hàng gửi và ngắt kết nối",
+        "Chạy thêm chu kỳ kết nối/ngắt để tìm xu hướng giữ bộ nhớ"
+      ],
+      "fixture": ["ticks"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-PERF-CLI",
+      "name": "Hiệu năng client",
+      "scenario": "50 thực thể hiển thị, 8 đèn, cảnh báo đồng thời trên laptop GPU tích hợp tham chiếu.",
+      "pass": [
+        "60 FPS",
+        "1% low ít nhất 55 FPS",
+        "Tải lạnh từ mở trang đến điều khiển được nhân vật dưới 4 MB byte truyền",
+        "Ghi model, GPU, browser, độ phân giải, DPR"
+      ],
+      "fixture": ["manifest", "ticks"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-ART-SHADER",
+      "name": "Normal Map, pivot, telegraph",
+      "scenario": "Đèn chạy theo hai trục world, đủ 8 hướng, cả đứng yên và di chuyển; kiểm cả sprite lật.",
+      "pass": [
+        "Ánh sáng đúng hướng kể cả sprite lật",
+        "Điểm neo chân giữa các frame lệch 0 px trong cảnh chuẩn",
+        "Telegraph vẫn đọc được khi hiệu ứng và đèn hoạt động đồng thời"
+      ],
+      "fixture": ["manifest", "palette"],
+      "status": "verified"
+    },
+    {
+      "id": "G0-PLAYTEST",
+      "name": "Playtest thăm dò",
+      "scenario": "8–12 người, thử ở cả hai hồ sơ mạng; quan sát nhận biết cảnh báo, né bằng đi bộ/Khinh Công, hiểu lý do trúng đòn, khả năng hành động khi hai người dồn hitstun.",
+      "pass": [
+        "Chốt trước lượt nghiệm thu số lượt hợp lệ",
+        "Chốt ngưỡng nhận biết/né/giải thích",
+        "Chốt tiêu chí lỗi lặp lại",
+        "Chạy lại cùng kịch bản sau khi sửa"
+      ],
+      "fixture": [],
+      "status": "verified"
+    }
+  ],
+  "alphaOpenDecision": {
+    "rule": "Đạt cả bảy cổng trên cùng một build ứng viên.",
+    "ifRuleChanges": "Nếu đổi luật hoặc tắt Normal Map để giữ khả năng đọc cảnh báo, cập nhật phạm vi và tiêu chí liên quan trước khi chạy lại.",
+    "status": "verified"
+  },
+  "machineProfile": {
+    "status": "pending_dev_input",
+    "required": [
+      "CPU, RAM, OS của máy benchmark chính",
+      "GPU tích hợp của laptop tham chiếu",
+      "Trình duyệt và phiên bản",
+      "DPR màn hình (1 và 1,25)",
+      "Công cụ netem và cấu hình",
+      "Nơi lưu log từng cổng"
+    ]
+  }
+}

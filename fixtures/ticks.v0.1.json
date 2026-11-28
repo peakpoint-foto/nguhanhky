@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-TICK-01", "R-TICK-02", "R-TICK-03", "R-TICK-04", "R-TICK-05", "R-TICK-06", "R-TICK-07", "R-TICK-08"],
+  "ruleIds": ["R-TICK-01", "R-TICK-02", "R-TICK-03", "R-TICK-04", "R-TICK-05", "R-TICK-06", "R-TICK-07", "R-TICK-08", "R-TICK-10", "R-TICK-11", "R-TICK-12", "R-TICK-13", "R-TICK-14", "R-STAT-02"],
   "sources": [
     { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "20 tick/giây. … ở t+100 nhân vật ra khỏi giao tranh … tại t+160 hồi lần đầu, sau đó mỗi 20 tick." },
     { "doc": "01-Closed-Alpha-1.2", "section": "04 · C14", "quote": "Một Map Worker chạy nhiều instance trong cùng vòng tick, mỗi instance có EntityStore 256 slot riêng. Trần Alpha 16 instance/worker. Thứ tự xử lý tick theo instance ID tăng dần." },
@@ -59,6 +59,88 @@
     { "id": "T-10S", "ticks": 200, "seconds": 10, "status": "derived" },
     { "id": "T-19S", "ticks": 380, "seconds": 19, "status": "derived" }
   ],
+  "world": {
+    "ruleIds": ["R-TICK-10"],
+    "map": { "cols": 64, "rows": 64, "tileSizeWu": 64, "worldMin": 0, "worldMax": 4095 },
+    "flags": [
+      { "bit": 0, "name": "BLOCKED", "effect": "chặn đi bộ, Khinh Công và đường đạn" },
+      { "bit": 1, "name": "SAFE_ZONE", "effect": "vùng an toàn; cấm gây sát thương" },
+      { "bit": 2, "name": "MOB_ZONE", "effect": "vùng sinh quái" },
+      { "bit": 3, "name": "LOW_OBS", "effect": "chặn đi bộ và Khinh Công; cho đường đạn đi qua khi có kỹ năng tầm xa" }
+    ],
+    "flagsBase64": "giải mã đúng cols × rows byte",
+    "status": "verified"
+  },
+  "projectionDecision": {
+    "ruleIds": ["R-TICK-10"],
+    "decision": "D-17",
+    "chosen": "ô = 64 WU, tile vẽ 90×45 px",
+    "onScreenCellPx": [90, 45],
+    "conflict": "Lõi v1.3 §2.1 và Art 1.1 §1.2 đều dùng sx=(wx-wy)/2, sy=(wx+wy)/4, tức 64 WU = 64×32 px. Art 1.3 dùng 0,7071/0,3536, tức 64 WU ≈ 90,5×45,25 px. Lựa chọn hiện tại đi theo Art 1.3.",
+    "consequence": "Phải đổi phép chiếu sang sx=(wx-wy)×0,7071, sy=(wx+wy)×0,3536; zoom nguyên 2× cho ô 180×90 px (làm tròn) hoặc chấp nhận tile 90×45 với mép lẻ 0,5 px.",
+    "needsConfirmation": true,
+    "status": "derived"
+  },
+  "collision": {
+    "ruleIds": ["R-TICK-11"],
+    "playerRadiusWu": 20,
+    "mobRadiusWu": 24,
+    "entityVsEntity": "cho phép đi xuyên qua nhau",
+    "hardCollision": ["BLOCKED", "LOW_OBS", "biên map"],
+    "sliding": "kiểm tra và trượt theo từng trục khi đi bộ",
+    "queryExpansion": "mở rộng vùng quét theo bán kính collider tối đa của mục tiêu (24 WU)",
+    "status": "verified"
+  },
+  "movement": {
+    "ruleIds": ["R-TICK-12"],
+    "walkWuPerTick": 11,
+    "chillSpeedPenaltyPct": 35,
+    "chillSpeedWuPerTick": 7.15,
+    "dashStepWu": 48,
+    "dashTotalWu": 240,
+    "dashFixedStepEvenChilled": true,
+    "clickBehindObstacle": "dừng ở phía gần",
+    "status": "verified"
+  },
+  "stamina": {
+    "ruleIds": ["R-TICK-12"],
+    "storage": "thang ×10",
+    "max": 1000,
+    "regenPerTick": 15,
+    "chillRegen": "luân phiên +7/+8, giữ phần dư",
+    "capAfterEachTick": true,
+    "status": "verified"
+  },
+  "spatial": {
+    "ruleIds": ["R-TICK-13"],
+    "gridCellWu": 256,
+    "aoiRadiusWu": 768,
+    "telegraphAoi": "gửi thêm tới người có collider có thể bước hoặc lướt vào hitbox trước impact",
+    "status": "verified"
+  },
+  "input": {
+    "ruleIds": ["R-TICK-14", "R-STAT-02"],
+    "bufferTicks": 3,
+    "bufferOnlyInRecovery": "1–3 tick còn lại",
+    "maxMessagesPerSecondPerSocket": 25,
+    "moveToOrdering": "theo thứ tự nhận",
+    "clientPredictionHistory": 32,
+    "correctionIgnoreBelowWu": 2,
+    "correctionSmoothRangeWu": [2, 48],
+    "correctionSmoothMs": 100,
+    "correctionSnapAboveWu": 48,
+    "interpolationBufferMs": 100,
+    "clockSync": "estimatedServerTick = serverTick + ((nowMs - clientTimeMs) / 2) / 50",
+    "status": "verified"
+  },
+  "determinismOrder": {
+    "ruleIds": ["R-TICK-07", "R-TICK-13"],
+    "hitResolutionOrder": "(attackerEntityId ASC, targetEntityId ASC)",
+    "twoHitsSameTick": "có thể cùng trúng",
+    "oneHitPerCastPerTarget": true,
+    "interruptedWindup": "không phát đòn; các tick active còn lại kết thúc sau tick hiện tại",
+    "status": "verified"
+  },
   "platform": {
     "ruleIds": ["R-TICK-03", "R-TICK-08"],
     "status": "pending_dev_input",
