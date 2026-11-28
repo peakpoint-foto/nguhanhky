@@ -546,4 +546,5 @@ test("full configVersion with hash is accepted", () => {
 
 test("adjudication secret is required", () => {
   assert.throws(() => new Ledger("seed", undefined, "short"), /WEAK_ADJUDICATION_SECRET/);
+  assert.throws(() => new Ledger("seed", undefined, "aaaaaaaaaaaaaaaa"), /WEAK_ADJUDICATION_SECRET/);
 });

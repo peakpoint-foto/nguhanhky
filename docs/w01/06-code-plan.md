@@ -85,6 +85,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |
 | Thưởng các lần thắng sau | placeholder 0; drop/pity W08 |
+| `traceDigest` adjudication | placeholder HMAC(runId:sequence); thay bằng hash trace thật ở W04/W08 |
 | World tick/movement/collision | xong cơ bản; AI/leash W03 tiếp |
 
 ## 6. Lệnh kiểm
