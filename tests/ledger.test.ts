@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Ledger } from "../packages/server/src/ledger.ts";
 import { CONFIG_VERSION_FULL } from "../packages/shared/src/content/index.ts";
+import { adjudicationToken } from "../packages/server/src/adjudication.ts";
+
+const SECRET = "test-secret-0123456789";
 
 function setup() {
-  const ledger = new Ledger();
+  const ledger = new Ledger("loot-seed", undefined, SECRET);
   ledger.createCharacter("c1");
   const session = ledger.login("c1", "s1", 100);
   return { ledger, session };
@@ -331,10 +334,13 @@ test("arena RPC validates session and revision", () => {
   assert.equal(started.ok, true);
   assert.ok(started.result?.id);
   assert.equal("traceHash" in (started.result ?? {}), false);
-  assert.throws(() => ledger.finishArenaAdjudicated(started.result!.id, "WON", "trace-1"), /INVALID_TRACE/);
-  assert.throws(() => ledger.finishArenaAdjudicated(started.result!.id, "WON", "server-trace"), /INVALID_TRACE/);
+  const run = ledger.runs.get(started.result!.id)!;
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "trace-1", run.traceDigest), /INVALID_TOKEN/);
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "server-trace", run.traceDigest), /INVALID_TOKEN/);
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", adjudicationToken(SECRET, run.id, "WON", run.traceDigest), "wrong-trace"), /INVALID_TRACE/);
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "LOST", adjudicationToken(SECRET, run.id, "WON", run.traceDigest), run.traceDigest), /INVALID_TOKEN/);
 
-  const finished = ledger.finishArenaAdjudicated(started.result!.id, "WON", ledger.traceForRun(started.result!.id));
+  const finished = ledger.finishArenaAdjudicated(run.id, "WON", adjudicationToken(SECRET, run.id, "WON", run.traceDigest), run.traceDigest);
   assert.equal(finished.state, "WON");
   assert.equal(ledger.findClaim("c1", started.result!.id)?.coins, 50);
 
@@ -353,7 +359,7 @@ test("arena RPC validates session and revision", () => {
 });
 
 test("initial balances are recorded in ledger", () => {
-  const ledger = new Ledger();
+  const ledger = new Ledger("loot-seed", undefined, SECRET);
   ledger.createCharacter("c2", { coin_locked: 7 });
   const state = ledger.reconcile("c2");
   assert.equal(state.ledger.coin_locked, 7);
@@ -386,9 +392,10 @@ test("server adjudication checks ownership and authority", () => {
   const { ledger } = setup();
   ledger.createCharacter("c2");
   const run = ledger.startArena("c2", "reward");
+  const token = adjudicationToken(SECRET, run.id, "WON", run.traceDigest);
   assert.throws(() => ledger.finishArena(run.id, "WON", "c1"), /RUN_NOT_OWNED/);
-  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "wrong-trace"), /INVALID_TRACE/);
-  ledger.finishArenaAdjudicated(run.id, "WON", ledger.traceForRun(run.id));
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", token, "wrong-trace"), /INVALID_TRACE/);
+  ledger.finishArenaAdjudicated(run.id, "WON", token, run.traceDigest);
   assert.equal(ledger.findClaim("c2", run.id)?.coins, 50);
 });
 
@@ -458,7 +465,7 @@ test("failed apply rolls back balances, entries and revision", () => {
 
 test("unknown apply errors are logged through onError", () => {
   const errors: unknown[] = [];
-  const ledger = new Ledger("seed", (error) => errors.push(error));
+  const ledger = new Ledger("seed", (error) => errors.push(error), SECRET);
   ledger.createCharacter("c1");
   const session = ledger.login("c1", "s1");
   const result = ledger.applyRpc({
@@ -535,4 +542,8 @@ test("full configVersion with hash is accepted", () => {
   });
   assert.equal(result.ok, true);
   assert.equal(character.balances.coin_locked, 50);
+});
+
+test("adjudication secret is required", () => {
+  assert.throws(() => new Ledger("seed", undefined, "short"), /WEAK_ADJUDICATION_SECRET/);
 });

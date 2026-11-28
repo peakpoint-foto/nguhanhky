@@ -42,10 +42,12 @@ export function canAffordLocked(balance: number, price: number): boolean {
 export interface SpendResult {
   ok: boolean;
   balance: number;
-  error?: "NOT_ENOUGH_FUNDS";
+  error?: "NOT_ENOUGH_FUNDS" | "INVALID_PRICE" | "INVALID_BALANCE";
 }
 
 export function spendLocked(balance: number, price: number): SpendResult {
+  if (!Number.isSafeInteger(balance) || balance < 0) return { ok: false, balance, error: "INVALID_BALANCE" };
+  if (!Number.isSafeInteger(price) || price < 0) return { ok: false, balance, error: "INVALID_PRICE" };
   if (balance < price) return { ok: false, balance, error: "NOT_ENOUGH_FUNDS" };
   return { ok: true, balance: balance - price };
 }

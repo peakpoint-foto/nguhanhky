@@ -1,7 +1,7 @@
-import { createHmac } from "node:crypto";
 import { CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
 import { createStreams } from "../../shared/src/rng/streams.ts";
+import { adjudicationToken, assertAdjudicationSecret, runTraceDigest, verifyAdjudication } from "./adjudication.ts";
 
 export type Currency = "coin_locked" | "coin_open" | "tp_locked" | "tp_open";
 export type ItemLocation = "bag" | "equip" | "pending";
@@ -46,6 +46,7 @@ export interface ArenaRunState {
   characterId: string;
   mode: RunMode;
   state: RunState;
+  traceDigest: string;
 }
 
 export interface ArenaRunDto {
@@ -152,7 +153,8 @@ export class Ledger {
   private readonly onError?: (error: unknown) => void;
   private readonly adjudicationSecret: string;
 
-  constructor(lootSeed = "loot-seed", onError?: (error: unknown) => void, adjudicationSecret = "dev-secret") {
+  constructor(lootSeed: string, onError: ((error: unknown) => void) | undefined, adjudicationSecret: string) {
+    assertAdjudicationSecret(adjudicationSecret);
     this.lootRng = createStreams(lootSeed).loot;
     this.onError = onError;
     this.adjudicationSecret = adjudicationSecret;
@@ -281,11 +283,13 @@ export class Ledger {
   startArena(characterId: string, mode: RunMode): ArenaRunState {
     this.requireCharacter(characterId);
     if (this.getRunning(characterId)) throw new Error("RUN_ALREADY_RUNNING");
+    const id = this.nextId("run");
     const run: ArenaRunState = {
-      id: this.nextId("run"),
+      id,
       characterId,
       mode,
       state: "RUNNING",
+      traceDigest: runTraceDigest(this.adjudicationSecret, id, this.sequence),
     };
     this.runs.set(run.id, run);
     return run;
@@ -319,13 +323,19 @@ export class Ledger {
     return run;
   }
 
-  finishArenaAdjudicated(runId: string, outcome: Exclude<RunState, "RUNNING">, traceHash: string): ArenaRunState {
-    if (traceHash !== this.traceForRun(runId)) throw new Error("INVALID_TRACE");
+  finishArenaAdjudicated(
+    runId: string,
+    outcome: Exclude<RunState, "RUNNING">,
+    token: string,
+    traceHash: string,
+  ): ArenaRunState {
+    const run = this.runs.get(runId);
+    if (!run) throw new Error("RUN_NOT_FOUND");
+    if (run.traceDigest !== traceHash) throw new Error("INVALID_TRACE");
+    if (!verifyAdjudication(this.adjudicationSecret, token, runId, outcome, traceHash)) {
+      throw new Error("INVALID_TOKEN");
+    }
     return this.finishArena(runId, outcome);
-  }
-
-  traceForRun(runId: string): string {
-    return createHmac("sha256", this.adjudicationSecret).update(runId).digest("hex");
   }
 
   claimReward(input: ClaimInput): RpcResult<ClaimResult> {

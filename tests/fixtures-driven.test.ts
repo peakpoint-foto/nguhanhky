@@ -125,6 +125,10 @@ test("lock fixture cases resolve from fee source and operation", () => {
     ok: true,
     balance: 10,
   });
+  assert.deepEqual(spendLocked(5, -100), { ok: false, balance: 5, error: "INVALID_PRICE" });
+  assert.deepEqual(spendLocked(5, Number.NaN), { ok: false, balance: 5, error: "INVALID_PRICE" });
+  assert.deepEqual(spendLocked(5, 0.5), { ok: false, balance: 5, error: "INVALID_PRICE" });
+  assert.deepEqual(spendLocked(-1, 10), { ok: false, balance: -1, error: "INVALID_BALANCE" });
   const ambiguous = data.cases.find((item: any) => item.id === "LOCK-SOURCE-AMBIGUOUS");
   assert.equal(resolveLock({ ...ambiguous.input, feeSource: "tp_locked" }).requiresExplicitFeeSource, false);
 });
