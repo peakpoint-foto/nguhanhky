@@ -331,6 +331,12 @@ export function encodeItemResult(packet: Omit<ItemResult, "type">): Uint8Array {
 }
 
 export function encodeEntity(entity: EntitySnapshot): Uint8Array {
+  const bytes = new Uint8Array(4 + entityPayloadSize(entity));
+  writeEntity(new DataView(bytes.buffer), 0, entity);
+  return bytes;
+}
+
+function writeEntity(view: DataView, offset: number, entity: EntitySnapshot): number {
   let mask = 0;
   if (entity.x !== undefined && entity.y !== undefined) mask |= 1 << ENTITY_BITS.POSITION;
   if (entity.dirQ !== undefined) mask |= 1 << ENTITY_BITS.DIRECTION;
@@ -344,10 +350,6 @@ export function encodeEntity(entity: EntitySnapshot): Uint8Array {
   if (entity.phaseStartTick !== undefined) mask |= 1 << ENTITY_BITS.PHASE_START;
   if (entity.phaseDurationTicks !== undefined) mask |= 1 << ENTITY_BITS.PHASE_DURATION;
 
-  const payloadSize = entityPayloadSize(entity);
-  const bytes = new Uint8Array(4 + payloadSize);
-  const view = new DataView(bytes.buffer);
-  let offset = 0;
   view.setUint16(offset, entity.entityId, true);
   offset += 2;
   view.setUint16(offset, mask, true);
@@ -399,12 +401,12 @@ export function encodeEntity(entity: EntitySnapshot): Uint8Array {
     view.setUint16(offset, entity.phaseDurationTicks, true);
     offset += 2;
   }
-  return bytes;
+  return offset;
 }
 
 export function encodeSnapshotDelta(packet: Omit<SnapshotDelta, "type">, opcode = OPCODE.SNAPSHOT_DELTA): Uint8Array {
-  const entityBytes = packet.entities.map(encodeEntity);
-  const total = 15 + entityBytes.reduce((sum, bytes) => sum + bytes.length, 0);
+  let total = 15 + 4 * packet.entities.length;
+  for (const entity of packet.entities) total += entityPayloadSize(entity);
   const bytes = new Uint8Array(total);
   const view = new DataView(bytes.buffer);
   view.setUint8(0, opcode);
@@ -413,10 +415,7 @@ export function encodeSnapshotDelta(packet: Omit<SnapshotDelta, "type">, opcode 
   view.setUint32(9, packet.lastResolvedMoveSeq, true);
   view.setUint16(13, packet.entities.length, true);
   let offset = 15;
-  for (const entity of entityBytes) {
-    bytes.set(entity, offset);
-    offset += entity.length;
-  }
+  for (const entity of packet.entities) offset = writeEntity(view, offset, entity);
   return bytes;
 }
 

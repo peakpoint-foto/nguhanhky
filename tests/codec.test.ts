@@ -12,9 +12,11 @@ import {
   encodePing,
   encodePong,
   encodeSnapshotDelta,
+  encodeSnapshotFull,
   encodeTelegraphCancel,
   encodeTelegraphSpawn,
   encodeWelcome,
+  type EntitySnapshot,
 } from "../packages/shared/src/protocol/codec.ts";
 
 const wire = fixture<any>("wire.v0.2.json");
@@ -100,6 +102,35 @@ test("round-trip fixed packets", () => {
     const decoded = decodePacket(bytes);
     assert.ok(decoded.type);
   }
+});
+
+test("snapshot round-trips 50 mixed entities with deterministic bytes", () => {
+  const entities = Array.from({ length: 50 }, (_, i): EntitySnapshot => {
+    const fields = i === 0 ? 0x7ff : (i - 1) * 47;
+    return {
+      entityId: 300 + i,
+      ...(fields & 1 ? { x: i, y: 4095 - i } : {}),
+      ...(fields & 2 ? { dirQ: i - 25 } : {}),
+      ...(fields & 4 ? { flags: i } : {}),
+      ...(fields & 8 ? { hp: i, maxHp: 500 + i } : {}),
+      ...(fields & 16 ? { stamina: i * 10 } : {}),
+      ...(fields & 32 ? { skillId: i, phaseTicksLeft: 2 * i } : {}),
+      ...(fields & 64 ? { despawn: true } : {}),
+      ...(fields & 128 ? { mana: i * 20 } : {}),
+      ...(fields & 256 ? { entityType: i % 3 } : {}),
+      ...(fields & 512 ? { phaseStartTick: 70_000 + i } : {}),
+      ...(fields & 1024 ? { phaseDurationTicks: 256 + i } : {}),
+    };
+  });
+  const packet = { serverTick: 70_100, ackSeq: 70_001, lastResolvedMoveSeq: 70_000, entities };
+  const delta = encodeSnapshotDelta(packet);
+  assert.deepEqual(decodePacket(delta), { type: "SNAPSHOT_DELTA", ...packet });
+  assert.deepEqual(encodeSnapshotDelta(packet), delta);
+
+  const full = encodeSnapshotFull(packet);
+  assert.equal(full[0], 0x17);
+  assert.deepEqual(full.subarray(1), delta.subarray(1));
+  assert.deepEqual(decodePacket(full), { type: "SNAPSHOT_FULL", ...packet });
 });
 
 test("codec rejects invalid coordinates and unknown opcode", () => {

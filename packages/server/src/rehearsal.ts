@@ -198,18 +198,18 @@ function netFeelGate(): GateRecord {
 function perfServerGate(ticks: number, warmupTicks: number): GateRecord {
   const best = bestOf(2, ticks, warmupTicks, 16);
   const threshold = 5;
-  if (best.combinedP99 <= threshold) {
+  if (best.combinedCpuP99 <= threshold) {
     return {
       id: "G0-PERF-SVR",
       name: "Hiệu năng server",
       status: "pass",
       fixture: ["ticks"],
-      checks: [{ id: "tick-p99", status: "pass", detail: `16 instance: tick ${best.tick.p99.toFixed(3)} ms + snapshot ${best.snapshot.p99.toFixed(3)} ms`, value: best.combinedP99 }],
+      checks: [{ id: "tick-p99", status: "pass", detail: `${formatPerfP99(best)}; ngưỡng ${threshold} ms`, value: best.combinedCpuP99 }],
       coverageNotes: ["Chưa soak 30 phút với 10 socket + 40 bot; số đo là bench tổng hợp."],
     };
   }
   const fallback = bestOf(1, ticks, warmupTicks, 8);
-  const ok = fallback.combinedP99 <= threshold;
+  const ok = fallback.combinedCpuP99 <= threshold;
   return {
     id: "G0-PERF-SVR",
     name: "Hiệu năng server",
@@ -218,11 +218,15 @@ function perfServerGate(ticks: number, warmupTicks: number): GateRecord {
     checks: [{
       id: "tick-p99",
       status: ok ? "pass" : "fail",
-      detail: `16 instance ${best.combinedP99.toFixed(3)} ms > ${threshold}; 8 instance ${fallback.combinedP99.toFixed(3)} ms`,
-      value: fallback.combinedP99,
+      detail: `${formatPerfP99(best)}; ${formatPerfP99(fallback)}; ngưỡng ${threshold} ms`,
+      value: fallback.combinedCpuP99,
     }],
     coverageNotes: ["Fallback 8 instance theo R-TICK-03."],
   };
+}
+
+function formatPerfP99(result: TickBenchmark): string {
+  return `${result.instances} instance: CPU p99 ${result.combinedCpuP99.toFixed(3)} ms (wall p99 ${result.combinedP99.toFixed(3)} ms)`;
 }
 
 function perfClientGate(root: string): GateRecord {
@@ -309,7 +313,7 @@ function bestOf(runs: number, ticks: number, warmupTicks: number, instances: num
   let best: TickBenchmark | undefined;
   for (let index = 0; index < runs; index += 1) {
     const result = benchmarkTicks({ instances, ticks, warmupTicks });
-    if (!best || result.combinedP99 < best.combinedP99) best = result;
+    if (!best || result.combinedCpuP99 < best.combinedCpuP99) best = result;
   }
   return best!;
 }

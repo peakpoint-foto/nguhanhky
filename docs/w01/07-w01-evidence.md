@@ -338,3 +338,16 @@ Ghi chú flake: guard p99 trong gate bị spike do Node test runner chạy song 
 
 - `npm run rehearse`: **G0-NET-FEEL pass**. Với PCG32 seed `net-feel-seed`, tick 50 ms, RTT 80 ms ±15 ms và loss 1%, **998/1.000 lệnh vào cửa sổ (99,80% ≥ 98%)**, 2 lệnh muộn và 0 lệnh rớt. Độ trễ so với tick dự kiến: p50 = 0 tick, p99 = 1 tick.
 - Đây là mô hình buffer tất định, cho phép gửi lại một lần sau 1 tick; chưa đo bằng `netem` trên socket thật. Lệnh rớt được tính riêng với lệnh muộn, vẫn nằm trong mẫu số tỷ lệ nhưng không được đưa vào phân vị độ trễ.
+
+## Vòng 23 · Bench p99 ổn định bằng CPU-time
+
+- CI run `46140782457` trên runner dùng chung ghi nhận wall p99 7,799 ms ở 16 instance và 5,287 ms khi fallback 8; cả hai vượt ngưỡng 5 ms do wall time tính cả thời gian tiến trình chờ được chạy.
+- `npm run bench` và G0-PERF-SVR áp dụng ngưỡng R-TICK-03 trên tổng CPU p99 của tick và snapshot. Wall time vẫn được báo để đối chiếu, nhưng không quyết định đạt hay fallback.
+
+## Vòng 24 · Snapshot encode một lần cấp phát
+
+- `encodeSnapshotDelta` không còn tạo `Uint8Array` cho từng entity rồi copy; nó tính tổng kích thước và ghi trực tiếp vào một buffer qua `writeEntity`.
+- Byte không đổi: 12 fixture wire cũ khớp 100%; so sánh byte-for-byte với HEAD khớp 2.048 mask entity cho cả SNAPSHOT_DELTA và SNAPSHOT_FULL; test 50 entity hỗn hợp round-trip + encode lặp + opcode 0x17.
+- `npm run bench` local: 16 instance **wall p99 0,695 ms; CPU p99 0,779 ms** (trước tối ưu wall 3,9 ms / CPU 7,2 ms), PASS không fallback.
+- `npm run rehearse`: G0-PERF-SVR pass tại 16 instance, CPU p99 1,293 ms (wall 0,713 ms).
+- Full suite: 180 test, 180 pass, 0 fail.

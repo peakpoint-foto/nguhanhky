@@ -25,4 +25,10 @@ test("benchmark harness runs a small workload without timing assertions", () => 
   for (const value of [result.tick.p50, result.tick.p99, result.snapshot.p99, result.combinedP99]) {
     assert.ok(Number.isFinite(value) && value >= 0);
   }
+  assert.equal(result.tickCpu.samples, 5);
+  assert.equal(result.snapshotCpu.samples, 5);
+  assert.equal(result.combinedCpuP99, result.tickCpu.p99 + result.snapshotCpu.p99);
+  for (const value of [...Object.values(result.tickCpu), ...Object.values(result.snapshotCpu), result.combinedCpuP99]) {
+    assert.ok(Number.isFinite(value) && value >= 0);
+  }
 });

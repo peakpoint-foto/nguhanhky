@@ -26,6 +26,9 @@ export interface TickBenchmark {
   tick: Percentiles;
   snapshot: Percentiles;
   combinedP99: number;
+  tickCpu: Percentiles;
+  snapshotCpu: Percentiles;
+  combinedCpuP99: number;
 }
 
 export function percentiles(values: readonly number[]): Percentiles {
@@ -55,11 +58,17 @@ export function benchmarkTicks(options: BenchOptions = {}): TickBenchmark {
   }
 
   const tickSamples: number[] = [];
+  const tickCpuSamples: number[] = [];
   for (let tick = 0; tick < warmupTicks + ticks; tick += 1) {
+    const cpuStart = tick >= warmupTicks ? process.cpuUsage() : undefined;
     const start = performance.now();
     manager.tickAll(players);
     const elapsed = performance.now() - start;
-    if (tick >= warmupTicks) tickSamples.push(elapsed);
+    if (cpuStart) {
+      const { user, system } = process.cpuUsage(cpuStart);
+      tickSamples.push(elapsed);
+      tickCpuSamples.push((user + system) / 1000);
+    }
   }
 
   const snapshotEntities: EntitySnapshot[] = Array.from({ length: entitiesPerInstance }, (_, entity) => ({
@@ -74,7 +83,9 @@ export function benchmarkTicks(options: BenchOptions = {}): TickBenchmark {
     entityType: 1,
   }));
   const snapshotSamples: number[] = [];
+  const snapshotCpuSamples: number[] = [];
   for (let tick = 0; tick < warmupTicks + ticks; tick += 1) {
+    const cpuStart = tick >= warmupTicks ? process.cpuUsage() : undefined;
     const start = performance.now();
     for (let client = 0; client < clients; client += 1) {
       encodeSnapshotDelta({
@@ -85,11 +96,17 @@ export function benchmarkTicks(options: BenchOptions = {}): TickBenchmark {
       });
     }
     const elapsed = performance.now() - start;
-    if (tick >= warmupTicks) snapshotSamples.push(elapsed);
+    if (cpuStart) {
+      const { user, system } = process.cpuUsage(cpuStart);
+      snapshotSamples.push(elapsed);
+      snapshotCpuSamples.push((user + system) / 1000);
+    }
   }
 
   const tickStats = percentiles(tickSamples);
   const snapshotStats = percentiles(snapshotSamples);
+  const tickCpu = percentiles(tickCpuSamples);
+  const snapshotCpu = percentiles(snapshotCpuSamples);
   return {
     instances,
     entitiesPerInstance,
@@ -97,13 +114,16 @@ export function benchmarkTicks(options: BenchOptions = {}): TickBenchmark {
     tick: tickStats,
     snapshot: snapshotStats,
     combinedP99: tickStats.p99 + snapshotStats.p99,
+    tickCpu,
+    snapshotCpu,
+    combinedCpuP99: tickCpu.p99 + snapshotCpu.p99,
   };
 }
 
 export function decideInstanceLimit(budgetMs = 5): 16 | 8 {
   const at16 = benchmarkTicks({ instances: 16 });
-  if (at16.combinedP99 <= budgetMs) return 16;
+  if (at16.combinedCpuP99 <= budgetMs) return 16;
   const at8 = benchmarkTicks({ instances: 8 });
-  if (at8.combinedP99 <= budgetMs) return 8;
+  if (at8.combinedCpuP99 <= budgetMs) return 8;
   return 8;
 }

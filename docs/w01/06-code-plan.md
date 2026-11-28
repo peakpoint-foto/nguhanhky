@@ -50,6 +50,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 42 | W09 flow: arena→claim→inventory, fixture WON, ledger 50 coin, pity rỗng | `tests/arena-flow.test.ts` |
 | 43 | W09 rehearsal: 7 gate record, combat/sec pass, pending rõ, JSON | `tests/w09-rehearsal.test.ts` |
 | 44 | NET-FEEL: deterministic buffer, ratio, hash | tests/net-input-buffer.test.ts |
+| 45 | Snapshot encode: 50 entity hỗn hợp round-trip, byte ổn định, SNAPSHOT_FULL 0x17 | `tests/codec.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -119,7 +120,8 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Gateway item RPC | xong: opcode 0x05–0x08, `ITEM_RESULT` 0x18 + ACTION_RESULT, hàng đợi tuần tự, binding nhân vật |
 | Replay Bài B + T-DMG | xong: 13/10 cửa sổ, hitstun 0 lệch, hash vàng PCG32, 48/140/240 khớp fixture |
 | T-ECON ledger/PG | xong: giá tẩy, phí sửa, chống trừ hai lần, không trừ khi fail, reconcile + hash vàng |
-| Benchmark p99 | xong: 16×256 entity, tick+snapshot p99 3,94 ms ≤ 5 ms, fallback 8 tự động |
+| Benchmark p99 | xong: 16×256 entity, ngưỡng 5 ms theo CPU p99 của tick+snapshot, fallback 8 tự động; vẫn báo wall time |
+| Snapshot encode | xong: một lần cấp phát, byte-identical, wall p99 0,695 ms / CPU 0,779 ms ở 16 instance |
 | ArenaSystem W08 | xong: preset fast/heavy 53/67, elite 60, stage 600 HP, outcome/claim/first-win |
 | DropSystem | xong: pity theo slot, 2 trượt bảo đảm, tối đa 3 lần/món, PCG32 loot nối Ledger claim |
 | Drop pipeline PG | xong: attempt→claim→inventory, replay idempotent, full bag pending, quest_progress |
