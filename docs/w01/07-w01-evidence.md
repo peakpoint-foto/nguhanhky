@@ -156,3 +156,10 @@ Nguồn đối chiếu: `fixtures/damage.v0.1.json`, `fixtures/attack-timing.v0.
 - Hash vàng (PCG32 seed `bai-b-replay-alpha`):
   - Nhanh: trace `9af0f468fc54367f0a221750aab03cf6307c4a9fe0d4824ef1c39629ebe930d8`, combined `8d31dcd07b5ff6b546b46c67198faae8a5344f4f008b2593f63d7995e03377e4`.
   - Nặng: trace `a9f6a76d91ceab99d0ba587750e9ce5ce3639aef66618d4d8ee6b8f54c30208f`, combined `9ac76b1e1547277c1f6a5e0831050ea249eaa7433ecc7097525d825d5364a262`.
+
+## Vòng 10 · Client gọi RPC tẩy/sửa (W04)
+
+- `packages/client/src/item-rpc.ts`: `ItemRpcController` gửi đúng 4 packet opcode 0x05–0x08 qua `encodeItemRpc`, giữ `revision`, ghép `ITEM_RESULT` + `ACTION_RESULT` theo `seq`, định dạng dòng trạng thái.
+- `packages/client/src/main.ts`: phím R/T/Y/U và 4 nút DOM gọi preview/apply tẩy/sửa; item lấy từ `?item=<uuid>`; HUD hiển thị kết quả/lỗi.
+- `packages/client/index.html`: thanh nút + vùng trạng thái; nút tắt khi thiếu item id.
+- Test `tests/client-item-rpc.test.ts` 7 ca: encode 4 packet + revision, revision chỉ tăng khi apply ok, lỗi giữ revision, `ACTION_RESULT` lệch seq bị bỏ, kết quả về sai thứ tự vẫn đúng kind, payload hỏng không ném lỗi, format đủ 4 hành động.

@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
 import { buildRenderPlan, screenToWorld } from "./render-plan.ts";
+import { ItemRpcController, type ItemRpcKind } from "./item-rpc.ts";
 import { decodePacket, encodeCastSkill, encodeMoveTo, type SnapshotDelta } from "../../shared/src/protocol/codec.ts";
 
 const hud = document.querySelector<HTMLDivElement>("#hud")!;
@@ -19,7 +20,45 @@ let snapshot: SnapshotDelta | null = null;
 let seq = 0;
 let status = "connecting…";
 
+const itemParam = new URLSearchParams(window.location.search).get("item");
+const validItemId = itemParam !== null && /^[0-9a-f-]{36}$/i.test(itemParam);
+const itemButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-item-action]")];
+const itemStatusEl = document.querySelector<HTMLDivElement>("#item-status");
+
 const socket = new WebSocket(import.meta.env.VITE_WS_URL ?? "ws://127.0.0.1:8080");
+const itemController = validItemId ? new ItemRpcController(socket, itemParam!) : undefined;
+
+function setItemStatus(text: string): void {
+  if (itemStatusEl) itemStatusEl.textContent = text;
+}
+
+if (!validItemId) setItemStatus("thiếu ?item=<uuid> để bật tẩy/sửa");
+
+function runItemAction(action: ItemRpcKind): void {
+  if (!itemController) {
+    setItemStatus("thiếu ?item=<uuid> để bật tẩy/sửa");
+    return;
+  }
+  if (socket.readyState !== WebSocket.OPEN) {
+    setItemStatus("chưa kết nối");
+    return;
+  }
+  if (action === "PREVIEW_REROLL") itemController.previewReroll();
+  else if (action === "APPLY_REROLL") itemController.applyReroll();
+  else if (action === "PREVIEW_REPAIR") itemController.previewRepair();
+  else itemController.applyRepair();
+  setItemStatus(`gửi ${action.toLowerCase()} · rev ${itemController.revision}`);
+}
+
+for (const button of itemButtons) {
+  button.disabled = !itemController;
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const action = button.dataset.itemAction;
+    if (!action) return;
+    runItemAction(action.toUpperCase() as ItemRpcKind);
+  });
+}
 socket.binaryType = "arraybuffer";
 socket.addEventListener("open", () => {
   status = "connected";
@@ -32,6 +71,12 @@ socket.addEventListener("message", (event) => {
   if (packet.type === "WELCOME") selfId = packet.selfId;
   if (packet.type === "SNAPSHOT_DELTA") snapshot = packet;
   if (packet.type === "COMBAT_EVENT") status = `hit ${packet.damage} on ${packet.targetId}`;
+  if (itemController && (packet.type === "ITEM_RESULT" || packet.type === "ACTION_RESULT")) {
+    const state = itemController.handle(packet);
+    if (state) {
+      setItemStatus(state.message);
+    }
+  }
 });
 
 app.canvas.addEventListener("pointerdown", (event) => {
@@ -60,7 +105,7 @@ app.ticker.add(() => {
     worldLayer.addChild(g);
   }
   const self = plan.entities.find((entity) => entity.isSelf);
-  hudText.text = `${status}\ntick ${snapshot.serverTick}\nself ${selfId} hp ${self ? Math.round((self.hpPct ?? 1) * 145) : "?"}/145\nclick to move · 1/2/3 cast basic/Trảm/Khinh Công`;
+  hudText.text = `${status}\ntick ${snapshot.serverTick}\nself ${selfId} hp ${self ? Math.round((self.hpPct ?? 1) * 145) : "?"}/145\nclick to move · 1/2/3 cast basic/Trảm/Khinh Công\nR/T xem-tẩy · Y/U xem-sửa`;
 });
 
 window.addEventListener("keydown", (event) => {
@@ -69,6 +114,9 @@ window.addEventListener("keydown", (event) => {
     const skillId = Number(event.key);
     socket.send(encodeCastSkill({ seq: ++seq, skillId, aimQ: 0, clientTickLow: 0 }));
   }
+  const itemKey = { r: "PREVIEW_REROLL", t: "APPLY_REROLL", y: "PREVIEW_REPAIR", u: "APPLY_REPAIR" } as const;
+  const action = itemKey[event.key.toLowerCase() as keyof typeof itemKey];
+  if (action) runItemAction(action);
 });
 
 void hud;

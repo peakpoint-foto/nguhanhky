@@ -8,10 +8,25 @@
       html, body { margin: 0; height: 100%; background: #11151d; overflow: hidden; }
       canvas { display: block; }
       #hud { position: fixed; left: 12px; top: 12px; color: #e2e8f0; font: 14px/1.4 ui-monospace, monospace; white-space: pre; }
+      #item-bar { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+      #item-bar button {
+        background: #1f2937; color: #e2e8f0; border: 1px solid #374151; border-radius: 6px;
+        padding: 6px 10px; font: 12px/1 ui-monospace, monospace; cursor: pointer;
+      }
+      #item-bar button:hover:not(:disabled) { background: #374151; }
+      #item-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+      #item-status { position: fixed; left: 12px; bottom: 52px; color: #93c5fd; font: 13px/1.4 ui-monospace, monospace; white-space: pre; }
     </style>
   </head>
   <body>
     <div id="hud">connecting…</div>
+    <div id="item-status"></div>
+    <div id="item-bar">
+      <button data-item-action="preview_reroll" disabled>Xem tẩy (R)</button>
+      <button data-item-action="apply_reroll" disabled>Tẩy (T)</button>
+      <button data-item-action="preview_repair" disabled>Xem sửa (Y)</button>
+      <button data-item-action="apply_repair" disabled>Sửa (U)</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
