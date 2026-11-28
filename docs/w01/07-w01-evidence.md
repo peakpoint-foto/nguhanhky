@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `64a8daf` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `4b60f6d` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 79
-pass 79
+tests 80
+pass 80
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 79 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 80 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
@@ -118,4 +118,9 @@ services:
   - `traceHash` không còn trong DTO `startArenaRpc`; HMAC(runId, secret server) thay chuỗi tuần tự.
   - Test `startArenaRpc` không chứa `traceHash`; `trace-1`/`server-trace` → `INVALID_TRACE`.
   - `spendLocked` trả `NOT_ENOUGH_FUNDS` và không trừ; `requiresExplicitFeeSource` chỉ khi chưa chọn `feeSource`.
-- Vòng 7: đang chạy lại trên `64a8daf`.
+- Vòng 7 (adjudication secret): đã sửa.
+  - Bắt buộc secret ≥16 ký tự, không còn mặc định; thiếu → `WEAK_ADJUDICATION_SECRET`.
+  - Token HMAC ràng buộc `runId + outcome + traceDigest`; so `timingSafeEqual`; bỏ `traceForRun` public.
+  - `startArenaRpc` chỉ trả DTO `{id, mode, state}`.
+  - `spendLocked` từ chối giá âm/NaN/phân số.
+- Vòng 8: đang chạy lại trên `4b60f6d`.
