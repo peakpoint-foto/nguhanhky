@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `8142f37` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `40e78dc` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -102,4 +102,5 @@ services:
   - DB `ON_ERROR_STOP`, trigger append-only, smoke kiểm ràng buộc.
   - `CONFIG_VERSION_FULL` semver+hash; 3 stream RNG; audit status dọn.
 - Lock/durability/links có code thật: `resolveLock`, `DurabilityTracker`, `pairLinkActive`, `pAtLeastOneFire`.
-- Vòng 4 (lease/adjudication/test thật): đã sửa; đang chạy lại trên `8142f37`.
+- Vòng 4 (lease/adjudication/test thật): đã sửa; đang chạy lại trên `40e78dc`.
+- Bổ sung: rollback sâu giữ tham chiếu `balances`; `compareBaiB` trả người thắng.
