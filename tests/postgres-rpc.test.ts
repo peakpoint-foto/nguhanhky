@@ -178,3 +178,60 @@ test("repair is free before first win and costs after", { skip: !enabled }, asyn
     await pool.end();
   }
 });
+
+test("reroll keeps ledger reconciliation balanced", { skip: !enabled }, async () => {
+  const pool = new pg.Pool({ connectionString: url });
+  try {
+    await migrate(pool);
+    const store = new PostgresOwnership(pool);
+    const character = await store.createCharacter({ name: `rpc-balance-${randomUUID()}`, bagItems: 1 });
+    const item = await pool.query<{ id: string }>(
+      "select id from items where owner_id=$1 and location='bag' limit 1",
+      [character.id],
+    );
+    const itemId = item.rows[0].id;
+    await pool.query(
+      "insert into item_affixes(item_id, affix_index, type, value, reserved) values($1,0,'Atk',3,false)",
+      [itemId],
+    );
+    const grant = await pool.query<{ id: string }>(
+      "insert into operations(id, character_id, request_id, content_hash, result_json, revision) values(gen_random_uuid(),$1,'grant','grant','{}'::jsonb,0) returning id",
+      [character.id],
+    );
+    const grantId = grant.rows[0].id;
+    for (const [asset, delta] of [["tp_locked", 10], ["coin_locked", 100]] as const) {
+      await pool.query(
+        `insert into ledger_entries(character_id, kind, asset, delta, source, sink, ref_operation_id, revision)
+         values($1,'grant',$2,$3,'admin','grant',$4,0)`,
+        [character.id, asset, delta, grantId],
+      );
+    }
+    await pool.query("update characters set tp_locked=10, coin_locked=100 where id=$1", [character.id]);
+    const session = await store.login(character.id, "s1");
+
+    const before = await store.reconcile(character.id);
+    assert.equal(before.balanced, true);
+
+    const applied = await store.applyReroll({
+      characterId: character.id,
+      sessionId: "s1",
+      generation: session.generation,
+      itemId,
+      affixIndex: 0,
+      expectedRevision: 0,
+      configVersion: CONFIG_VERSION_FULL,
+      requestId: "reroll-balance",
+      feeSource: "locked",
+    });
+    assert.equal(applied.ok, true);
+
+    const after = await store.reconcile(character.id);
+    assert.equal(after.balances.tp_locked, 9);
+    assert.equal(after.balances.coin_locked, 80);
+    assert.equal(after.ledger.tp_locked, 9);
+    assert.equal(after.ledger.coin_locked, 80);
+    assert.equal(after.balanced, true);
+  } finally {
+    await pool.end();
+  }
+});

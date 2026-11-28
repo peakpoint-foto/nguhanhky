@@ -31,6 +31,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 22 | Postgres concurrent claim: hai kết nối, coin một lần | `tests/postgres-ownership.test.ts` |
 | 24 | Reroll rule: preview loại type hiện tại, giá theo lượt, roll deterministic | `tests/reroll.test.ts` |
 | 25 | Reroll/repair RPC: apply, retry replay, NOT_ENOUGH_FUNDS, REVISION_MISMATCH, repair free/paid | `tests/postgres-rpc.test.ts` |
+| 26 | Reroll giữ cân sổ ledger: grant 10/100 → 9/80, balanced | `tests/postgres-rpc.test.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |

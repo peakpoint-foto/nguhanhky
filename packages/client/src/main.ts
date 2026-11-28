@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
 import { buildRenderPlan, screenToWorld } from "./render-plan.ts";
-import { decodePacket, encodeMoveTo, type SnapshotDelta } from "../../shared/src/protocol/codec.ts";
+import { decodePacket, encodeCastSkill, encodeMoveTo, type SnapshotDelta } from "../../shared/src/protocol/codec.ts";
 
 const hud = document.querySelector<HTMLDivElement>("#hud")!;
 const app = new Application();
@@ -67,14 +67,7 @@ window.addEventListener("keydown", (event) => {
   if (!snapshot || selfId === 0) return;
   if (event.key === "1" || event.key === "2" || event.key === "3") {
     const skillId = Number(event.key);
-    const packet = new Uint8Array(10);
-    const view = new DataView(packet.buffer);
-    view.setUint8(0, 0x02);
-    view.setUint32(1, ++seq, true);
-    view.setUint8(5, skillId);
-    view.setInt16(6, 0, true);
-    view.setUint16(8, 0, true);
-    socket.send(packet);
+    socket.send(encodeCastSkill({ seq: ++seq, skillId, aimQ: 0, clientTickLow: 0 }));
   }
 });
 

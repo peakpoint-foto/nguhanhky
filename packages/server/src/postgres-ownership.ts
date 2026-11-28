@@ -3,7 +3,6 @@ import type { Pool, PoolClient } from "pg";
 import { CONFIG_VERSION_FULL } from "../../shared/src/content/index.ts";
 import type { ClaimResult, Currency } from "./ledger.ts";
 import { isReservedConflict, nextRerollPrice, poolForTemplate, previewAffixes, repairCostAt, rollAffix } from "../../shared/src/rules/reroll.ts";
-import { spendLocked } from "../../shared/src/rules/lock.ts";
 
 export interface PgClaimInput {
   characterId: string;
