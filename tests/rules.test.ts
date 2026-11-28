@@ -23,7 +23,7 @@ import {
   type PairSlot,
 } from "../packages/shared/src/rules/links.ts";
 import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, staminaRegen } from "../packages/shared/src/rules/stats.ts";
-import { durabilityAfterHits, isFunctional as durabilityIsFunctional, repairCostCoin } from "../packages/shared/src/rules/durability.ts";
+import { durabilityAfterHits, isDurabilityFunctional, repairCostCoin } from "../packages/shared/src/rules/durability.ts";
 import { hpMax, levelForExp, manaMax, potentialPoints, statBase } from "../packages/shared/src/rules/progress.ts";
 import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, pityNextGuaranteed, rerollPrice } from "../packages/shared/src/rules/economy.ts";
 import { resultLocked } from "../packages/shared/src/rules/lock.ts";
@@ -154,8 +154,8 @@ test("durability and repair", () => {
   assert.equal(durabilityAfterHits(100, 100), 90);
   assert.equal(durabilityAfterHits(50, 0), 50);
   assert.equal(durabilityAfterHits(1, 10), 0);
-  assert.equal(durabilityIsFunctional(1), true);
-  assert.equal(durabilityIsFunctional(0), false);
+  assert.equal(isDurabilityFunctional(1), true);
+  assert.equal(isDurabilityFunctional(0), false);
   assert.equal(repairCostCoin(10, true), 0);
   assert.equal(repairCostCoin(10, false), 10);
 });

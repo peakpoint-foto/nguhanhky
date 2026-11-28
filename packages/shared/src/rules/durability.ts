@@ -4,7 +4,7 @@ export function durabilityAfterHits(current: number, hits: number, hitsPerPoint 
   return Math.max(0, current - Math.floor(hits / hitsPerPoint));
 }
 
-export function isFunctional(durability: number): boolean {
+export function isDurabilityFunctional(durability: number): boolean {
   return durability > 0;
 }
 

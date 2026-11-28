@@ -357,6 +357,14 @@ test("arena RPC validates session and revision", () => {
   assert.equal(stale.error, "SESSION_INVALID");
 });
 
+test("initial balances are recorded in ledger", () => {
+  const ledger = new Ledger();
+  ledger.createCharacter("c2", { coin_locked: 7 });
+  const state = ledger.reconcile("c2");
+  assert.equal(state.ledger.coin_locked, 7);
+  assert.equal(state.balanced, true);
+});
+
 test("reconcile matches ledger entries", () => {
   const { ledger, session } = setup();
   fillBag(ledger, "c1");

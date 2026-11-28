@@ -162,6 +162,18 @@ export class Ledger {
       firstArenaWin: false,
     };
     this.characters.set(id, character);
+    for (const [currency, value] of Object.entries(character.balances)) {
+      if (value !== 0) {
+        this.recordEntry({
+          characterId: id,
+          asset: currency,
+          delta: value,
+          source: "initial",
+          sink: "grant",
+          revision: 0,
+        });
+      }
+    }
     return character;
   }
 
@@ -301,6 +313,14 @@ export class Ledger {
     const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation, input.tick);
     if (sessionError) {
       return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
+    }
+    if (input.configVersion !== CONFIG_VERSION) {
+      return {
+        ok: false,
+        error: "CONFIG_MISMATCH",
+        reloadRequired: true,
+        revision: this.characters.get(input.characterId)?.revision,
+      };
     }
     const claim = this.findClaim(input.characterId, input.sourceKey);
     if (!claim) return { ok: false, error: "CLAIM_NOT_FOUND" };
@@ -553,6 +573,7 @@ export class Ledger {
       claims: structuredClone(this.claims),
       runs: structuredClone(this.runs),
       pity: structuredClone(this.pity),
+      entries: structuredClone(this.entries),
     };
   }
 
@@ -562,6 +583,7 @@ export class Ledger {
     this.replaceMap(this.claims, snapshot.claims);
     this.replaceMap(this.runs, snapshot.runs);
     this.replaceMap(this.pity, snapshot.pity);
+    this.entries.splice(0, this.entries.length, ...snapshot.entries);
   }
 
   private replaceMap<K, V>(target: Map<K, V>, source: Map<K, V>): void {

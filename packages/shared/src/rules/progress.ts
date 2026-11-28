@@ -1,4 +1,4 @@
-import { LEVELS, MAX_LEVEL, type Element } from "../content/index.ts";
+import { LEVELS, MAX_LEVEL } from "../content/index.ts";
 
 export function levelForExp(exp: number): number {
   let level = 1;
@@ -28,4 +28,3 @@ export function levelRow(level: number) {
   return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, level - 1))];
 }
 
-export type { Element };
