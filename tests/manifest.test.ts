@@ -51,6 +51,10 @@ test("manifest rejects missing, empty, bad index and wrong version", () => {
     validateManifest({ ...base, animations: { ...base.animations, bad: { drive: "clock", frames: 2, ticksPerFrame: 8, phaseFrames: { windup: [0] } } } }),
     [],
   );
+  assert.notDeepEqual(
+    validateManifest({ ...base, animations: { ...base.animations, bad: { drive: "phase", frameCount: 2, phaseFrames: { windup: [2] } } } }),
+    [],
+  );
 });
 
 test("frame selection follows min(k-1, floor(t*k/L))", () => {

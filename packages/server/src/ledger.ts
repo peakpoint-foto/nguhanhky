@@ -1,5 +1,6 @@
-import { CONFIG_VERSION, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
+import { CONFIG_VERSION, CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
+import { createStreams } from "../../shared/src/rng/streams.ts";
 
 export type Currency = "coin_locked" | "coin_open" | "tp_locked" | "tp_open";
 export type ItemLocation = "bag" | "equip" | "pending";
@@ -26,6 +27,7 @@ export interface ItemState {
   templateId: string;
   locked: boolean;
   durability: number;
+  claimId?: string;
 }
 
 export interface RewardClaimState {
@@ -83,7 +85,7 @@ export interface RpcInput<T> {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick?: number;
+  tick: number;
   requestId: string;
   contentHash: string;
   expectedRevision: number;
@@ -95,7 +97,7 @@ export interface ClaimInput {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick?: number;
+  tick: number;
   sourceKey: string;
   requestId: string;
   expectedRevision: number;
@@ -113,7 +115,7 @@ export interface ArenaRpcInput {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick?: number;
+  tick: number;
   requestId: string;
   contentHash: string;
   expectedRevision: number;
@@ -139,10 +141,11 @@ export class Ledger {
   readonly operations = new Map<string, OperationState>();
   readonly entries: LedgerEntryState[] = [];
   private sequence = 0;
-  private readonly lootRng: Pcg32;
+  private lootRng: Pcg32;
+  private currentRequestId: string | undefined;
 
   constructor(lootSeed = "loot-seed") {
-    this.lootRng = new Pcg32(lootSeed, 3n);
+    this.lootRng = createStreams(lootSeed).loot;
   }
 
   createCharacter(id: string, balances: Partial<Record<Currency, number>> = {}): CharacterState {
@@ -231,7 +234,7 @@ export class Ledger {
     }
 
     const character = this.requireCharacter(input.characterId);
-    if (input.configVersion !== CONFIG_VERSION) {
+    if (input.configVersion !== CONFIG_VERSION && input.configVersion !== CONFIG_VERSION_FULL) {
       return { ok: false, error: "CONFIG_MISMATCH", reloadRequired: true, revision: character.revision };
     }
     if (character.revision !== input.expectedRevision) {
@@ -240,12 +243,15 @@ export class Ledger {
 
     const snapshot = this.snapshotState();
     let result: T;
+    this.currentRequestId = input.requestId;
     try {
       result = input.apply(character);
     } catch (error) {
       this.restoreState(snapshot);
-      throw error;
+      this.currentRequestId = undefined;
+      return { ok: false, error: error instanceof Error ? error.message : "APPLY_FAILED" };
     }
+    this.currentRequestId = undefined;
     character.revision += 1;
     this.operations.set(operationKey, {
       characterId: input.characterId,
@@ -284,9 +290,10 @@ export class Ledger {
     });
   }
 
-  finishArena(runId: string, outcome: Exclude<RunState, "RUNNING">): ArenaRunState {
+  finishArena(runId: string, outcome: Exclude<RunState, "RUNNING">, characterId?: string): ArenaRunState {
     const run = this.runs.get(runId);
     if (!run) throw new Error("RUN_NOT_FOUND");
+    if (characterId !== undefined && run.characterId !== characterId) throw new Error("RUN_NOT_OWNED");
     if (run.state !== "RUNNING") throw new Error("RUN_NOT_RUNNING");
     run.state = outcome;
     if (run.mode === "reward" && outcome === "WON") {
@@ -295,7 +302,7 @@ export class Ledger {
     return run;
   }
 
-  finishArenaRpc(runId: string, outcome: Exclude<RunState, "RUNNING">, input: Omit<ArenaRpcInput, "mode">): RpcResult<ArenaRunState> {
+  finishArenaServer(runId: string, outcome: Exclude<RunState, "RUNNING">, input: Omit<ArenaRpcInput, "mode">): RpcResult<ArenaRunState> {
     return this.applyRpc({
       characterId: input.characterId,
       sessionId: input.sessionId,
@@ -305,7 +312,7 @@ export class Ledger {
       contentHash: input.contentHash,
       expectedRevision: input.expectedRevision,
       configVersion: input.configVersion,
-      apply: () => this.finishArena(runId, outcome),
+      apply: () => this.finishArena(runId, outcome, input.characterId),
     });
   }
 
@@ -314,7 +321,7 @@ export class Ledger {
     if (sessionError) {
       return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
     }
-    if (input.configVersion !== CONFIG_VERSION) {
+    if (input.configVersion !== CONFIG_VERSION && input.configVersion !== CONFIG_VERSION_FULL) {
       return {
         ok: false,
         error: "CONFIG_MISMATCH",
@@ -344,7 +351,7 @@ export class Ledger {
     characterId: string;
     sessionId: string;
     generation: number;
-    tick?: number;
+    tick: number;
     itemId: string;
     requestId: string;
     expectedRevision: number;
@@ -363,6 +370,10 @@ export class Ledger {
         const item = this.items.get(input.itemId);
         if (!item || item.ownerId !== character.id || item.location !== "pending") {
           throw new Error("ITEM_NOT_PENDING");
+        }
+        if (item.claimId) {
+          const claim = this.claims.get(item.claimId);
+          if (!claim || claim.status !== "claimed") throw new Error("ITEM_LOCKED_BY_CLAIM");
         }
         const slot = this.firstFreeBagSlot(character.id);
         if (slot === null) return { placed: false };
@@ -432,8 +443,12 @@ export class Ledger {
     );
   }
 
-  recordEntry(input: Omit<LedgerEntryState, "revision"> & { revision?: number }): void {
-    this.entries.push({ ...input, revision: input.revision ?? 0 });
+  recordEntry(input: Omit<LedgerEntryState, "revision" | "refOperationId"> & { revision?: number; refOperationId?: string }): void {
+    this.entries.push({
+      ...input,
+      refOperationId: input.refOperationId ?? this.currentRequestId,
+      revision: input.revision ?? 0,
+    });
   }
 
   reconcile(characterId: string): {
@@ -499,6 +514,10 @@ export class Ledger {
       result: { coins, itemIds },
     };
     this.claims.set(claim.id, claim);
+    for (const itemId of itemIds) {
+      const item = this.items.get(itemId);
+      if (item) item.claimId = claim.id;
+    }
     return claim;
   }
 
@@ -512,7 +531,7 @@ export class Ledger {
         delta: claim.coins,
         source: "reward_claim",
         sink: "claim",
-        revision: character.revision,
+        revision: character.revision + 1,
       });
     }
     let placed = 0;
@@ -547,11 +566,12 @@ export class Ledger {
     return null;
   }
 
-  private sessionError(characterId: string, sessionId: string, generation: number, tick?: number): string | null {
+  private sessionError(characterId: string, sessionId: string, generation: number, tick: number): string | null {
+    if (typeof tick !== "number") return "SESSION_INVALID";
     const character = this.characters.get(characterId);
     if (!character) return "CHARACTER_NOT_FOUND";
     if (character.sessionOwner !== sessionId || character.leaseGeneration !== generation) return "SESSION_INVALID";
-    if (tick !== undefined && character.leaseUntilTick < tick) return "SESSION_INVALID";
+    if (character.leaseUntilTick < tick) return "SESSION_INVALID";
     return null;
   }
 
@@ -574,20 +594,33 @@ export class Ledger {
       runs: structuredClone(this.runs),
       pity: structuredClone(this.pity),
       entries: structuredClone(this.entries),
+      operations: structuredClone(this.operations),
+      sequence: this.sequence,
+      lootRng: this.lootRng.snapshot(),
     };
   }
 
   private restoreState(snapshot: ReturnType<Ledger["snapshotState"]>): void {
-    this.replaceMap(this.characters, snapshot.characters);
-    this.replaceMap(this.items, snapshot.items);
-    this.replaceMap(this.claims, snapshot.claims);
-    this.replaceMap(this.runs, snapshot.runs);
-    this.replaceMap(this.pity, snapshot.pity);
-    this.entries.splice(0, this.entries.length, ...snapshot.entries);
+    this.restoreMap(this.characters, snapshot.characters);
+    this.restoreMap(this.items, snapshot.items);
+    this.restoreMap(this.claims, snapshot.claims);
+    this.restoreMap(this.runs, snapshot.runs);
+    this.restoreMap(this.pity, snapshot.pity);
+    this.restoreMap(this.operations, snapshot.operations);
+    this.entries.length = 0;
+    for (const entry of snapshot.entries) this.entries.push(entry);
+    this.sequence = snapshot.sequence;
+    this.lootRng.restore(snapshot.lootRng);
   }
 
-  private replaceMap<K, V>(target: Map<K, V>, source: Map<K, V>): void {
-    target.clear();
-    for (const [key, value] of source) target.set(key, value);
+  private restoreMap<K, V extends object>(target: Map<K, V>, source: Map<K, V>): void {
+    for (const key of [...target.keys()]) {
+      if (!source.has(key)) target.delete(key);
+    }
+    for (const [key, value] of source) {
+      const existing = target.get(key);
+      if (existing && typeof existing === "object") Object.assign(existing, value);
+      else target.set(key, value);
+    }
   }
 }

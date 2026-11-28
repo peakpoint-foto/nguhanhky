@@ -43,6 +43,7 @@ export interface BaiBWindow {
   impactTick: number;
   damage: number;
   valid: boolean;
+  playerHpAfter: number;
 }
 
 export interface BaiBResult {
@@ -71,8 +72,10 @@ export function runBaiA(input: BaiAInput): BaiAResult {
 }
 
 export function runBaiB(input: BaiBInput): BaiBResult {
+  let hp = input.playerHp;
   const windows: BaiBWindow[] = Array.from({ length: input.hitCount }, (_, index) => {
     const hitTick = index * input.cycleTicks;
+    hp -= input.counterDamage;
     return {
       windowIndex: index + 1,
       hitTick,
@@ -80,6 +83,7 @@ export function runBaiB(input: BaiBInput): BaiBResult {
       impactTick: hitTick + 30,
       damage: input.counterDamage,
       valid: true,
+      playerHpAfter: hp,
     };
   });
   const damageTaken = windows.reduce((total, window) => total + window.damage, 0);

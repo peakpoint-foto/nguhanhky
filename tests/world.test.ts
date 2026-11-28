@@ -85,3 +85,11 @@ test("snapshot is sorted by entity id", () => {
   assert.deepEqual(snapshot.entities.map((entity) => entity.id), ["a", "z"]);
   assert.equal(snapshot.tick, 0);
 });
+
+test("does not snap into a blocked target", () => {
+  const world = worldWithPlayer(102, 100);
+  world.setFlag(2, 1, TILE.BLOCKED);
+  world.setTarget("p1", 150, 100);
+  for (let index = 0; index < 10; index += 1) world.tickOnce();
+  assert.equal(world.entities.get("p1")?.x, 102);
+});

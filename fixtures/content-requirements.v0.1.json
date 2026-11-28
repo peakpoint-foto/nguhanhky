@@ -648,7 +648,7 @@
       "id": "arenaRewards",
       "fields": [
         "mode",
-        "firstWinTp",
+        "firstWinTpFromSalvage",
         "firstWinCoin",
         "pity",
         "itemRoll"

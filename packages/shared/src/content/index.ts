@@ -217,8 +217,46 @@ export const MANIFEST = {
   },
 } as const;
 
+const FINGERPRINT = JSON.stringify({
+  TICK,
+  LEVELS,
+  MAX_LEVEL,
+  BUILDS,
+  ATTACKS,
+  ATTACK_SPEED_BREAKPOINTS,
+  REGEN,
+  POTION,
+  ELEMENTS,
+  GENERATES,
+  PAIRS,
+  STAT_CAPS,
+  STAMINA,
+  DURABILITY,
+  REROLL,
+  DROP,
+  FIRST_WIN,
+  ARENA_PRESETS,
+  TGPH_REWARD,
+  WIRE,
+  MAP,
+  MANIFEST,
+});
+
+function fnv1a(value: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash;
+}
+
+export const CONFIG_HASH = fnv1a(FINGERPRINT).toString(16).padStart(8, "0");
+export const CONFIG_VERSION_FULL = `${CONFIG_VERSION}+${CONFIG_HASH}`;
+
 export const CONTENT = {
   configVersion: CONFIG_VERSION,
+  configVersionFull: CONFIG_VERSION_FULL,
   tick: TICK,
   levels: LEVELS,
   maxLevel: MAX_LEVEL,

@@ -8,4 +8,7 @@ test("shared index exports content and rules", () => {
   assert.equal(typeof shared.attackCycleTicks, "function");
   assert.equal(typeof shared.selectFrame, "function");
   assert.equal(typeof shared.Pcg32, "function");
+  assert.equal(typeof shared.isFunctional, "function");
+  assert.equal(typeof shared.isDurabilityFunctional, "function");
+  assert.equal(typeof shared.createStreams, "function");
 });

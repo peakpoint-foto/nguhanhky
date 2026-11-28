@@ -36,11 +36,11 @@ Thứ tự quyền lực:
 | ---: | --- | --- | --- | --- | --- |
 | 1 | Layout từng trường wire | Lõi 1.3 | **Đã có** | §2.4, bảng opcode + entity bits | `fixtures/wire.v0.2.json` |
 | 2 | Bảy cổng G0 + ngưỡng | Lõi 1.3 | **Đã có** | §3 | `fixtures/gates.v0.1.json` |
-| 3 | Quy tắc Bài B | Gap spec §7 | **Chờ duyệt** | Khung đo đề xuất | `attack-timing` |
-| 4 | Bảng EXP/pool | Gap spec §1–5 | **Chờ duyệt** | Đã có đề xuất cụ thể | `progress`, `reroll`, `economy` |
+| 3 | Quy tắc Bài B | Gap spec §7 | **Chờ replay** | Luật đã soạn | `attack-timing` |
+| 4 | Bảng EXP/pool | Gap spec §1–5 | **Đã duyệt 28/11** | Placeholder trị số | `progress`, `reroll`, `economy` |
 | 5 | Palette | Art 1.1 | **Đã có** | §2.2 | `fixtures/palette.v0.1.json` |
 | 6 | Sáu kiểm asset đầu | Art 1.1 | **Đã có** | §6.2 | `manifest.assetCi` đủ 14 |
-| 7 | Đặc tả thay thế Alpha 1.0 | Gap spec | **Chờ duyệt** | `05-alpha-1.0-gap-spec.md` | W05, W07–W09 |
+| 7 | Đặc tả thay thế Alpha 1.0 | Gap spec | **Đã duyệt phần lớn** | Bài B chờ replay | W05, W07–W09 |
 | 8 | Lõi v1.3 | Lõi 1.3 | **Đã có** | Toàn bộ | Nguồn chuẩn |
 | 9 | Art 1.1 | Art 1.1 | **Đã có** | Toàn bộ | Chỉ nhập phần còn hiệu lực |
 

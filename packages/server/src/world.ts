@@ -72,15 +72,15 @@ export class World {
       const dx = entity.targetX - entity.x;
       const dy = entity.targetY - entity.y;
       const distance = Math.hypot(dx, dy);
-      if (distance <= entity.speedWuPerTick) {
+      const stepX = distance === 0 ? 0 : (dx / distance) * entity.speedWuPerTick;
+      const stepY = distance === 0 ? 0 : (dy / distance) * entity.speedWuPerTick;
+      if (distance <= entity.speedWuPerTick && !this.collides(entity.targetX, entity.targetY, entity.radiusWu)) {
         entity.x = entity.targetX;
         entity.y = entity.targetY;
         entity.targetX = undefined;
         entity.targetY = undefined;
         continue;
       }
-      const stepX = (dx / distance) * entity.speedWuPerTick;
-      const stepY = (dy / distance) * entity.speedWuPerTick;
       this.stepEntity(entity, stepX, stepY);
     }
   }

@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CONFIG_VERSION, CONTENT, MAP, WIRE } from "../packages/shared/src/content/index.ts";
+import { CONFIG_HASH, CONFIG_VERSION, CONFIG_VERSION_FULL, CONTENT, MAP, WIRE } from "../packages/shared/src/content/index.ts";
 
 test("content version and approved constants", () => {
   assert.equal(CONFIG_VERSION, "content-0.1.0");
   assert.equal(CONTENT.configVersion, CONFIG_VERSION);
+  assert.equal(CONFIG_HASH.length, 8);
+  assert.equal(CONFIG_VERSION_FULL, `content-0.1.0+${CONFIG_HASH}`);
   assert.equal(CONTENT.manifest.schemaVersion, "1.2.0");
   assert.deepEqual(MAP.tilePx, [96, 48]);
   assert.equal(MAP.tileSizeWu, 64);

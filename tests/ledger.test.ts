@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Ledger } from "../packages/server/src/ledger.ts";
-import { CONFIG_VERSION } from "../packages/shared/src/content/index.ts";
+import { CONFIG_VERSION, CONFIG_VERSION_FULL } from "../packages/shared/src/content/index.ts";
 
 function setup() {
   const ledger = new Ledger();
@@ -31,6 +31,7 @@ test("full bag keeps reward in pending and claim is idempotent", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: character.revision,
@@ -47,6 +48,7 @@ test("full bag keeps reward in pending and claim is idempotent", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: 0,
@@ -66,6 +68,7 @@ test("old session cannot replay a request after takeover", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: character.revision,
@@ -78,6 +81,7 @@ test("old session cannot replay a request after takeover", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-1",
     expectedRevision: character.revision,
@@ -94,6 +98,7 @@ test("retry with same request id and different hash conflicts", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-x",
     contentHash: "h1",
     expectedRevision: character.revision,
@@ -108,6 +113,7 @@ test("retry with same request id and different hash conflicts", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-x",
     contentHash: "h2",
     expectedRevision: character.revision,
@@ -126,6 +132,7 @@ test("revision mismatch does not charge and asks reload", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-rev",
     contentHash: "h",
     expectedRevision: 999,
@@ -149,6 +156,7 @@ test("claim rejects wrong config without mutating", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-cfg",
     expectedRevision: character.revision,
@@ -171,6 +179,7 @@ test("takeover invalidates old session and claim once", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-old",
     expectedRevision: character.revision,
@@ -182,6 +191,7 @@ test("takeover invalidates old session and claim once", () => {
     characterId: "c1",
     sessionId: "s2",
     generation: newer.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-new",
     expectedRevision: character.revision,
@@ -194,6 +204,7 @@ test("takeover invalidates old session and claim once", () => {
     characterId: "c1",
     sessionId: "s2",
     generation: newer.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-new-2",
     expectedRevision: character.revision,
@@ -212,6 +223,7 @@ test("lease expiry and logout follow the owner", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     tick: 1000,
     sourceKey: run.id,
     requestId: "req-expired",
@@ -226,6 +238,7 @@ test("lease expiry and logout follow the owner", () => {
     characterId: "c1",
     sessionId: "s2",
     generation: newer.generation,
+    tick: 100,
     tick: 1100,
     sourceKey: run.id,
     requestId: "req-valid",
@@ -292,6 +305,7 @@ test("pending moves to bag when a slot opens", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-claim",
     expectedRevision: character.revision,
@@ -305,6 +319,7 @@ test("pending moves to bag when a slot opens", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     itemId: pendingItem.id,
     requestId: "req-move",
     expectedRevision: character.revision,
@@ -322,6 +337,7 @@ test("arena RPC validates session and revision", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-start",
     contentHash: "start",
     expectedRevision: character.revision,
@@ -331,10 +347,11 @@ test("arena RPC validates session and revision", () => {
   assert.equal(started.ok, true);
   assert.ok(started.result?.id);
 
-  const finished = ledger.finishArenaRpc(started.result!.id, "WON", {
+  const finished = ledger.finishArenaServer(started.result!.id, "WON", {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-finish",
     contentHash: "finish",
     expectedRevision: character.revision,
@@ -348,6 +365,7 @@ test("arena RPC validates session and revision", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     requestId: "req-stale",
     contentHash: "stale",
     expectedRevision: character.revision,
@@ -374,6 +392,7 @@ test("reconcile matches ledger entries", () => {
     characterId: "c1",
     sessionId: "s1",
     generation: session.generation,
+    tick: 100,
     sourceKey: run.id,
     requestId: "req-reconcile",
     expectedRevision: character.revision,
@@ -386,4 +405,155 @@ test("reconcile matches ledger entries", () => {
   assert.equal(state.bag, 24);
   assert.equal(state.pending, 1);
   assert.equal(state.claimed, 1);
+});
+test("a session cannot finish another character's run", () => {
+  const { ledger, session } = setup();
+  ledger.createCharacter("c2");
+  const c2Session = ledger.login("c2", "s2", 100);
+  const run = ledger.startArena("c2", "reward");
+  const wrong = ledger.finishArenaServer(run.id, "WON", {
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    requestId: "req-wrong-owner",
+    contentHash: "wrong",
+    expectedRevision: ledger.characters.get("c1")!.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(wrong.ok, false);
+  assert.equal(wrong.error, "RUN_NOT_OWNED");
+  const right = ledger.finishArenaServer(run.id, "WON", {
+    characterId: "c2",
+    sessionId: "s2",
+    generation: c2Session.generation,
+    tick: 100,
+    requestId: "req-right-owner",
+    contentHash: "right",
+    expectedRevision: ledger.characters.get("c2")!.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(right.ok, true);
+  assert.equal(ledger.findClaim("c2", run.id)?.coins, 50);
+});
+
+test("business errors return ok:false instead of throwing", () => {
+  const { ledger, session } = setup();
+  const character = ledger.characters.get("c1")!;
+  const start = ledger.startArenaRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    requestId: "req-start",
+    contentHash: "start",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+    mode: "reward",
+  });
+  assert.equal(start.ok, true);
+  const duplicate = ledger.startArenaRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    requestId: "req-start-2",
+    contentHash: "start-2",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+    mode: "reward",
+  });
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.error, "RUN_ALREADY_RUNNING");
+});
+
+test("failed apply rolls back balances, entries and revision", () => {
+  const { ledger, session } = setup();
+  const character = ledger.characters.get("c1")!;
+  const result = ledger.applyRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    requestId: "req-boom",
+    contentHash: "boom",
+    expectedRevision: 0,
+    configVersion: CONFIG_VERSION,
+    apply: (state) => {
+      state.balances.coin_locked = 5;
+      ledger.recordEntry({
+        characterId: "c1",
+        asset: "coin_locked",
+        delta: 5,
+        source: "test",
+        sink: "test",
+      });
+      throw new Error("BOOM");
+    },
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "BOOM");
+  assert.equal(character.balances.coin_locked, 0);
+  assert.equal(character.revision, 0);
+  assert.equal(ledger.entries.length, 0);
+});
+
+test("cannot move a pending item before its claim is received", () => {
+  const { ledger, session } = setup();
+  const run = winRun(ledger);
+  const pending = [...ledger.items.values()].find((item) => item.location === "pending")!;
+  const character = ledger.characters.get("c1")!;
+  const result = ledger.movePendingToBag({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    itemId: pending.id,
+    requestId: "req-early",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "ITEM_LOCKED_BY_CLAIM");
+  assert.equal(pending.location, "pending");
+  assert.equal(ledger.findClaim("c1", run.id)?.status, "pending");
+});
+
+test("ledger entry links to the claim operation and revision", () => {
+  const { ledger, session } = setup();
+  const run = winRun(ledger);
+  const character = ledger.characters.get("c1")!;
+  const claim = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    sourceKey: run.id,
+    requestId: "req-entry",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION,
+  });
+  assert.equal(claim.ok, true);
+  const entry = ledger.entries.find((item) => item.asset === "coin_locked")!;
+  assert.equal(entry.refOperationId, "req-entry");
+  assert.equal(entry.revision, character.revision);
+  assert.equal(entry.delta, 50);
+});
+
+test("full configVersion with hash is accepted", () => {
+  const { ledger, session } = setup();
+  const run = winRun(ledger);
+  const character = ledger.characters.get("c1")!;
+  const result = ledger.claimReward({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    tick: 100,
+    sourceKey: run.id,
+    requestId: "req-full-config",
+    expectedRevision: character.revision,
+    configVersion: CONFIG_VERSION_FULL,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(character.balances.coin_locked, 50);
 });

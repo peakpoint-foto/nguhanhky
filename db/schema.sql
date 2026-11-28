@@ -1,3 +1,5 @@
+\set ON_ERROR_STOP on
+
 create table if not exists accounts (
   id uuid primary key default gen_random_uuid(),
   granted_level integer not null default 1 check (granted_level between 1 and 12),
@@ -123,3 +125,19 @@ create table if not exists ledger_entries (
 
 create index if not exists ledger_entries_character_asset
   on ledger_entries(character_id, asset);
+
+create or replace function reject_append_only_mutation() returns trigger language plpgsql as $$
+begin
+  raise exception 'append_only_table';
+end;
+$$;
+
+drop trigger if exists ledger_entries_append_only on ledger_entries;
+create trigger ledger_entries_append_only
+  before update or delete on ledger_entries
+  for each row execute function reject_append_only_mutation();
+
+drop trigger if exists operations_append_only on operations;
+create trigger operations_append_only
+  before update or delete on operations
+  for each row execute function reject_append_only_mutation();

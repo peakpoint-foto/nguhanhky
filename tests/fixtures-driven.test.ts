@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./helpers.ts";
 import { firstRegenTick, inCombat, potionHeal, potionWindow } from "../packages/shared/src/rules/regen.ts";
-import { pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
+import { generates, pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
 import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, staminaRegen } from "../packages/shared/src/rules/stats.ts";
 import { durabilityAfterHits } from "../packages/shared/src/rules/durability.ts";
 import { levelForExp, potentialPoints } from "../packages/shared/src/rules/progress.ts";
 import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, rerollPrice } from "../packages/shared/src/rules/economy.ts";
+import { resultLocked } from "../packages/shared/src/rules/lock.ts";
 
 test("regen fixture canonical timeline", () => {
   const data = fixture<any>("regen.v0.1.json");
@@ -95,4 +96,35 @@ test("economy and reroll fixtures", () => {
   }
   assert.equal(EXPECTED_ITEMS_PER_ATTEMPT, economy.lootModel.expectedItemsPerAttempt);
   assert.equal(firstWinAffordable(), true);
+});
+
+test("lock fixture is conservative", () => {
+  const data = fixture<any>("lock.v0.1.json");
+  assert.match(data.open.answer, /bất kỳ thành phần/);
+  assert.equal(resultLocked([true, false]), true);
+  assert.equal(resultLocked([false, false]), false);
+});
+
+test("durability death, killing blow and counter reset", () => {
+  assert.equal(durabilityAfterHits(50, 0), 50);
+  assert.equal(durabilityAfterHits(50, 10), 49);
+  const data = fixture<any>("durability.v0.1.json");
+  const reset = data.cases.find((item: any) => item.id === "DUR-COUNTER-RESET");
+  assert.equal(reset.expected.hitsSinceLastPoint, 0);
+});
+
+test("regen cancel at 360 moves the next window", () => {
+  assert.equal(firstRegenTick(360), 520);
+  assert.equal(inCombat(459, 360), true);
+  assert.equal(inCombat(460, 360), false);
+});
+
+test("links two targets and necklace probability", () => {
+  const data = fixture<any>("links.v0.2.json");
+  const twoTargets = data.pairActivationCases.find((item: any) => item.id === "LINK-TWO-TARGETS-DIFFERENT-ELEMENT");
+  assert.equal(generates("Hỏa", "Thổ"), true);
+  assert.equal(generates("Hỏa", "Thủy"), false);
+  assert.equal(twoTargets.expected.helmLine1, true);
+  assert.equal(twoTargets.expected.heartMirrorLine1, false);
+  assert.equal(data.necklaceProbability.pAtLeastOneFire, 0.36);
 });

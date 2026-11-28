@@ -3,7 +3,7 @@ const MULTIPLIER = 6364136223846793005n;
 
 export class Pcg32 {
   private state: bigint;
-  private readonly increment: bigint;
+  private increment: bigint;
 
   constructor(seed: bigint | string, stream = 1n) {
     const seedValue = typeof seed === "string" ? seedToBigInt(seed) : seed;
@@ -28,6 +28,15 @@ export class Pcg32 {
 
   nextInt(minInclusive: number, maxExclusive: number): number {
     return minInclusive + Math.floor(this.nextFloat() * (maxExclusive - minInclusive));
+  }
+
+  snapshot(): { state: bigint; increment: bigint } {
+    return { state: this.state, increment: this.increment };
+  }
+
+  restore(snapshot: { state: bigint; increment: bigint }): void {
+    this.state = snapshot.state;
+    this.increment = snapshot.increment;
   }
 }
 

@@ -29,3 +29,22 @@ test("ledger entries are append-only by shape and delta guard", () => {
   assert.match(sql, /sink text not null/i);
   assert.match(sql, /ref_operation_id uuid references operations\(id\)/i);
 });
+
+test("audit tables do not cascade and are append-only", () => {
+  for (const table of ["reward_claims", "operations", "ledger_entries"]) {
+    const start = sql.toLowerCase().indexOf(`create table if not exists ${table} (`);
+    assert.ok(start >= 0, table);
+    const end = sql.indexOf(");", start);
+    const block = sql.slice(start, end).toLowerCase();
+    assert.doesNotMatch(block, /on delete cascade/, table);
+  }
+  assert.match(sql, /ledger_entries_append_only/i);
+  assert.match(sql, /operations_append_only/i);
+  assert.match(sql, /reject_append_only_mutation/i);
+});
+
+test("sql files fail fast", () => {
+  const smoke = fs.readFileSync(path.join(process.cwd(), "db", "smoke.sql"), "utf8");
+  assert.match(sql, /^\\set ON_ERROR_STOP on/m);
+  assert.match(smoke, /^\\set ON_ERROR_STOP on/m);
+});

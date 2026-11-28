@@ -31,6 +31,6 @@ jobs:
       - name: Fixture + rule tests
         run: npm test
       - name: Apply DB schema
-        run: psql "$DATABASE_URL" -f db/schema.sql
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f db/schema.sql
       - name: DB smoke
-        run: psql "$DATABASE_URL" -f db/smoke.sql
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/smoke.sql
