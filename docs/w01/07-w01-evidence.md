@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `34cb13d` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `bd1bcc2` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 64
-pass 64
+tests 78
+pass 78
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 64 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 78 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
@@ -61,9 +61,9 @@ GATE_EXIT:0
 - Arena RUNNING/WON/LOST/ABANDONED; control không thưởng.
 - Reward claim một lần theo runId; full bag → pending.
 - Pity theo `(character, itemSlot)`; món bảo đảm không đổi pity.
-- `tests/ledger.test.ts` 8 ca: full bag, retry, conflict, revision, config, takeover, one running, pity, reconcile.
+- `tests/ledger.test.ts` 20 ca: full bag, retry, conflict, revision, config, takeover, lease/logout, one running, pity, first-win-once, duplicate slot, pending→bag, arena RPC, cross-character ownership, rollback, claim-gated pending, entry ref.
 - `packages/server/src/world.ts`: tick 20 TPS, 11 WU/tick, BLOCKED/LOW_OBS, sliding, bounds, pass-through.
-- `tests/world.test.ts` 8 ca.
+- `tests/world.test.ts` 9 ca, gồm không snap vào ô BLOCKED.
 
 ## 5. DB
 
@@ -74,11 +74,11 @@ services:
   postgres:
     image: postgres:16
 ...
-- run: psql "$DATABASE_URL" -f db/schema.sql
-- run: psql "$DATABASE_URL" -c "select count(*) from characters;"
+- run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f db/schema.sql
+- run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/smoke.sql
 ```
 
-`tests/db-schema.test.ts` kiểm tĩnh các ràng buộc chính: unique bag/equip, một RUNNING, pity theo món, `ledger_entries`, unique request/reward/kill. `db/smoke.sql` chạy transaction có rollback trong CI; audit tables dùng restrict, không cascade.
+`tests/db-schema.test.ts` kiểm tĩnh các ràng buộc chính: unique bag/equip, một RUNNING, pity theo món, `ledger_entries`, unique request/reward/kill, audit tables không cascade. `db/smoke.sql` kiểm trùng slot, RUNNING thứ hai, `misses=3`, `delta=0`, trigger append-only, restrict khi xóa; transaction rollback. CI dùng `ON_ERROR_STOP=1`.
 
 ## 6. Verifier
 
@@ -92,4 +92,13 @@ services:
   - PCG32 khớp vector chuẩn seed 42/stream 54 (`0xa15c02b7`).
   - Test đọc thêm `regen`, `links`, `stats`, `durability`, `progress`, `economy`, `reroll`.
   - Pity cap 2; chặn trùng slot bag; lease/logout; `ledger_entries`; pending→bag; arena RPC.
-- Vòng 3: đang chạy lại trên `5d4137b`.
+- Vòng 3 (ledger/DB): 3 MAJOR + 7 MINOR; đã sửa:
+  - `finishArenaServer` kiểm quyền sở hữu run; client không kết thúc run người khác.
+  - Rollback lưu `operations`, `sequence`, RNG; khôi phục tại chỗ để tham chiếu cũ thấy đúng.
+  - `movePendingToBag` chỉ cho item thuộc claim đã nhận.
+  - RPC trả `{ok:false,error}` thay vì ném lỗi nghiệp vụ.
+  - Lease dùng `tick` bắt buộc; entry có `refOperationId` + revision sau commit.
+  - World không snap vào ô BLOCKED.
+  - DB `ON_ERROR_STOP`, trigger append-only, smoke kiểm ràng buộc.
+  - `CONFIG_VERSION_FULL` semver+hash; 3 stream RNG; audit status dọn.
+- Vòng 4: đang chạy lại trên `bd1bcc2`.
