@@ -1,124 +1,177 @@
-# Kế hoạch tiếp theo · W04–W06
+# Kế hoạch tiếp theo · W04–W09
 
-**Trạng thái:** brainstorming để dev duyệt · **Ngày:** 28/11/2026 · **Nền:** W01 PASS, W02/W03 lát cắt
+**Trạng thái:** brainstorming đã hợp nhất planner + critic · **Ngày:** 28/11/2026
+**Kết luận:** đi **P1 Combat/net trước + làn B DB/ownership cố định**. W03 chưa bàn giao đủ; G0 không được cam kết ở W06 nếu thiếu số đo; G2 chỉ ký ở W10, W09 là diễn tập.
 
-## 0. Hiện trạng thật
+## 0. Ba điều phải nói thẳng
 
-| Có | Chưa có |
+1. **Trace hiện tại đang tính đáp án, chưa quan sát trận đánh.** `runBaiA`/`runBaiB` sinh lịch từ damage và hit count; `runTraceDigest` ký `runId:sequence`. Test xanh không chứng minh windup bị ngắt, reconnect giữa pha hay hai instance không lẫn credit.
+2. **W03 còn nợ AI, leash, spawn ID, AOI và cách ly instance.** `world.ts` mới có movement/collision. Không được coi W03 đã bàn giao.
+3. **Hai cổng G0 phụ thuộc người:** `G0-ART-SHADER` cần sprite + normal map thật; `G0-PLAYTEST` cần 8–12 người. Đây là đường găng thật, không phải code.
+
+## 1. Hiện trạng
+
+| Có | Chưa có / chưa chứng minh |
 | --- | --- |
-| 80 test, gate PASS, clean clone PASS | Client render thật, WebSocket, snapshot/reconciliation |
-| Rules thuần: damage, attack, regen, links, stats, durability, progress, economy, lock | Combat FSM/hitbox, AI/leash, spawn/AOI |
-| Manifest validator, PCG32, trace Bài A/B | Postgres adapter, migration, T-OWN trên PG16 |
-| Ledger in-memory: session, arena, claim, pity, entries | Ledger RPC thật, phí tẩy/sửa, preview/apply |
-| World tick/movement/collision cơ bản | Telegraph, animation phase, VFX |
-| DB schema + smoke PG18 | Benchmark 16 instance, 8 đèn, DPR 1.25 |
-| CI GitHub Actions | CI chưa chạy thật trên Postgres 16 |
-
-**Điểm chưa chín:** trace Bài A/B là mô phỏng, chưa phải combat thật; adjudication `traceDigest` còn placeholder; DB mới là schema, chưa có adapter; client mới là placeholder hình học.
-
-## 1. Ba phương án thứ tự
-
-| Phương án | Nội dung | Ưu | Nhược |
-| --- | --- | --- | --- |
-| A. Combat-first | Làm combat FSM + hitbox + world + net + client trước; DB sau | Chứng minh vòng chơi, G0-NET-FEEL/COMBAT-DET sớm | G2 — cổng cứng — đến muộn; rủi ro nhân/mất đồ kéo dài |
-| B. Ownership-first | Postgres adapter + migration + crash/retry + claim trước; combat sau | Hạ rủi ro G2, có T-OWN thật | Game vẫn chưa chơi được; netcode/art dồn cuối |
-| C. Dual-track (khuyến nghị) | Track combat/net + Track DB/ownership song song; art/content chạy nền | Cân bằng rủi ro G0 và G2; mỗi tuần có tích hợp | Cần kỷ luật chia việc, tránh hai track giẫm chân |
-| D. Renderer-first | PixiJS scene + camera + manifest + telegraph trước; combat sau | Có phản hồi hình ảnh, mở G0-PERF-CLI sớm | Chưa có gameplay; netcode vẫn là ẩn số lớn |
-| E. Content-first | Hoàn tất affix/drop/preset/T-ECON trước | Nội dung Alpha đầy đủ, dễ test | Không giảm rủi ro G0/G2; dễ tối ưu số khi chưa có combat thật |
-
-**Khuyến nghị C.** Lý do: G2 là cổng không được vượt; combat/net là phần bất định lớn nhất; art là đường găng không do agent gánh. Ba việc này độc lập đủ để chạy song song.
-
-**Lưu ý lịch:** 3 sprint dưới đây là ước tính theo năng lực hiện tại (5–6 tuần), dài hơn 3 tuần W04–W06 trong kế hoạch gốc. Nếu cần bám 16 tuần, cắt track D/E, dùng placeholder nhiều hơn và chỉ giữ track A/B.
+| 80 test, gate PASS, clean clone PASS | Combat FSM/hitbox, AI/leash/spawn/AOI, socket thật |
+| Rules thuần, manifest, PCG32, trace mô phỏng | Trace từ world thật; adjudication từ trạng thái kết thúc |
+| Ledger in-memory: session, arena, claim, pity, entries | Postgres adapter, migration, T-OWN trên PG16 |
+| DB schema + smoke PG18 | CI chưa chạy thật PG16; transaction chưa bơm lỗi |
+| World tick/movement/collision cơ bản | Instance isolation, spawn trùng, kill credit |
+| Client placeholder màu/hình học | PixiJS scene, camera, telegraph, normal map, FPS |
+| CI GitHub Actions | Benchmark 16 instance, 8 đèn, DPR 1.25, cache lạnh |
 
 ## 2. Workstream
 
-| Track | Phạm vi | Phụ thuộc | Bằng chứng |
+| WS | Phạm vi | Reviewer độc lập | Nhánh |
 | --- | --- | --- | --- |
-| A. Combat/net | Tick 20 TPS, FSM Kiếm/Thủy/Khinh Công, hitbox, hitstun, snapshot, prediction, reconnect | World cơ bản, wire | T-DMG, T-TICK, replay, G0-NET-FEEL |
-| B. DB/ownership | Postgres adapter, migration, session/lease, claim/retry, crash test, đối soát | Schema, ledger in-memory | T-OWN, T-ARENA, G2 |
-| C. Client/renderer | PixiJS scene, camera, placeholder, manifest, telegraph, animation phase | Manifest, wire | G0-PERF-CLI, G0-ART-SHADER |
-| D. Rules/content | T-LINK/T-DUR/T-REGEN/T-EXP, RPC preview/apply, phí, Elite/VFX | Rules, content | T-*, G2 |
-| E. Art pipeline | Khung 5 hướng, palette, hậu kỳ, CI asset | Dev/Gemini | 3/3 nhận nhân vật, pivot ≤1 px |
+| A. Combat/net | Nợ W03, FSM, hitbox, wire codec, gateway, snapshot/AOI, instance | verifier; opus khi chạm SEC-AUTH | `w04/combat-net` |
+| B. DB/ownership | `pg`, migration, lease/takeover, claim/pending, T-OWN bơm lỗi, đối soát | **opus** (migration/ownership) | `w04/db-own` |
+| C. Rules/content | Nối rules vào runtime, T-LINK/DUR/REGEN/EXP/REROLL/LOCK, RPC schema, Bài B | verifier; opus khi chạm phí/thưởng | `w04/rules` |
+| D. Client/renderer | Vite + Pixi, iso 96×48, prediction/reconciliation, telegraph, normal map, HUD | verifier khác họ | `w04/client` |
+| E. Bench/G0 | Bot headless, soak, netem, FPS/cold-load, báo cáo cổng | verifier | `w04/bench` |
+| Art (người) | Sprite 5 hướng, normal, tile, Elite, VFX | dev | ngoài agent |
 
-## 3. Lịch 3 sprint
+## 3. Phụ thuộc
 
-### Sprint 1 · W04a (tuần 1–2)
+```
+wire codec (shared, ngày 1–2) ─► A gateway ─► D prediction ─► E NET-FEEL ─► G0
+        │                         └► E bot/soak (PERF-SVR)
+        └► D render skeleton
 
-| Việc | Track | Định nghĩa xong |
+B pg adapter ─► B T-OWN ─► W08 arena thật ─► W09 diễn tập G2 ─► W10 ký G2
+C rules runtime ─► A gắn entity (W05) ─► W07 tuyến ─► W09 Thợ rèn
+Art ─► D normal shader ─► G0-ART-SHADER
+```
+
+- **Song song được:** B và C với A/D.
+- **Làm trước:** wire codec trong `shared`, dùng chung server/client/bot.
+- **Điểm ghép bắt buộc:** cuối W05 (rules vào entity) và W08 (arena + ledger + combat thật).
+
+## 4. Hai tuần tới — “làm cho lát cắt thất bại”
+
+### Tuần 1 — một đòn thật, một giao dịch thật
+
+| Việc | Bằng chứng cuối tuần |
+| --- | --- |
+| Hoàn tất spawn/instance + AI/leash tối thiểu | Replay 2 instance cùng seed: hash trạng thái bằng nhau, không lẫn entity/credit |
+| Nối trình duyệt → socket → tick → snapshot → frame | Clip + log cùng `castId`, chỉ ra frame gây damage |
+| Replay ngắt windup | Windup bị ngắt không gây damage; đối chiếu đáp án cũ |
+| Migration + lease/takeover + claim tối thiểu trên PG16 | Log phiên bản DB, commit, retry, đối soát; 2 kết nối thật |
+| Chốt máy tham chiếu, người duyệt, lịch playtest | Tên máy, GPU, browser, DPR, danh sách người |
+
+### Tuần 2 — chủ động phá
+
+| Ca phá | Kỳ vọng |
+| --- | --- |
+| Reconnect giữa windup/active/recovery | Không hiển thị active lần hai; HP và frame khớp server |
+| Hai đòn đồng thời | Phân xử `(attacker ASC, target ASC)`; một mục tiêu một cú trúng mỗi cast |
+| Dash gặp vật cản | Dừng ở điểm hợp lệ cuối; không xuyên BLOCKED/LOW_OBS |
+| Hai instance trùng spawn | Không lẫn entity/kill credit |
+| Mạng sạch + 80 ms RTT, ±15 ms, 1% loss | Buffer thực thi >98% trên nhóm lệnh hợp lệ; báo riêng input muộn |
+| Claim sau restart + takeover | Một item, một biến động số dư, một kết quả request |
+| A/B từ input thật | Nếu lệch bản tính, mang **tick đầu tiên phân kỳ** cho dev quyết D-14, không sửa fixture theo output |
+
+## 5. Milestone
+
+### W04 · Combat headless, wire, pg adapter
+
+| # | Tiêu chí | WS |
 | --- | --- | --- |
-| Postgres adapter + migration | B | `pg` + transaction, `SELECT FOR UPDATE`; T-OWN full bag/claim/retry/takeover trên PG16 |
-| Combat FSM + hitbox | A | Basic 3/1/rest, Trảm 10/2/4, Khinh Công 5 tick; một mục tiêu một cú trúng; safe zone |
-| Wire serializer | A | Encode/decode 14 gói khớp byte fixture; snapshot bitmask; 0x0201 phase fields |
-| Client placeholder | C | Vite + PixiJS, camera, input, WebSocket, render 2 client |
-| Art pilot | E | Idle/run 5 hướng, 1 đòn 3 pha, pivot ≤1 px |
+| 1 | AI/leash/spawn ID: 2 instance cùng seed không lẫn entity/credit | A |
+| 2 | FSM basic 3/1/rest, Trảm 10/2/4, Khinh Công 5×48 WU; one-hit-per-cast; đòn đồng thời; windup ngắt không phát | A |
+| 3 | Codec khớp byte `wire.v0.2.json`; fuzz 10k gói sai bị từ chối 100% | A |
+| 4 | Gateway `ws`: buffer 3 tick, 25 msg/s, 32 lệnh; reconnect giữa windup nhận đúng snapshot | A |
+| 5 | Contract test ledger chạy cả in-memory và `pg`; lease/takeover trên pg | B |
+| 6 | Migration `0001_init.sql` có checksum, chạy lại idempotent | B |
+| 7 | Replay Bài B ra file cho dev duyệt D-14 | C |
+| 8 | Client mở trang, vẽ map iso + entity từ WS (chưa prediction) | D |
+| 9 | CI chặn PR sửa `tests/`, `fixtures/`, `content/`, `migrations/` thiếu nhãn duyệt | E |
 
-**Cổng sprint:** 2 client thấy nhau, đánh thường/Trảm trúng, replay cùng seed cùng hash; T-OWN core xanh trên PG16.
+### W05 · Rules vào runtime, renderer thật, prediction
 
-### Sprint 2 · W04b–W05 (tuần 3–4)
-
-| Việc | Track | Định nghĩa xong |
+| # | Tiêu chí | WS |
 | --- | --- | --- |
-| Snapshot delta/full + prediction/reconciliation | A | 80 ms RTT, jitter ±15, 1% loss; hiệu chỉnh 2/48 WU; reconnect giữa pha |
-| Telegraph + animation phase | C | WINDUP/ACTIVE/RECOVERY/HITSTUN/DASH; telegraph đọc được; 60 FPS placeholder |
-| Ledger RPC: preview/apply, phí, claim, pending | B | requestId/revision/configVersion; preview khớp commit; phí không âm |
-| T-LINK/T-DUR/T-REGEN/T-EXP | D | Link tắt ở bền 0, bật lại khi sửa; bình 60 tick; EXP 1.280 |
-| Elite + preset + T-ARENA | B/D | WON/LOST/ABANDONED, claim một lần, control không thưởng |
+| 1 | T-LINK/T-DUR/T-REGEN/T-EXP ở world sim; link tắt ở bền 0 trong 1 tick, bật lại khi sửa | C |
+| 2 | JSON schema từng op RPC; preview sai revision trả đúng mã trong bộ 13 | C/B |
+| 3 | RPC/claim/pending trên pg; T-OWN đêm v1: túi đầy, retry, cùng ID khác payload, tranh ô | B |
+| 4 | Prediction/reconciliation (2/48 WU), interpolation, animation phase từ manifest 1.2.0 | D |
+| 5 | Telegraph + Elite trên tile thật; prototype normal map | D |
+| 6 | Netem 80 ms/±15/1%; log 3 mốc input → hình ảnh → server | E |
+| 7 | Soak 10 socket + 40 bot 5 phút: p99 tick, GC, RSS | E |
+| 8 | Mutation Stryker đêm trên rules/ledger; báo mutant sống | C |
 
-**Cổng sprint:** G0-NET-FEEL/COMBAT-DET dry run; T-OWN/T-ARENA xanh trên PG16; 2 build A/B có khác biệt đo được.
+### W06 · Cổng G0
 
-### Sprint 3 · W06 (tuần 5–6)
-
-| Việc | Track | Định nghĩa xong |
+| # | Tiêu chí | WS |
 | --- | --- | --- |
-| Benchmark 16 instance, 8 đèn, DPR 1.25, cache lạnh | A/C | p99 tick <5 ms; 60 FPS, 1% low ≥55; tải lạnh <4 MB |
-| Chạy 7 cổng G0 | A/B/C | Cùng một build ứng viên; lưu số đo + replay |
-| Quyết định normal/instance | Dev | Giữ/tắt Normal Map; 16 hay 8 instance |
-| Đối soát + restore | B | Không lệch số dư, không nhân/mất đồ; diễn tập restore |
+| 1 | Một build hash cố định; 7 cổng; log CPU/GPU/OS/browser/DPR | E |
+| 2 | PERF-SVR: 2 bài soak 30 phút; p99 <5 ms, 0 GC >5 ms, RSS <5% | E |
+| 3 | PERF-CLI: 50 entity, 8 đèn, DPR 1.25; ≥60 FPS, 1% low ≥55; tải lạnh <4 MB | E/D |
+| 4 | Benchmark 16 instance; chốt 16 hay 8×2; chốt normal map | E |
+| 5 | Bơm lỗi `pg_terminate_backend` giữa transaction; đối soát 0 lệch | B |
+| 6 | Báo cáo `docs/w06/g0-report.md`; dev ký | dev |
 
-**Cổng ra:** G0 xanh trên build tích hợp; G2 xanh trên kịch bản sở hữu; nếu đỏ, dời W07 và tiếp tục rules/ledger độc lập.
+### W07–W09 · Tuyến thật, cửa ải, trang bị + diễn tập G2
 
-## 4. Quyết định kỹ thuật đề xuất
+| Tuần | Đầu ra |
+| --- | --- |
+| W07 | Đăng nhập/tạo nhân vật; Thành, sân tập, Ngoại Thành, Khe Đá, Elite, quest, Bí Kíp, HUD, điểm tiềm năng, chết/hồi sinh; replay 1.280 EXP; reconnect giữ cấp/điểm |
+| W08 | Instance riêng, 2 preset, đối chứng/có thưởng; T-ARENA qua đường thật; `traceDigest` = hash trace thật; so sánh tài sản trước/sau |
+| W09 | Túi 24, kho chờ, Bát Quái, tooltip, sửa/tẩy/phân giải; T-REROLL/T-LOCK; preview cũ sau takeover bị từ chối; **diễn tập G2** đủ 7 ca W10, đối soát 0 lệch, mutation ≥80% |
 
-| Việc | Đề xuất | Lý do |
-| --- | --- | --- |
-| WebSocket server | `ws` trước, benchmark; nếu p99 không đạt mới đổi `uWebSockets.js` | Ít ma sát native; đổi sau nếu số đo bắt buộc |
-| Client | PixiJS 8 + Vite | Đúng spec, placeholder nhanh |
-| DB | `pg` + SQL migration tay, không ORM | Kiểm soát transaction/khóa |
-| Test | Node test runner + PG16 integration | Không thêm framework |
-| Typecheck | `tsc --noEmit` sau khi thêm devDependency | Node strip type không bắt lỗi type |
-| Determinism | Fixed-point cho vị trí/va chạm; cấm float trong sim | Replay cùng hash |
-| Trace | Thay `traceDigest` placeholder bằng hash trace thật | Adjudication có bằng chứng |
+## 6. Quyết định kỹ thuật đề xuất
 
-## 5. Rủi ro và cắt
+| Mã | Quyết định | Đề xuất | Ghi chú |
+| --- | --- | --- | --- |
+| D-24 | Dependency | Server runtime: `ws`, `pg`; devDeps: `vite`, `pixi.js`, `fast-check`, Stryker, Playwright; commit lockfile | Phá luật “0 dependency” của W01; cần dev duyệt |
+| D-25 | WebSocket | `ws` 8.x, binary, tắt `perMessageDeflate`, subprotocol `nhk.v1.2` | uWS nhanh hơn nhưng native; đổi sau nếu p99 buộc |
+| D-26 | Renderer | PixiJS v8 + Vite; normal map shader riêng | Pixi không có lighting sẵn |
+| D-27 | DB | `pg` + `db/migrations/NNNN_*.sql` + `schema_migrations` checksum | Không ORM |
+| D-28 | Test | `node:test`; `fast-check` seed PCG32; Stryker đêm; Playwright cho PERF-CLI | Thử Stryker với strip-types ở W04 |
+| D-29 | Netem | `tc netem` trên Linux/Docker + app shaper tất định | macOS không có netem |
+| D-30 | Placeholder | Hình học sinh script, normal từ heightmap, atlas tự đóng, validator manifest 1.2.0 | Không chờ art |
+| D-31 | Topology | 1 process gateway + N instance; `worker_threads` chỉ khi PERF-SVR đỏ | Chốt ở W06 |
+| D-32 | Auth | scrypt + session token + lease như W02 | Trước W07 |
+
+**Xung đột cần chốt:** `gates/verify.sh` dùng npm; repo đang npm workspaces. Nếu chuyển pnpm phải sửa gate hoặc thêm lock pnpm. Đề xuất giữ npm cho W04, ghi nợ pnpm.
+
+## 7. Rủi ro và cắt
 
 | Rủi ro | Dấu hiệu | Cắt |
 | --- | --- | --- |
-| Float làm lệch replay | Hai lần chạy khác hash | Fixed-point, stable sort, cấm `Math.hypot` |
-| Postgres transaction sai | Claim lặp, lệch số dư | Test crash/retry trên PG16; khóa hàng + unique |
-| Netcode quá tham | Prediction/reconciliation trượt | Chỉ interpolation trước; prediction sau |
-| Client/art chậm | Không có scene thật | Placeholder hình học; art thật sau |
-| G0 không đo được | Không có máy/mạng chuẩn | Chốt profile trước sprint 3 |
-| Scope creep W07 | Làm quest/arena trước G0 | Khóa W07 tới khi G0/G2 xanh |
+| Float làm lệch replay | Hai lần chạy khác hash | Fixed-point, stable sort, cấm `Math.hypot` trong sim |
+| PG transaction sai | Claim lặp, lệch số dư | Khóa hàng + unique; test 2 kết nối, restart, `pg_terminate_backend` |
+| Netcode quá tham | Prediction trượt | Chỉ interpolation trước; prediction sau |
+| Không có art cho ART-SHADER | Cuối W05 chưa có sprite/normal | Asset có giấy phép; hoặc tắt normal theo `alphaOpenDecision` và cập nhật tiêu chí |
+| Không đủ người PLAYTEST | Thứ Hai W06 chưa có danh sách | Chạy 3–4 người, ghi cổng đỏ một phần; đủ ở W07 |
+| NET-FEEL đỏ | Hiệu chỉnh >48 WU hoặc buffer <98% | Dời W07; giữ B/C; cắt polish VFX |
+| PERF-SVR đỏ | p99 >5 ms khi soak 5 phút | 8 instance/worker ×2; giảm tần suất snapshot |
+| Stryker không hợp strip-types | Lỗi ngay W04 | Chuyển tạm JS khi chạy mutation hoặc thu hẹp phạm vi |
+| Bài B chưa duyệt | D-14 mở cuối W04 | Không chặn G0; T-DMG Bài B đỏ có chủ đích |
 
-## 6. Nên dừng
+## 8. Định nghĩa “đủ chín”
+
+**Bắt đầu W04 được ngay:** phần độc lập Kiếm/socket/render và PG16. Không cần renderer hoàn chỉnh mới viết renderer.
+
+**Nhận toàn bộ bàn giao W04:** W03 có bằng chứng 2 instance không lẫn entity/credit; AI/leash/spawn tối thiểu; wire, thứ tự tick, frame active/hitbox được duyệt; kịch bản reconnect và máy/mạng đo xác định.
+
+**Mở G0:** dev ký **đủ 7 cổng trên cùng một build tích hợp**, kèm hash build/config, replay, log đo, cấu hình máy/mạng. `status: verified` trong fixture chỉ xác nhận đã truy nguồn yêu cầu, không xác nhận build đạt.
+
+**G2:** chỉ ký ở W10. W09 là diễn tập đủ 7 ca, đối soát 0 lệch, mutation ≥80%.
+
+## 9. Nên dừng
 
 - Không thêm test chỉ đọc fixture; chuyển sang integration test.
-- Không mở rộng ledger in-memory; Postgres là đích.
-- Không chạy verifier minor liên tục trước vertical slice; freeze W01.
-- Không làm nội dung W07 khi G0/G2 chưa xanh.
+- Không mở rộng ledger in-memory ngoài vai trò oracle.
+- Không viết lại rules/runtime chỉ để chuẩn bị cho vấn đề hiệu năng chưa đo.
+- Không làm quest/loot/UI W07–W09 trước G0/G2 xanh.
+- Không dùng benchmark world rỗng để chốt trần instance.
 
-## 7. Năm việc làm ngay
+## 10. Năm việc làm ngay
 
-1. **Postgres adapter + migration** + T-OWN trên PG16.
-2. **Combat FSM/hitbox** cho basic/Trảm/Khinh Công.
-3. **Wire serializer** khớp byte fixture.
-4. **Client placeholder** PixiJS + WebSocket + 2 client.
-5. **Art pilot** idle/run 5 hướng + frame/pivot.
-
-## 8. Điều kiện bắt đầu W04
-
-- T-OWN core xanh trên PG16.
-- Combat FSM basic/Trảm/Khinh Công có test.
-- Serializer khớp byte fixture.
-- Tick 2 player + 1 mob tất định.
-- Client placeholder kết nối được.
+1. **Wire codec** `shared/protocol` khớp byte fixture.
+2. **Postgres adapter + migration** + T-OWN tối thiểu trên PG16.
+3. **Combat FSM/hitbox** basic/Trảm/Khinh Công + nối world tick.
+4. **Client PixiJS** scene placeholder + WebSocket + 2 client.
+5. **Art pilot** idle/run 5 hướng + frame/pivot; chốt máy/người playtest.
