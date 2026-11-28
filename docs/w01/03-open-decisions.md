@@ -1,0 +1,410 @@
+# W01 · Quyết định cần dev chốt
+
+**Trạng thái:** chờ duyệt · **Quy tắc:** mỗi quyết định có một khuyến nghị; dev có thể chọn khác. Quyết định đã chốt ghi ngày và người chốt, sau đó không đổi nếu không có phiên bản mới.
+
+## 0. Ưu tiên
+
+| Mức | Quyết định | Chặn |
+| --- | --- | --- |
+| P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
+| P0 | D-17 tỉ lệ ô/WU, collider | W03, map, art |
+| P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
+| P1 | D-18, D-19 | W01 exit |
+| P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
+| P3 | D-08, D-10, D-11, D-12, D-14, D-20 | W04–W11 |
+
+---
+
+## D-00 · Cung cấp ba tài liệu gốc
+
+**Câu hỏi:** dev có thể đưa Thiết Kế Lõi v1.3, Closed Alpha 1.0 và Art Bible 1.1 vào repo không?
+
+**Hiện trạng:** repo trống; bộ nhận được chỉ có 01/02/03, trong đó phụ lục là 1.1/1.2, không phải 1.0/1.1.
+
+**Lựa chọn:**
+
+1. Cung cấp ba tệp gốc (khuyến nghị).
+2. Duyệt đặc tả thay thế cho từng mảng thiếu (wire, G0, pool, palette, sáu kiểm asset).
+3. Tạm bỏ các mảng thiếu, chỉ làm phần độc lập.
+
+**Khuyến nghị:** (1) cho ba tệp; nếu không có, (2) cho từng mảng và ghi rõ người viết, ngày, phạm vi.
+
+**Chặn:** W01 phần nhập nguồn; W04 wire; W06 G0; W08 pool; art T1–T5.
+
+---
+
+## D-01 · Phiên bản schema manifest
+
+**Câu hỏi:** `schemaVersion` của manifest là `1.2.0` hay `1.1.0`?
+
+**Bối cảnh:** 02 §02 ghi "Manifest hoạt ảnh 1.2.0"; phụ lục 3.4 ghi `schemaVersion: '1.1.0'`.
+
+**Lựa chọn:**
+
+1. `1.2.0` — khớp tài liệu mới nhất, coi 1.1.0 là lịch sử.
+2. `1.1.0` — giữ nguyên schema cũ, chỉ đổi nội dung.
+3. Tách `manifestVersion` và `schemaVersion`.
+
+**Khuyến nghị:** (1). CI từ chối mọi giá trị khác. Ghi rõ trong `fixtures/manifest.v0.1.json`.
+
+**Chặn:** T-MANIFEST, pipeline asset W01.
+
+---
+
+## D-02 · Hồi đầu khi chưa từng giao tranh
+
+**Câu hỏi:** nhân vật spawn ngoài thành hoặc rời thành mà chưa từng bị nhắm thì hồi lần đầu ở tick nào?
+
+**Bối cảnh:** 01 §02 vừa nói `t+160`, vừa nói "bắt đầu đồng hồ 60 tick".
+
+**Lựa chọn:**
+
+1. `clockStart + 60` (khuyến nghị) — đồng hồ 60 tick chạy ngay; chỉ khi đã có giao tranh mới cộng thêm 100 tick cửa sổ.
+2. `clockStart + 160` — luôn áp cùng một mốc, bỏ nghĩa "đồng hồ 60 tick".
+3. Khác: dev mô tả.
+
+**Khuyến nghị:** (1). Công thức: nếu có `lastCombatTick` thì `firstRegen = lastCombatTick + 160`; nếu không thì `firstRegen = clockStartTick + 60`.
+
+**Ảnh hưởng:** T-REGEN; cảm giác hồi máu khi mới vào; tốc độ quay lại trận.
+
+---
+
+## D-03 · Uống lại bình khi còn hiệu lực
+
+**Câu hỏi:** uống lại cùng loại trước khi hết thì tổng thời lượng thế nào?
+
+**Bối cảnh:** 01 §02 "chỉ thay lịch còn lại"; Q&A "chỉ làm mới thời lượng".
+
+**Lựa chọn:**
+
+1. Cửa sổ 60 tick mới từ lần uống mới, kéo dài tổng (khuyến nghị).
+2. Giữ nguyên hạn cũ, chỉ đặt lại nhịp; không kéo dài.
+3. Cộng dồn tối đa 120 tick.
+
+**Khuyến nghị:** (1), vì "làm mới thời lượng" và "thay lịch còn lại" cùng nghĩa nối tiếp; uống sớm vẫn mất 1 bình nên không lạm dụng.
+
+**Ảnh hưởng:** T-REGEN, T-ECON.
+
+---
+
+## D-04 · Giá tẩy
+
+**Câu hỏi:** bảng giá theo `reroll_count` là gì?
+
+**Bối cảnh:** 01 phụ lục ghi "min(1,15) TP + 20 tiền"; T-REROLL cần giá lượt 1, 15, 16.
+
+**Lựa chọn:**
+
+1. Lượt 1 = 1 TP + 20 tiền; lượt 15/16 chờ Alpha 1.0 (khuyến nghị).
+2. Dev viết bảng thay thế ngay.
+3. Tạm dùng công thức tuyến tính (không khuyến nghị vì ảnh hưởng cân bằng).
+
+**Khuyến nghị:** (1) cho lượt 1; không bịa lượt 15/16. Fixture để `null` + `blocked`.
+
+**Chặn:** T-REROLL đầy đủ, T-ECON.
+
+---
+
+## D-05 · Đơn vị "0,571 món/lượt"
+
+**Câu hỏi:** 0,571 là món trên mỗi lần thử hay mỗi lượt cửa ải?
+
+**Kết quả kiểm:** `1 / (1 + 0,5 + 0,25) = 4/7 ≈ 0,5714` → món/lần thử.
+
+**Lựa chọn:**
+
+1. Đổi tên thành `expectedItemsPerAttempt` (khuyến nghị).
+2. Giữ "lượt" và định nghĩa lại trong glossary.
+
+**Khuyến nghị:** (1). Trong content không dùng từ "lượt" cho loot.
+
+**Ảnh hưởng:** T-ECON, telemetry.
+
+---
+
+## D-06 · Pity theo nhân vật hay theo món
+
+**Câu hỏi:** `characters.pity_counter` là một cột, nhưng bảo hiểm nói "tối đa 3 lượt/món". Một lượt có nhiều món thì đếm thế nào?
+
+**Lựa chọn:**
+
+1. Pity theo `(character_id, itemSlot)` — thêm bảng/cột (khuyến nghị).
+2. Mỗi lượt chỉ có đúng một món đủ điều kiện pity.
+3. Pity theo nhân vật, áp cho món đầu tiên của lượt.
+
+**Khuyến nghị:** (1) nếu thiết kế cho nhiều món/lượt; (2) nếu muốn giữ schema tối thiểu. Cần chốt trước W08.
+
+**Ảnh hưởng:** T-ARENA, T-ECON, schema migration.
+
+---
+
+## D-07 · Tầm với và cung VFX
+
+**Câu hỏi:** 96 WU là bán kính hitbox đánh thường hay chỉ là hình ảnh? 120 WU là tầm với hay tầm với + collider?
+
+**Lựa chọn:**
+
+1. Tách `attack.reachWu` và `vfx.arcRadiusWu`; 96 là arc đánh thường, 120 là reach (khuyến nghị).
+2. 96 là reach, 120 là arc + collider.
+3. Chờ bảng chiêu Alpha 1.0.
+
+**Khuyến nghị:** (1) về cấu trúc; giá trị thật lấy từ Alpha 1.0.
+
+**Ảnh hưởng:** W04 hitbox, art VFX.
+
+---
+
+## D-08 · Bảy cổng G0
+
+**Câu hỏi:** bảy cổng gồm những gì và ngưỡng gốc?
+
+**Hiện có:** `G0-NET-FEEL`, `G0-PERF-SVR`, `G0-PERF-CLI`, `G0-ART-SHADER`; ngưỡng rời: p99 5 ms, 16 instance, 8 đèn, DPR 1,25, tải lạnh 4 MB, telegraph 3:1.
+
+**Lựa chọn:**
+
+1. Cung cấp danh sách từ Lõi v1.3 (khuyến nghị).
+2. Dev chốt danh sách thay thế.
+
+**Khuyến nghị:** (1). Không suy tên cổng từ chữ viết tắt.
+
+**Chặn:** W06.
+
+---
+
+## D-09 · Bình và tài sản khi vào/ra cửa ải
+
+**Câu hỏi:** đối chứng có tiêu bình thật không? Hạn hiệu lực thật có đổi không? Ra thì khôi phục thế nào?
+
+**Lựa chọn:**
+
+1. Snapshot/restore toàn bộ: số bình, hạn hiệu lực, vật phẩm, độ bền (khuyến nghị).
+2. Chỉ khóa bình, không restore hạn hiệu lực.
+3. Khác.
+
+**Khuyến nghị:** (1). Lượt có thưởng dùng bình thật; đối chứng không tiêu gì của nhân vật thật.
+
+**Ảnh hưởng:** T-ARENA, T-REGEN.
+
+---
+
+## D-10 · Dòng ẩn 2 của Kiếm
+
+**Câu hỏi:** Hộ Tâm Kính Thủy bật dòng ẩn 2 của Kiếm — dòng đó là gì, trị số bao nhiêu?
+
+**Lựa chọn:**
+
+1. Lấy từ Alpha 1.0 (khuyến nghị).
+2. Dev viết đặc tả thay thế.
+
+**Chặn:** T-LINK đầy đủ, W05.
+
+---
+
+## D-11 · Bảng cặp liên kết
+
+**Câu hỏi:** cặp 1–5 gồm những ô nào; "hai đích khác Hành cùng cặp" cộng dồn ra sao?
+
+**Hiện có:** Cặp 5 = Thắt lưng + Nhẫn dưới; Áo Hỏa → Mũ Thổ.
+
+**Lựa chọn:**
+
+1. Lấy từ Alpha 1.0 (khuyến nghị).
+2. Chỉ giữ Cặp 5 cho Alpha, các cặp khác hoãn.
+
+**Chặn:** T-LINK đầy đủ.
+
+---
+
+## D-12 · Bảng EXP theo cấp, mana, chỉ số
+
+**Câu hỏi:** bảng EXP 1–12, max mana/lực, tăng trưởng chỉ số, cách tiêu điểm tiềm năng?
+
+**Hiện có:** bốn mốc cộng dồn; HP 145; 27 điểm.
+
+**Lựa chọn:**
+
+1. Lấy từ Alpha 1.0 (khuyến nghị).
+2. Dev chốt bảng thay thế.
+
+**Chặn:** T-EXP đầy đủ, W05/W07.
+
+---
+
+## D-13 · Phân bổ +5 TGPH
+
+**Câu hỏi:** "+5 TGPH (tổng 15)" là 3 món × +5 hay một món +15?
+
+**Lựa chọn:**
+
+1. 3 món × +5 (khuyến nghị, theo câu cũ "+1 TGPH × 3 món").
+2. Một món +15.
+3. Chia theo bảng thưởng.
+
+**Khuyến nghị:** (1).
+
+**Ảnh hưởng:** T-LINK, T-DMG, T-ECON.
+
+---
+
+## D-14 · Quy tắc Bài B
+
+**Câu hỏi:** timeline từng cơ hội phản công, điều kiện đòn hợp lệ, cửa sổ mở/đóng?
+
+**Hiện có:** 13 cửa sổ Nhanh vs 10 cửa sổ Nặng → Nặng thắng.
+
+**Lựa chọn:**
+
+1. Lấy từ Alpha 1.0 (khuyến nghị).
+2. Dev viết đặc tả thay thế.
+
+**Chặn:** T-DMG phần Bài B, W04.
+
+---
+
+## D-15 · Mã lỗi RPC
+
+**Câu hỏi:** dùng bộ mã đề xuất trong `fixtures/ledger.v0.1.json` hay bộ khác?
+
+**Đề xuất:** `REVISION_MISMATCH`, `CONFIG_MISMATCH`, `SESSION_INVALID`, `REQUEST_CONFLICT`, `NOT_ENOUGH_FUNDS`, `POOL_EXHAUSTED`, `SLOT_RESERVED`, `NOT_IN_SAFE_ZONE`, `IN_COMBAT`, `DURABILITY_ZERO`, `CLAIM_ALREADY_DONE`, `RUN_ALREADY_RUNNING`, `VALIDATION_ERROR`.
+
+**Khuyến nghị:** duyệt bộ này, mỗi mã có `retryable`, `reloadRequired`, `messageKey`.
+
+**Ảnh hưởng:** client UI, T-OWN.
+
+---
+
+## D-16 · Bảng ghi đối soát
+
+**Câu hỏi:** thêm `ledger_entries` hay mở rộng `operations`?
+
+**Bối cảnh:** yêu cầu đối soát theo nguồn cấp/nguồn tiêu, nhưng schema tối thiểu không có bảng giao dịch.
+
+**Lựa chọn:**
+
+1. Thêm `ledger_entries` append-only (khuyến nghị).
+2. Tách cột trong `operations` (khó truy vấn theo item/currency).
+3. Coi `operations.result` là đủ (không khuyến nghị).
+
+**Khuyến nghị:** (1).
+
+**Ảnh hưởng:** W05 migration, T-OWN, job đối soát.
+
+---
+
+## D-17 · Tỉ lệ ô/WU và hình dạng collider
+
+**Câu hỏi:** một ô bản đồ rộng bao nhiêu WU; collider là vuông hay tròn?
+
+**Bối cảnh:**
+
+- Hệ chiếu: `screenX = (wx−wy)×0,7071`, `screenY = (wx+wy)×0,3536 − z×0,6124`.
+- Collider 20 WU → ellipse 28×14 px, khớp hình vuông 20 WU.
+- Thân 36–40 px → 59–65 WU.
+- Tile nền 64×32 px → ô ~45,25 WU theo hệ trên.
+- Câu "thân khoảng một ô" gợi ý ô = 64 WU.
+
+**Lựa chọn:**
+
+1. Ô = 64 WU; tile vẽ 90×45 px; thân ~1 ô (khuyến nghị nếu ưu tiên "một ô").
+2. Ô = 45,25 WU; tile 64×32 px; thân ~1,3–1,4 ô (khuyến nghị nếu ưu tiên ngân sách pixel).
+3. Giữ tile 64×32 px và đổi hệ số WU/px (phải vẽ lại toàn bộ tham chiếu).
+
+**Khuyến nghị:** (2) nếu ngân sách 4 MB và tile 64×32 là ràng buộc; (1) nếu "thân khoảng một ô" là ràng buộc thiết kế. Cần chốt trước W03.
+
+**Kèm theo:** chốt collider là hình vuông 20/24 WU (AABB) hay hình tròn; ellipse chỉ để vẽ.
+
+**Chặn:** W03, map, art tile, benchmark.
+
+---
+
+## D-18 · RNG và tất định
+
+**Câu hỏi:** dùng PRNG nào, seed bao nhiêu bit, mấy stream?
+
+**Lựa chọn:**
+
+1. PCG32, seed 64-bit, ba stream (loot/combat/AI) (khuyến nghị).
+2. xoshiro128\*\*, seed 128-bit.
+3. Khác.
+
+**Khuyến nghị:** (1). Cấm `Math.random`, `Date.now`, thứ tự object không xác định trong luật. Seed lưu trong fixture.
+
+**Ảnh hưởng:** W01 exit, T-REPLAY, T-ECON.
+
+---
+
+## D-19 · Hạ tầng benchmark, CI, DB thử
+
+**Câu hỏi:** chốt máy/mạng benchmark, CI provider, Postgres.
+
+**Đề xuất:**
+
+- CI: GitHub Actions, `ubuntu-latest`, pnpm, Node LTS.
+- DB: Postgres 16 service container; migration chạy trên DB sạch mỗi PR.
+- Benchmark: máy dev macOS + Chrome; thêm một laptop Windows văn phòng ở DPR 1,25 nếu có.
+- Mạng: giả lập 80 ms RTT, 1% loss, jitter 20 ms cho G0-NET-FEEL (chờ ngưỡng gốc).
+
+**Cần dev cung cấp:** cấu hình máy, trình duyệt, DPR, mạng thật.
+
+**Ảnh hưởng:** W01 exit, W06.
+
+---
+
+## D-20 · Snapshot phase fields và 0x0201
+
+**Câu hỏi:** Lõi v1.3 có `phaseStartTick` và `phaseDurationTicks` trong snapshot chưa?
+
+**Lựa chọn:**
+
+1. Có → giữ 0x0200.
+2. Không → lên 0x0201, cập nhật serializer, byte fixtures, handshake (khuyến nghị nếu thiếu).
+3. Không đổi wire, tính lại pha từ `phaseTicksLeft` (không khuyến nghị: hitstun biến thiên làm mất thông tin).
+
+**Khuyến nghị:** chờ Lõi v1.3; nếu thiếu chọn (2). Không đổi ngầm layout 0x0200.
+
+**Chặn:** W01 T-WIRE, W04 animation.
+
+---
+
+## D-21 · Định dạng configVersion
+
+**Câu hỏi:** `configVersion` chỉ là semver hay kèm hash?
+
+**Lựa chọn:**
+
+1. `content-0.1.0+<8 ký tự hash>` (khuyến nghị).
+2. Chỉ semver.
+3. Chỉ hash.
+
+**Khuyến nghị:** (1). RPC so khớp chuỗi tuyệt đối; telemetry lưu cả chuỗi.
+
+**Ảnh hưởng:** R-CONTENT-02, T-CONTENT.
+
+---
+
+## Biên bản chốt
+
+| Mã | Quyết định | Người chốt | Ngày | Ghi chú |
+| --- | --- | --- | --- | --- |
+| D-00 |  |  |  |  |
+| D-01 |  |  |  |  |
+| D-02 |  |  |  |  |
+| D-03 |  |  |  |  |
+| D-04 |  |  |  |  |
+| D-05 |  |  |  |  |
+| D-06 |  |  |  |  |
+| D-07 |  |  |  |  |
+| D-08 |  |  |  |  |
+| D-09 |  |  |  |  |
+| D-10 |  |  |  |  |
+| D-11 |  |  |  |  |
+| D-12 |  |  |  |  |
+| D-13 |  |  |  |  |
+| D-14 |  |  |  |  |
+| D-15 |  |  |  |  |
+| D-16 |  |  |  |  |
+| D-17 |  |  |  |  |
+| D-18 |  |  |  |  |
+| D-19 |  |  |  |  |
+| D-20 |  |  |  |  |
+| D-21 |  |  |  |  |

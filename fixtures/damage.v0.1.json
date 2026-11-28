@@ -1,0 +1,157 @@
+{
+  "fixtureSet": "damage",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-DMG-01", "R-DMG-02", "R-DMG-03", "R-DMG-04", "R-DMG-05", "R-ATK-06"],
+  "sources": [
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "03",
+      "quote": "Chia nguyên đúng một lần ở cuối công thức C8. 178.200.000 / 1.200.000 = 148,5 → floor = 148."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục 3 · C8",
+      "quote": "dmg = max(1, floor((base + flat) × (10000 + bp) × 100 / (10000 × (100 + def))))"
+    }
+  ],
+  "formula": {
+    "expression": "max(1, floor((base + flat) * (10000 + bp) * 100 / (10000 * (100 + def))))",
+    "integerOnly": true,
+    "rounding": "floor exactly once, at the end; max(1, …) after floor",
+    "bp": "bp = 50 * thanPhap + swordBp + physicalBp",
+    "defense": "def is an integer percent; def = 20 means 20%",
+    "guard": "numerator must stay below 1e9 for Alpha content; assert in development"
+  },
+  "cases": [
+    {
+      "id": "DMG-CANON-01",
+      "ruleIds": ["R-DMG-01", "R-DMG-03"],
+      "label": "Đánh thường Nhanh, phòng thủ 20",
+      "input": { "base": 45, "flat": 8, "bp": 1000, "def": 20 },
+      "exact": { "numerator": 58300000, "denominator": 1200000, "quotientFloor": 48 },
+      "expected": { "damage": 48 },
+      "derivation": "(45+8) × 11000 × 100 / (10000 × 120) = 58.300.000 / 1.200.000 = 48,5833 → 48",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-CANON-02",
+      "ruleIds": ["R-DMG-01", "R-DMG-03"],
+      "label": "Đánh thường Nặng, phòng thủ 20",
+      "input": { "base": 45, "flat": 22, "bp": 1000, "def": 20 },
+      "exact": { "numerator": 73700000, "denominator": 1200000, "quotientFloor": 61 },
+      "expected": { "damage": 61 },
+      "derivation": "(45+22) × 11000 × 100 / 1.200.000 = 61,4167 → 61",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-CANON-03",
+      "ruleIds": ["R-DMG-01", "R-DMG-03"],
+      "label": "Trảm Phong Nhanh, phòng thủ 20",
+      "input": { "base": 140, "flat": 8, "bp": 1000, "def": 20 },
+      "exact": { "numerator": 162800000, "denominator": 1200000, "quotientFloor": 135 },
+      "expected": { "damage": 135 },
+      "derivation": "(140+8) × 11000 × 100 / 1.200.000 = 135,6667 → 135",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-CANON-04",
+      "ruleIds": ["R-DMG-01", "R-DMG-03"],
+      "label": "Trảm Phong Nặng, phòng thủ 20, đúng biên 148,5",
+      "input": { "base": 140, "flat": 22, "bp": 1000, "def": 20 },
+      "exact": { "numerator": 178200000, "denominator": 1200000, "quotientFloor": 148 },
+      "expected": { "damage": 148 },
+      "derivation": "(140+22) × 11000 × 100 / 1.200.000 = 148,5000 → 148. Đây là ca bắt lỗi dùng số thực.",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-BOUND-99",
+      "ruleIds": ["R-DMG-04"],
+      "label": "Biên dưới: def=0, base+flat=100, bp=99",
+      "input": { "base": 100, "flat": 0, "bp": 99, "def": 0 },
+      "exact": { "numerator": 100990000, "denominator": 1000000, "quotientFloor": 100 },
+      "expected": { "damage": 100 },
+      "derivation": "100 × 10099 × 100 / 1.000.000 = 100,99 → 100",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-BOUND-100",
+      "ruleIds": ["R-DMG-04"],
+      "label": "Biên đúng: def=0, base+flat=100, bp=100",
+      "input": { "base": 100, "flat": 0, "bp": 100, "def": 0 },
+      "exact": { "numerator": 101000000, "denominator": 1000000, "quotientFloor": 101 },
+      "expected": { "damage": 101 },
+      "derivation": "100 × 10100 × 100 / 1.000.000 = 101,00 → 101",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-BOUND-101",
+      "ruleIds": ["R-DMG-04"],
+      "label": "Biên trên: def=0, base+flat=100, bp=101",
+      "input": { "base": 100, "flat": 0, "bp": 101, "def": 0 },
+      "exact": { "numerator": 101010000, "denominator": 1000000, "quotientFloor": 101 },
+      "expected": { "damage": 101 },
+      "derivation": "100 × 10101 × 100 / 1.000.000 = 101,01 → 101",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-MIN-01",
+      "ruleIds": ["R-DMG-01", "R-DMG-04"],
+      "label": "Sát thương tối thiểu 1 khi công thức cho 0",
+      "input": { "base": 1, "flat": 0, "bp": 0, "def": 999 },
+      "exact": { "numerator": 1000000, "denominator": 10990000, "quotientFloor": 0 },
+      "expected": { "damage": 1 },
+      "derivation": "1 × 10000 × 100 / (10000 × 1099) = 0,0909 → floor 0 → max 1",
+      "status": "verified"
+    },
+    {
+      "id": "DMG-DEF-00",
+      "ruleIds": ["R-DMG-02"],
+      "label": "Phòng thủ 0 không chia cho 0",
+      "input": { "base": 162, "flat": 0, "bp": 0, "def": 0 },
+      "exact": { "numerator": 162000000, "denominator": 1000000, "quotientFloor": 162 },
+      "expected": { "damage": 162 },
+      "derivation": "162 × 10000 × 100 / (10000 × 100) = 162",
+      "status": "verified"
+    }
+  ],
+  "durationReduction": {
+    "formula": "ceil(base * (10000 - min(bp, 8000)) / 10000)",
+    "note": "Cùng cách số nguyên với C8. base là thời lượng gốc theo tick; content phải cung cấp base.",
+    "cases": [
+      {
+        "id": "DUR-RED-00",
+        "ruleIds": ["R-ATK-06"],
+        "input": { "baseTicks": 20, "bp": 0 },
+        "expected": { "ticks": 20 },
+        "derivation": "ceil(20 × 10000 / 10000) = 20",
+        "status": "derived"
+      },
+      {
+        "id": "DUR-RED-10",
+        "ruleIds": ["R-ATK-06"],
+        "input": { "baseTicks": 20, "bp": 1000 },
+        "expected": { "ticks": 18 },
+        "derivation": "ceil(20 × 9000 / 10000) = ceil(18) = 18",
+        "status": "derived"
+      },
+      {
+        "id": "DUR-RED-CAP",
+        "ruleIds": ["R-ATK-06"],
+        "input": { "baseTicks": 20, "bp": 8000 },
+        "expected": { "ticks": 4 },
+        "derivation": "ceil(20 × 2000 / 10000) = 4",
+        "status": "derived"
+      },
+      {
+        "id": "DUR-RED-OVER",
+        "ruleIds": ["R-ATK-06"],
+        "input": { "baseTicks": 20, "bp": 9000 },
+        "expected": { "ticks": 4 },
+        "derivation": "min(9000, 8000) = 8000 → 4; bp trên trần không giảm thêm",
+        "status": "derived"
+      }
+    ]
+  }
+}

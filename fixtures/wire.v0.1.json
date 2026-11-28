@@ -1,0 +1,115 @@
+{
+  "fixtureSet": "wire",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-WIRE-01", "R-WIRE-02", "R-WIRE-03", "R-WIRE-04", "R-WIRE-05"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Dùng opcode 0x20 RPC_REQUEST / 0x21 RPC_RESPONSE trên cùng WebSocket, payload JSON có schema. Kênh nhị phân 20 TPS giữ nguyên. Tăng protocol version lên 0x0200." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục 2", "quote": "WELCOME 15, TELEGRAPH 22, COMBAT_EVENT 19, ACTION_RESULT 10, PONG 13, CANCEL 9 byte." },
+    { "doc": "02-Art-Bible-1.3", "section": "02", "quote": "Nếu thiếu, đưa phaseStartTick và phaseDurationTicks vào snapshot thay đổi phiên bản, cập nhật serializer, byte fixtures và handshake đồng bộ; không âm thầm đổi layout 0x0200. Bản đổi layout dự kiến 0x0201." }
+  ],
+  "protocol": {
+    "version": 512,
+    "versionHex": "0x0200",
+    "tickRate": 20,
+    "channel": "WebSocket: binary tick channel + JSON RPC on same socket",
+    "opcodes": [
+      { "name": "RPC_REQUEST", "hex": "0x20", "decimal": 32, "status": "verified" },
+      { "name": "RPC_RESPONSE", "hex": "0x21", "decimal": 33, "status": "verified" }
+    ],
+    "versionMismatch": { "action": "reject_with_message", "status": "verified" }
+  },
+  "packets": [
+    {
+      "name": "WELCOME",
+      "sizeBytes": 15,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    },
+    {
+      "name": "TELEGRAPH",
+      "sizeBytes": 22,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    },
+    {
+      "name": "COMBAT_EVENT",
+      "sizeBytes": 19,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    },
+    {
+      "name": "ACTION_RESULT",
+      "sizeBytes": 10,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    },
+    {
+      "name": "PONG",
+      "sizeBytes": 13,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    },
+    {
+      "name": "CANCEL",
+      "sizeBytes": 9,
+      "fields": null,
+      "status": "blocked",
+      "missing": "Tên, thứ tự, kiểu, endian từng trường. Cần Thiết Kế Lõi v1.3."
+    }
+  ],
+  "snapshot": {
+    "requiredFields": [
+      { "name": "lastResolvedMoveSeq", "source": "01 phụ lục ghi chú v1.1 + 1.3", "status": "verified" },
+      { "name": "phaseStartTick", "source": "02 §02", "status": "required" },
+      { "name": "phaseDurationTicks", "source": "02 §02", "status": "required" },
+      { "name": "phaseTicksLeft", "source": "02 §02", "status": "verified", "note": "Một mình không đủ; cần cả start và duration." }
+    ],
+    "rule": "Snapshot tiến vào giữa pha phải xác định được cả start và duration, kể cả hitstun biến thiên."
+  },
+  "layoutContract": {
+    "assertions": [
+      "Tổng byte từng trường == sizeBytes",
+      "Không có padding ngầm",
+      "Endian cố định, ghi trong schema",
+      "Chuỗi có độ dài cố định hoặc length-prefix, ghi rõ",
+      "Không dùng layout suy từ tổng byte (03 §03)"
+    ],
+    "status": "verified"
+  },
+  "versionBump": {
+    "candidate": "0x0201",
+    "condition": "Nếu Lõi v1.3 thiếu phaseStartTick/phaseDurationTicks trong snapshot.",
+    "mustUpdate": ["serializer", "byte fixtures", "handshake", "client/server version guard"],
+    "mustNot": "Đổi ngầm layout 0x0200.",
+    "status": "blocked",
+    "decision": "D-20"
+  },
+  "rpcPayload": {
+    "ruleIds": ["R-RPC-01"],
+    "shape": {
+      "request": ["requestId", "op", "expectedRevision", "configVersion", "params"],
+      "response": ["requestId", "ok", "result", "errorCode", "revision", "configVersion"]
+    },
+    "jsonSchema": "blocked",
+    "missing": "Schema JSON từng op (inventory, forge, arena, claim). Cần Lõi v1.3 + Alpha 1.0."
+  },
+  "byteFixtures": {
+    "status": "blocked",
+    "required": "Sau khi layout được duyệt: một fixture hex cho mỗi gói, cộng ca biên (giá trị max/min, chuỗi rỗng).",
+    "location": "fixtures/bytes/"
+  },
+  "openQuestions": [
+    "Header chung có tồn tại không, kích thước bao nhiêu?",
+    "Tick number là u32 hay u16?",
+    "Tọa độ là fixed-point hay float?",
+    "Chuỗi dùng UTF-8 length-prefix hay cố định?",
+    "Có nén hoặc delta snapshot không?"
+  ]
+}

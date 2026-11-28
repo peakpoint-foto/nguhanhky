@@ -1,0 +1,255 @@
+{
+  "fixtureSet": "manifest",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-MAN-01", "R-MAN-02", "R-MAN-03", "R-MAN-04", "R-MAN-05", "R-ART-01", "R-ART-02", "R-ART-03", "R-ART-04", "R-ART-05", "R-ART-06", "R-ART-07", "R-ART-08", "R-ART-09", "R-ART-10"],
+  "sources": [
+    { "doc": "02-Art-Bible-1.3", "section": "02", "quote": "clock dùng ticksPerFrame. phase dùng danh sách chỉ số frame cục bộ cho mỗi pha server thực sự phát." },
+    { "doc": "02-Art-Bible-1.3", "section": "phụ lục 3.4", "quote": "frames[min(k − 1, floor(t × k / L))] với L = số tick của pha, t = số tick đã qua, k = số frame của pha." }
+  ],
+  "schema": {
+    "schemaVersion": "1.2.0",
+    "decision": "D-01",
+    "note": "02 §02 ghi 'Manifest hoạt ảnh 1.2.0'; phụ lục 3.4 ghi '1.1.0'. Đề xuất dùng 1.2.0; chờ dev chốt.",
+    "animation": {
+      "required": ["drive"],
+      "driveValues": ["clock", "phase"],
+      "clock": { "required": ["frames", "ticksPerFrame"], "optional": [] },
+      "phase": { "required": ["phaseFrames"], "optional": [] },
+      "phaseKeys": ["windup", "active", "recovery", "hitstun", "dash"],
+      "forbid": ["phaseFrames rỗng", "chỉ số frame ngoài [0, k−1]", "phaseFrames cho drive clock", "ticksPerFrame cho drive phase"]
+    }
+  },
+  "animations": {
+    "character": [
+      { "name": "idle", "drive": "clock", "frames": 2, "ticksPerFrame": 8 },
+      { "name": "run", "drive": "clock", "frames": 4, "ticksPerFrame": 3, "note": "Tốc phát = tốc thực / 11 WU mỗi tick; Băng Sát chậm 35%." },
+      { "name": "attack_basic", "drive": "phase", "phaseFrames": { "windup": [0], "active": [1], "recovery": [2] } },
+      { "name": "cast", "drive": "phase", "phaseFrames": { "windup": [0, 1], "active": [2], "recovery": [2] } },
+      { "name": "hitstun", "drive": "phase", "phaseFrames": { "hitstun": [0] } },
+      { "name": "dash", "drive": "phase", "phaseFrames": { "dash": [0] } },
+      { "name": "dead", "drive": "clock", "frames": 2, "ticksPerFrame": 4, "holdLast": true }
+    ],
+    "counts": {
+      "characterFramesPerDirection": 16,
+      "characterDirections": 5,
+      "characterTotal": 80,
+      "monsterFramesPerDirection": 12,
+      "monsterDirections": 5,
+      "monsterTotal": 60,
+      "eliteFrameWidthPx": 96,
+      "derivation": "2 + 4 + 3 + 3 + 1 + 1 + 2 = 16; quái 2 + 4 + 3 + 1 + 2 = 12"
+    },
+    "monster": [
+      { "name": "idle", "frames": 2 },
+      { "name": "run", "frames": 4 },
+      { "name": "attack", "frames": 3 },
+      { "name": "hitstun", "frames": 1 },
+      { "name": "dead", "frames": 2 }
+    ]
+  },
+  "phaseMapping": {
+    "WINDUP": "windup",
+    "ACTIVE": "active",
+    "RECOVERY": "recovery",
+    "HITSTUNNED": "hitstun",
+    "DASHING": "dash"
+  },
+  "frameSelection": {
+    "formula": "frames[min(k - 1, floor(t * k / L))]",
+    "inputs": { "t": "phaseStartTick đã qua", "L": "phaseDurationTicks", "k": "số frame của pha" },
+    "cases": [
+      {
+        "id": "FRAME-ATTACK-WINDUP",
+        "animation": "attack_basic",
+        "phase": "windup",
+        "k": 1,
+        "L": 3,
+        "checks": [
+          { "t": 0, "frameIndex": 0 },
+          { "t": 1, "frameIndex": 0 },
+          { "t": 2, "frameIndex": 0 }
+        ]
+      },
+      {
+        "id": "FRAME-CAST-WINDUP",
+        "animation": "cast",
+        "phase": "windup",
+        "k": 2,
+        "L": 4,
+        "checks": [
+          { "t": 0, "frameIndex": 0 },
+          { "t": 1, "frameIndex": 0 },
+          { "t": 2, "frameIndex": 1 },
+          { "t": 3, "frameIndex": 1 }
+        ]
+      },
+      {
+        "id": "FRAME-HITSTUN-VARIABLE",
+        "animation": "hitstun",
+        "phase": "hitstun",
+        "k": 1,
+        "L": 6,
+        "checks": [
+          { "t": 0, "frameIndex": 0 },
+          { "t": 5, "frameIndex": 0 }
+        ]
+      },
+      {
+        "id": "FRAME-ATTACK-RECOVERY",
+        "animation": "attack_basic",
+        "phase": "recovery",
+        "k": 1,
+        "L": 20,
+        "checks": [
+          { "t": 0, "frameIndex": 0 },
+          { "t": 19, "frameIndex": 0 }
+        ]
+      }
+    ]
+  },
+  "directions": {
+    "base": ["SE", "S", "E", "NE", "N"],
+    "flipped": ["SW", "W", "NW"],
+    "flipSource": { "SW": "SE", "W": "E", "NW": "NE" },
+    "indexFormula": "i = round(theta / 45) mod 8",
+    "theta": "theta = atan2(wy, wx) in degrees, world axes, y down",
+    "indexOrder": ["SE", "S", "SW", "W", "NW", "N", "NE", "E"],
+    "anglesDeg": [0, 45, 90, 135, 180, 225, 270, 315],
+    "checks": [
+      { "theta": 0, "index": 0, "direction": "SE" },
+      { "theta": 45, "index": 1, "direction": "S" },
+      { "theta": 90, "index": 2, "direction": "SW" },
+      { "theta": 135, "index": 3, "direction": "W" },
+      { "theta": 180, "index": 4, "direction": "NW" },
+      { "theta": 225, "index": 5, "direction": "N" },
+      { "theta": 270, "index": 6, "direction": "NE" },
+      { "theta": 315, "index": 7, "direction": "E" },
+      { "theta": -45, "index": 7, "direction": "E" },
+      { "theta": -90, "index": 6, "direction": "NE" }
+    ]
+  },
+  "projection": {
+    "screenX": "(wx - wy) * 0.7071",
+    "screenY": "(wx + wy) * 0.3536 - z * 0.6124",
+    "wuPerPxX": 0.7071,
+    "wuPerPxZ": 0.6124,
+    "pivot": { "64": { "x": 32, "y": 52 }, "96": { "x": 48, "y": 76 } },
+    "collider": {
+      "player": { "wu": 20, "footEllipsePx": [28, 14] },
+      "monster": { "wu": 24, "footEllipsePx": [34, 17] },
+      "shape": "square footprint projected to ellipse; collision shape cần chốt (D-17)"
+    },
+    "bodyHeight": { "px": [36, 40], "wu": [58.8, 65.3] },
+    "scaleMismatch": {
+      "status": "open",
+      "decision": "D-17",
+      "detail": "Tile 64×32 px tương ứng ô ~45,25 WU theo hệ số trên, nhưng thân người 59–65 WU lại 'khoảng một ô'. Cần chốt ô = 64 WU hay 45,25 WU."
+    }
+  },
+  "artScale": {
+    "formula": "max(2, round(2 * DPR))",
+    "cases": [
+      { "dpr": 1, "artScale": 2 },
+      { "dpr": 1.25, "artScale": 3 },
+      { "dpr": 1.5, "artScale": 3 },
+      { "dpr": 2, "artScale": 4 }
+    ],
+    "status": "verified"
+  },
+  "normalMap": {
+    "heightSource": "khoảng cách tới viền hình (bo tròn, trần 6 px) + 30% độ sáng diffuse đã làm mờ nhẹ",
+    "edge": "Sobel",
+    "quantization": "256 hướng",
+    "slope": { "characterMonster": 1.0, "props": 1.5 },
+    "tileNormal": "#8080ff phẳng, sinh bằng shader, không có file",
+    "neverAskAI": true,
+    "lightingBasis": {
+      "R": [0.7071, -0.7071, 0],
+      "U": [-0.3536, -0.3536, 0.866],
+      "B": [0.6124, 0.6124, 0.5]
+    },
+    "pixelWorldPosition": "P = A + R * (dx / 0.7071) + z * (dh / 0.6124)",
+    "lightVector": "l = normalize((L - P)·R, (L - P)·U, (L - P)·B)",
+    "additiveMax": 0.6,
+    "status": "verified"
+  },
+  "telegraph": {
+    "enemy": { "fill": "đỏ", "stripePx": 6, "stripeSpeedPxPerTick": 1, "brightEdge": true },
+    "self": { "fill": "none", "edge": "#e0f2fe", "alpha": 0.9, "progressBar": true },
+    "otherPlayers": { "edge": "trắng mảnh" },
+    "contrastRatioMin": 3.0,
+    "colorblindCheck": "ảnh giả lập đỏ–lục",
+    "status": "verified"
+  },
+  "vfx": {
+    "slash": {
+      "type": "mesh",
+      "arcs": [
+        { "radiusWu": 96, "halfAngleDeg": 60 },
+        { "radiusWu": 180, "halfAngleDeg": 45 }
+      ],
+      "texture": "64 × 8 px, 4 bậc alpha",
+      "duration": "số tick active + 2 tick mờ"
+    },
+    "dash": { "afterimages": 3, "alpha": [0.5, 0.3, 0.15], "tint": "#e0f2fe" },
+    "hitSpark": { "frames": 3, "sizePx": [16, 16] },
+    "frost": { "frames": 4, "sizePx": [16, 16] },
+    "heal": { "sharedTexture": true, "recolorByPotion": true },
+    "status": "verified"
+  },
+  "budget": {
+    "coldLoadFailMb": 4,
+    "coldLoadWarnMb": 2.5,
+    "components": [
+      { "name": "JS PixiJS v8 + client (gzip)", "minKb": 500, "maxKb": 700 },
+      { "name": "Nhân vật body diffuse + normal", "minKb": 70, "maxKb": 160 },
+      { "name": "Kiếm vẽ liền thân", "minKb": 0, "maxKb": 0 },
+      { "name": "Tile Thành + Sân tập, props, đèn lồng", "minKb": 150, "maxKb": 250 },
+      { "name": "UI: 9-slice, nền Bát Quái, 26 icon, font", "minKb": 120, "maxKb": 200 },
+      { "name": "Map JSON 64×64", "minKb": 6, "maxKb": 6 }
+    ],
+    "coldLoadEstimateMb": [0.8, 1.3],
+    "backgroundLoadEstimateMb": [0.8, 1.5],
+    "status": "verified"
+  },
+  "assetCi": {
+    "existing": [
+      { "id": 7, "criterion": "Khung chuẩn: chân trong ellipse pivot, đỉnh đầu 36–40 px", "threshold": "lệch ≤ 1 px; chiều cao cùng hướng lệch ≤ 2 px" },
+      { "id": 8, "criterion": "Chân chạm đất trong idle và run", "threshold": "hàng pixel đặc thấp nhất trong pivotY ± 2" },
+      { "id": 9, "criterion": "Mask normal trùng mask alpha diffuse; normal không lượng tử theo palette", "threshold": "0 pixel lệch" },
+      { "id": 10, "criterion": "Mọi hoạt ảnh phase đủ phaseFrames cho pha định nghĩa kỹ năng dùng", "threshold": "0 thiếu" },
+      { "id": 11, "criterion": "Font đủ 134 chữ cái có dấu (67 thường + 67 hoa), dấu chồng không chạm dòng trên", "threshold": "0 ký tự thiếu" },
+      { "id": 12, "criterion": "Tương phản viền telegraph trên nền 8 đèn", "threshold": "≥ 3:1 mọi khu; có ảnh giả lập mù màu" },
+      { "id": 13, "criterion": "Dung lượng tách tải lạnh/tải nền theo manifest", "threshold": "< 4 MB, cảnh báo > 2,5 MB" },
+      { "id": 14, "criterion": "Mỗi file asset có dòng nguồn trong ASSETS_LICENSE.md", "threshold": "0 file thiếu" }
+    ],
+    "missing": {
+      "ids": [1, 2, 3, 4, 5, 6],
+      "status": "blocked",
+      "source": "Art Bible 1.1",
+      "note": "02 §07 nói 'giữ nguyên 6 tiêu chí pnpm qa:assets của bản 1.1' nhưng không chép nội dung."
+    }
+  },
+  "palette": {
+    "status": "blocked",
+    "needed": ["ba tầng tương phản", "bảng hex", "màu LOW_OBS/BLOCKED", "3 màu lưỡi kiếm tập"],
+    "source": "Art Bible 1.1"
+  },
+  "font": {
+    "status": "open",
+    "letters": 134,
+    "stackedMarks": "không chạm dòng trên",
+    "deadline": "trước tuần 5",
+    "source": "Google Fonts"
+  },
+  "validationRejects": [
+    { "id": "MAN-REJECT-MISSING-PHASE", "input": "phase animation thiếu pha server phát", "expected": "reject" },
+    { "id": "MAN-REJECT-EMPTY", "input": "phaseFrames rỗng", "expected": "reject" },
+    { "id": "MAN-REJECT-INDEX", "input": "frame index >= k", "expected": "reject" },
+    { "id": "MAN-REJECT-VERSION", "input": "schemaVersion khác", "expected": "reject" },
+    { "id": "MAN-REJECT-CLOCK-PHASES", "input": "drive clock nhưng có phaseFrames", "expected": "reject" },
+    { "id": "MAN-REJECT-PHASE-TPF", "input": "drive phase nhưng có ticksPerFrame", "expected": "reject" }
+  ]
+}

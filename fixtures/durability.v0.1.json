@@ -1,0 +1,122 @@
+{
+  "fixtureSet": "durability",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-DUR-01", "R-DUR-02", "R-DUR-03", "R-DUR-04", "R-LINK-08"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C3", "quote": "Alpha không trừ bền khi chết. Độ bền chỉ mòn theo đòn: 10 đòn trúng −1 vũ khí, 10 đòn nhận −1 mỗi món vòng ngoài." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "Hồi sinh … không trừ EXP/bền do chết; hao bền của đòn kết liễu vẫn tính." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "06 · T-DUR", "quote": "10 đòn trúng → −1 vũ khí; 10 đòn nhận → −1 mỗi món; chết không trừ bền; về 0 mất chỉ số sau tick; sửa miễn phí trước lần thắng đầu." }
+  ],
+  "constants": {
+    "hitsPerDurabilityPoint": 10,
+    "durabilityLossOnDeath": 0,
+    "repairFreeUntilFirstArenaWin": true,
+    "deathPenaltyFromV13": "deferred_after_alpha"
+  },
+  "assumptions": {
+    "status": "pending_dev_input",
+    "maxDurabilityPlaceholder": 100,
+    "note": "Độ bền gốc từng món và giá sửa cần Closed Alpha 1.0. Fixture dùng 100 để kiểm cơ chế, không phải số cân bằng."
+  },
+  "cases": [
+    {
+      "id": "DUR-WEAPON-10-LANDED",
+      "ruleIds": ["R-DUR-01"],
+      "label": "10 đòn trúng → vũ khí −1",
+      "input": { "slot": "weapon", "durabilityStart": 100, "landedHits": 10 },
+      "expected": { "durabilityAfter": 99, "durabilityDelta": -1 },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-WEAPON-9-LANDED",
+      "ruleIds": ["R-DUR-01"],
+      "label": "9 đòn trúng chưa mất bền",
+      "input": { "slot": "weapon", "durabilityStart": 100, "landedHits": 9 },
+      "expected": { "durabilityAfter": 100, "durabilityDelta": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-WEAPON-100-LANDED",
+      "ruleIds": ["R-DUR-01"],
+      "label": "100 đòn trúng → −10",
+      "input": { "slot": "weapon", "durabilityStart": 100, "landedHits": 100 },
+      "expected": { "durabilityAfter": 90, "durabilityDelta": -10 },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-ARMOR-10-TAKEN",
+      "ruleIds": ["R-DUR-01"],
+      "label": "10 đòn nhận → mỗi món vòng ngoài −1",
+      "input": {
+        "slots": ["armor", "hat", "heartMirror", "belt", "lowerRing"],
+        "durabilityStart": { "armor": 100, "hat": 100, "heartMirror": 100, "belt": 100, "lowerRing": 100 },
+        "takenHits": 10
+      },
+      "expected": {
+        "durabilityAfter": { "armor": 99, "hat": 99, "heartMirror": 99, "belt": 99, "lowerRing": 99 }
+      },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-DEATH-NO-LOSS",
+      "ruleIds": ["R-DUR-02"],
+      "label": "Chết không trừ bền",
+      "input": { "durabilityStart": 50, "died": true, "takenHitsAtDeath": 9 },
+      "expected": { "durabilityAfter": 50, "durabilityDelta": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-KILLING-BLOW-COUNTS",
+      "ruleIds": ["R-DUR-02"],
+      "label": "Đòn kết liễu vẫn tính hao bền",
+      "input": { "durabilityStart": 50, "takenHitsBefore": 9, "killingBlow": true },
+      "expected": { "durabilityAfter": 49, "durabilityDelta": -1, "respawnPenalty": 0 },
+      "derivation": "Đòn thứ 10 vừa gây chết vừa hoàn tất nhóm 10 đòn nhận.",
+      "status": "verified"
+    },
+    {
+      "id": "DUR-ZERO-SUSPENDS-STATS",
+      "ruleIds": ["R-DUR-03", "R-LINK-08"],
+      "label": "Bền 0 → mất chỉ số sau tick, tắt liên kết",
+      "input": { "durabilityStart": 1, "takenHits": 10 },
+      "checks": [
+        { "tick": 0, "durability": 1, "statsActive": true, "linkActive": true },
+        { "tick": 1, "durability": 0, "statsActive": false, "linkActive": false }
+      ],
+      "derivation": "Hao bền xảy ra trong tick; hiệu lực chỉ số tắt từ tick kế tiếp.",
+      "status": "verified"
+    },
+    {
+      "id": "DUR-REPAIR-RESTORES",
+      "ruleIds": ["R-DUR-03", "R-LINK-08"],
+      "label": "Sửa từ 0 khôi phục chỉ số và liên kết",
+      "input": { "durability": 0, "repairTo": 100 },
+      "expected": { "statsActive": true, "linkActive": true, "repairCostBeforeFirstWin": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "DUR-REPAIR-AFTER-FIRST-WIN",
+      "ruleIds": ["R-DUR-03", "R-REROLL-07"],
+      "label": "Sau lần thắng đầu, sửa tốn phí",
+      "input": { "durability": 90, "firstArenaWin": true },
+      "expected": { "repairFree": false, "cost": "blocked" },
+      "status": "blocked"
+    },
+    {
+      "id": "DUR-COUNTER-RESET",
+      "ruleIds": ["R-DUR-01"],
+      "label": "Bộ đếm 10 đòn sau khi sửa hoặc đổi đồ",
+      "input": { "hitsSinceLastPoint": 7, "repair": true },
+      "expected": { "hitsSinceLastPoint": "unspecified" },
+      "status": "open"
+    }
+  ],
+  "missing": {
+    "status": "blocked",
+    "ruleIds": ["R-DUR-04"],
+    "fields": ["Độ bền gốc từng món", "Giá sửa theo điểm bền", "Có chia sẻ bộ đếm giữa các món không", "Đổi đồ có reset bộ đếm không"],
+    "source": "Closed Alpha 1.0"
+  }
+}

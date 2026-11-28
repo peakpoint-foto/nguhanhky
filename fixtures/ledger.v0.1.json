@@ -1,0 +1,238 @@
+{
+  "fixtureSet": "ledger",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-OWN-01", "R-OWN-02", "R-RPC-01", "R-RPC-02", "R-RPC-03", "R-RPC-04", "R-OWN-03", "R-OWN-04", "R-OWN-05", "R-OWN-06", "R-OWN-07", "R-OWN-08", "R-OWN-09", "R-ARENA-01", "R-ARENA-02", "R-ARENA-05", "R-ARENA-06"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Server xác thực session_owner, thế hệ lease và hạn lease theo giờ DB. Takeover tăng thế hệ trong transaction. Logout/gia hạn của phiên cũ không được tác động phiên mới." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Tra operations trước khi so revision; cùng ID và hash trả lại kết quả cũ, khác hash báo xung đột." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Bằng chứng bắt buộc: đầy túi → thắng → mất phản hồi sau commit → takeover → retry → nhận ở kho chờ đúng một lần." }
+  ],
+  "schema": {
+    "tables": {
+      "accounts": { "columns": ["id", "granted_level"], "status": "verified" },
+      "characters": {
+        "columns": ["id", "account_id", "name_normalized", "revision", "session_owner", "lease_generation", "lease_until", "coin_locked", "coin_open", "tp_locked", "tp_open", "reroll_count", "pity_counter", "first_arena_win"],
+        "constraints": ["name_normalized unique", "all balances >= 0", "revision monotonic"],
+        "status": "verified"
+      },
+      "items": {
+        "columns": ["id", "owner_id", "location", "slot", "template_id", "locked", "durability"],
+        "constraints": ["unique (owner_id, location, slot) for location in (bag, equip)", "location in (bag, equip, pending)"],
+        "status": "verified"
+      },
+      "item_affixes": {
+        "columns": ["item_id", "affix_index", "type", "value", "reserved"],
+        "constraints": ["primary key (item_id, affix_index)"],
+        "status": "verified"
+      },
+      "reward_claims": {
+        "columns": ["id", "character_id", "source_key", "roll_json", "coins_json", "items_json", "status", "revision"],
+        "constraints": ["unique (character_id, source_key)", "status in (pending, claimed)"],
+        "status": "verified"
+      },
+      "operations": {
+        "columns": ["id", "character_id", "request_id", "content_hash", "result_json", "revision"],
+        "constraints": ["unique (character_id, request_id)"],
+        "status": "verified"
+      },
+      "arena_runs": {
+        "columns": ["id", "character_id", "mode", "state", "started_at", "ended_at"],
+        "constraints": ["partial unique index one RUNNING per character", "state in (RUNNING, WON, LOST, ABANDONED)"],
+        "status": "verified"
+      },
+      "quest_progress": { "columns": ["character_id", "quest_id", "progress", "state"], "status": "verified" },
+      "kill_credits": {
+        "columns": ["character_id", "spawn_id", "stage_id", "granted_at"],
+        "constraints": ["unique (character_id, spawn_id)"],
+        "status": "verified"
+      },
+      "ledger_entries": {
+        "columns": ["id", "character_id", "kind", "asset", "delta", "source", "sink", "ref_operation_id", "revision"],
+        "constraints": ["append only", "delta != 0", "index (character_id, asset)"],
+        "status": "derived",
+        "decision": "D-16"
+      }
+    }
+  },
+  "errorCodes": {
+    "status": "derived",
+    "decision": "D-15",
+    "proposed": [
+      "REVISION_MISMATCH",
+      "CONFIG_MISMATCH",
+      "SESSION_INVALID",
+      "REQUEST_CONFLICT",
+      "NOT_ENOUGH_FUNDS",
+      "POOL_EXHAUSTED",
+      "SLOT_RESERVED",
+      "NOT_IN_SAFE_ZONE",
+      "IN_COMBAT",
+      "DURABILITY_ZERO",
+      "CLAIM_ALREADY_DONE",
+      "RUN_ALREADY_RUNNING",
+      "VALIDATION_ERROR"
+    ],
+    "contract": "Lỗi trả mã + trạng thái cần tải lại; không trừ phí; không đổi revision."
+  },
+  "scenarios": [
+    {
+      "id": "OWN-FULL-BAG-CLAIM",
+      "ruleIds": ["R-OWN-04", "R-ARENA-02"],
+      "label": "Bằng chứng bắt buộc",
+      "steps": [
+        { "step": 1, "action": "character bag = 24/24", "expected": "bag full" },
+        { "step": 2, "action": "arena win", "expected": "reward_claim pending, coins pending, items pending" },
+        { "step": 3, "action": "response lost after commit", "expected": "DB committed; client sees timeout" },
+        { "step": 4, "action": "takeover with lease_generation + 1", "expected": "new session valid; old session invalid" },
+        { "step": 5, "action": "retry claim with same requestId", "expected": "stored result returned" },
+        { "step": 6, "action": "claim applied", "expected": "coins added once; items to pending; claim marked claimed; revision + 1" }
+      ],
+      "expected": { "claimCount": 1, "coinsGranted": 1, "itemsGranted": 1, "duplicateGrant": false },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-RETRY-SAME-HASH",
+      "ruleIds": ["R-RPC-02", "R-OWN-04"],
+      "input": { "requestId": "req-1", "contentHash": "h1", "firstResult": { "ok": true, "revision": 11 } },
+      "expected": { "secondResult": { "ok": true, "revision": 11 }, "operationsRows": 1, "assetDelta": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-SAME-ID-DIFF-HASH",
+      "ruleIds": ["R-RPC-02"],
+      "input": { "requestId": "req-1", "firstHash": "h1", "secondHash": "h2" },
+      "expected": { "error": "REQUEST_CONFLICT", "assetDelta": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-CONCURRENT-SAME-SLOT",
+      "ruleIds": ["R-RPC-04", "R-OWN-05"],
+      "input": { "requests": ["place itemA at bag:5", "place itemB at bag:5"], "concurrency": 2 },
+      "expected": { "successCount": 1, "failureCount": 1, "loserError": "REVISION_MISMATCH", "slotHasOneItem": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-DISCONNECT-BEFORE-COMMIT",
+      "ruleIds": ["R-OWN-03"],
+      "input": { "disconnect": "before_commit" },
+      "expected": { "committed": false, "assetDelta": 0, "operationsRows": 0 },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-DISCONNECT-AFTER-COMMIT",
+      "ruleIds": ["R-OWN-03", "R-RPC-02"],
+      "input": { "disconnect": "after_commit" },
+      "expected": { "committed": true, "retryReturnsStoredResult": true, "assetDeltaAppliedOnce": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-DUPLICATE-LOGIN-TAKEOVER",
+      "ruleIds": ["R-OWN-01"],
+      "input": { "sessionA": "valid", "sessionB": "login_same_character" },
+      "expected": { "leaseGeneration": "+1", "sessionAValid": false, "sessionBValid": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-OLD-SESSION-LOGOUT",
+      "ruleIds": ["R-OWN-02"],
+      "input": { "sessionA": "old", "sessionB": "new", "action": "logout_or_renew_on_A" },
+      "expected": { "sessionBUnaffected": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-LEASE-EXPIRED",
+      "ruleIds": ["R-OWN-01"],
+      "input": { "leaseUntil": "t-1", "now": "t", "newLogin": true },
+      "expected": { "takeoverAllowed": true, "oldSessionValid": false },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-DB-KILL-MID-TRANSACTION",
+      "ruleIds": ["R-OWN-03"],
+      "input": { "killDb": "after_update_before_commit" },
+      "expected": { "transactionRolledBack": true, "noPartialRows": true, "revisionUnchanged": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-DUPLICATE-KILL-RESTART",
+      "ruleIds": ["R-OWN-05", "R-EXP-05"],
+      "input": { "spawnId": "uuid-a", "killCredited": true, "serverRestarted": true, "killReplayed": true },
+      "expected": { "expGranted": 0, "killCreditRows": 1 },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-CLAIM-TWICE",
+      "ruleIds": ["R-OWN-04"],
+      "input": { "claimStatus": "pending", "claimCalls": 2 },
+      "expected": { "coinsGranted": 1, "itemsGranted": 1, "secondCallResult": "stored_or_CLAIM_ALREADY_DONE" },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-REVISION-MISMATCH",
+      "ruleIds": ["R-RPC-03"],
+      "input": { "expectedRevision": 10, "currentRevision": 11 },
+      "expected": { "error": "REVISION_MISMATCH", "feeCharged": false, "reloadRequired": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-CONFIG-MISMATCH",
+      "ruleIds": ["R-RPC-03", "R-CONTENT-02"],
+      "input": { "requestConfigVersion": "content-0.1.0", "serverConfigVersion": "content-0.1.1" },
+      "expected": { "error": "CONFIG_MISMATCH", "feeCharged": false, "reloadRequired": true },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-NAME-NFC-CASEFOLD",
+      "ruleIds": ["R-OWN-06"],
+      "input": { "names": ["NguyễnVănA", "nguyễnvăna", "NGUYỄNVĂNA"] },
+      "expected": { "acceptedCount": 1, "collisionError": "NAME_TAKEN" },
+      "status": "verified"
+    },
+    {
+      "id": "OWN-SCHEMA-UNIQUE-SLOT",
+      "ruleIds": ["R-OWN-05"],
+      "input": { "inserts": ["itemA bag:5", "itemB bag:5"] },
+      "expected": { "secondInsertRejected": true },
+      "status": "verified"
+    }
+  ],
+  "propertyTests": [
+    {
+      "id": "PROP-ITEM-SINGLE-PLACE",
+      "ruleIds": ["R-OWN-07"],
+      "generator": "random sequence of grant/move/equip/unequip/salvage/claim",
+      "invariants": ["mỗi item đúng một owner", "mỗi item đúng một location", "bag/equip slot không trùng"],
+      "status": "verified"
+    },
+    {
+      "id": "PROP-ASSET-CONSERVATION",
+      "ruleIds": ["R-OWN-07", "R-OWN-08"],
+      "generator": "random operations with fees and grants",
+      "invariants": ["tổng tài sản chỉ đổi theo ledger_entries", "không số dư âm", "tổng delta theo loại khớp số dư"],
+      "status": "derived"
+    },
+    {
+      "id": "PROP-IDEMPOTENT-RPC",
+      "ruleIds": ["R-RPC-02"],
+      "generator": "duplicate requestId with same and different payload",
+      "invariants": ["same hash → same result", "different hash → conflict", "một operations row"],
+      "status": "verified"
+    },
+    {
+      "id": "PROP-ONE-RUNNING",
+      "ruleIds": ["R-ARENA-01"],
+      "generator": "concurrent arena starts",
+      "invariants": ["tối đa một RUNNING", "không hai claim cho một runId"],
+      "status": "verified"
+    }
+  ],
+  "reconciliation": {
+    "ruleIds": ["R-OWN-08", "R-OWN-09"],
+    "frequency": "hằng đêm trên môi trường playtest",
+    "dimensions": ["coin_locked", "coin_open", "tp_locked", "tp_open", "itemId", "fee", "source", "sink", "reward_claim"],
+    "onDrift": "dừng mời người chơi, lưu bằng chứng, đối soát trước khi mở lại",
+    "status": "verified"
+  }
+}

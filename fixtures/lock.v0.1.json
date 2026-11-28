@@ -1,0 +1,89 @@
+{
+  "fixtureSet": "lock",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-LOCK-01", "R-LOCK-02", "R-LOCK-03", "R-LOCK-04"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "04 · schema", "quote": "characters: … 4 cột số dư (coin_locked, coin_open, tp_locked, tp_open) …" },
+    { "doc": "01-Closed-Alpha-1.2", "section": "06 · T-LOCK", "quote": "Fixture GM đồ mở: tẩy bằng Tinh Phách khóa → khóa; sửa bằng tiền khóa → khóa; sửa bằng Tiền Vạn → giữ; phân giải đồ khóa → Tinh Phách khóa." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C6", "quote": "Giữ schema hai số dư và luật lây khóa trong rule engine. Kiểm bằng fixture GM cấp đồ mở." }
+  ],
+  "balances": {
+    "coin_locked": 0,
+    "coin_open": 0,
+    "tp_locked": 0,
+    "tp_open": 0,
+    "invariant": "Mọi cột >= 0; không tự chuyển đổi giữa khóa và mở."
+  },
+  "cases": [
+    {
+      "id": "LOCK-REROLL-LOCKED-TP",
+      "ruleIds": ["R-LOCK-01"],
+      "input": { "itemLocked": false, "feeSource": "tp_locked", "operation": "reroll" },
+      "expected": { "itemLockedAfter": true },
+      "status": "verified"
+    },
+    {
+      "id": "LOCK-REROLL-OPEN-TP",
+      "ruleIds": ["R-LOCK-01"],
+      "input": { "itemLocked": false, "feeSource": "tp_open", "operation": "reroll" },
+      "expected": { "itemLockedAfter": false },
+      "status": "derived"
+    },
+    {
+      "id": "LOCK-REPAIR-LOCKED-COIN",
+      "ruleIds": ["R-LOCK-02"],
+      "input": { "itemLocked": false, "feeSource": "coin_locked", "operation": "repair" },
+      "expected": { "itemLockedAfter": true },
+      "status": "verified"
+    },
+    {
+      "id": "LOCK-REPAIR-OPEN-COIN",
+      "ruleIds": ["R-LOCK-02"],
+      "input": { "itemLocked": false, "feeSource": "coin_open", "operation": "repair" },
+      "expected": { "itemLockedAfter": false },
+      "status": "verified"
+    },
+    {
+      "id": "LOCK-SALVAGE-LOCKED",
+      "ruleIds": ["R-LOCK-02"],
+      "input": { "itemLocked": true, "operation": "salvage" },
+      "expected": { "tpGained": "tp_locked", "amountPositive": true },
+      "status": "verified"
+    },
+    {
+      "id": "LOCK-SALVAGE-OPEN",
+      "ruleIds": ["R-LOCK-02"],
+      "input": { "itemLocked": false, "operation": "salvage" },
+      "expected": { "tpGained": "tp_open", "amountPositive": true },
+      "status": "derived"
+    },
+    {
+      "id": "LOCK-GM-OPEN-FIXTURE",
+      "ruleIds": ["R-LOCK-03"],
+      "input": { "grant": "item", "locked": false, "source": "gm_fixture" },
+      "expected": { "itemCreated": true, "itemLocked": false, "auditSource": "gm_fixture" },
+      "status": "verified"
+    },
+    {
+      "id": "LOCK-SOURCE-AMBIGUOUS",
+      "ruleIds": ["R-LOCK-01"],
+      "input": { "operation": "reroll", "tp_locked": 5, "tp_open": 5 },
+      "expected": { "requiresExplicitFeeSource": true },
+      "status": "derived"
+    },
+    {
+      "id": "LOCK-NO-NEGATIVE",
+      "ruleIds": ["R-LOCK-01"],
+      "input": { "operation": "reroll", "price": 10, "tp_locked": 2, "tp_open": 20 },
+      "expected": { "error": "NOT_ENOUGH_FUNDS", "tp_locked": 2, "tp_open": 20 },
+      "status": "verified"
+    }
+  ],
+  "open": {
+    "ruleIds": ["R-LOCK-04"],
+    "question": "Lan khóa khi gộp/tách/ghép vật phẩm: kết quả khóa nếu bất kỳ thành phần khóa, hay chỉ khi phí khóa?",
+    "status": "open"
+  }
+}

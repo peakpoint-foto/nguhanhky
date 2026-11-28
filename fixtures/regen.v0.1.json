@@ -1,0 +1,229 @@
+{
+  "fixtureSet": "regen",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-TICK-08", "R-REGEN-01", "R-REGEN-02", "R-REGEN-03", "R-REGEN-04", "R-REGEN-05", "R-REGEN-06", "R-REGEN-07", "R-POTION-01", "R-POTION-02", "R-POTION-03", "R-POTION-04", "R-POTION-05", "R-POTION-06"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "Gọi t là tick cuối gây/nhận sát thương hoặc bị quái nhắm. … Ngoài thành, ở t+100 nhân vật ra khỏi giao tranh nếu không có sự kiện mới. Tại t+160 hồi lần đầu, sau đó mỗi 20 tick." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "Ví dụ t=200: tick 299 còn giao tranh, 300 cho đổi đồ, 359 chưa hồi, 360 hồi, 380 hồi tiếp. Nếu nhận đòn ở 360 thì hủy lần hồi đó." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "Bình nhận ở tick u tiêu 1 bình khi hợp lệ; cộng +1 ở u+1 đến u+60, có chặn trần." }
+  ],
+  "model": {
+    "combat": "trong 100 tick kể từ sự kiện cuối (gây/nhận sát thương hoặc bị nhắm)",
+    "outOfCombatTick": "lastCombatTick + 100",
+    "firstRegenTick": "lastCombatTick + 160",
+    "nextRegenTick": "firstRegenTick + 20 * k",
+    "regenAmount": "max(1, floor(max * 5 / 100))",
+    "order": "damage/death trước, regen sau",
+    "safeZone": "luôn ngoài giao tranh; đầy HP/mana ngay; nạp hai ô bình lên 5",
+    "arena": "tắt hồi tự nhiên HP và mana ở cả hai chế độ"
+  },
+  "statAssumptions": {
+    "status": "pending_dev_input",
+    "hpMaxLevel10": 145,
+    "manaMaxLevel10": 100,
+    "note": "HP 145 đã xác nhận từ 01 phụ lục §2. Mana 100 là giả định để chạy fixture; cần bảng max mana theo cấp từ Alpha 1.0."
+  },
+  "scenarios": [
+    {
+      "id": "REGEN-CANON-T200",
+      "ruleIds": ["R-REGEN-01", "R-REGEN-02", "R-REGEN-03"],
+      "label": "Ví dụ chuẩn t=200",
+      "start": { "hp": 100, "hpMax": 145, "mana": 50, "manaMax": 100 },
+      "checks": [
+        { "tick": 299, "inCombat": true, "regenApplied": false, "hp": 100, "mana": 50 },
+        { "tick": 300, "inCombat": false, "canChangeGear": true, "regenApplied": false, "hp": 100, "mana": 50 },
+        { "tick": 359, "inCombat": false, "regenApplied": false, "hp": 100, "mana": 50 },
+        { "tick": 360, "inCombat": false, "regenApplied": true, "hp": 107, "mana": 55 },
+        { "tick": 380, "inCombat": false, "regenApplied": true, "hp": 114, "mana": 60 }
+      ],
+      "expectedRegenPerTick": { "hp": 7, "mana": 5 },
+      "derivation": "HP: max(1, floor(145×5/100)) = 7. Mana: max(1, floor(100×5/100)) = 5. 200+100=300; 200+160=360; 360+20=380.",
+      "status": "verified"
+    },
+    {
+      "id": "REGEN-CANCEL-AT-360",
+      "ruleIds": ["R-REGEN-02"],
+      "label": "Nhận đòn đúng tick hồi 360 → hủy lần hồi, dời mốc",
+      "start": { "hp": 100, "hpMax": 145 },
+      "checks": [
+        { "tick": 360, "event": "damage", "regenApplied": false, "hp": 93 },
+        { "tick": 380, "regenApplied": false, "hp": 93 },
+        { "tick": 459, "inCombat": true, "regenApplied": false, "hp": 93 },
+        { "tick": 460, "inCombat": false, "regenApplied": false, "hp": 93 },
+        { "tick": 520, "regenApplied": true, "hp": 100 }
+      ],
+      "derivation": "Đòn ở 360 đặt t=360. Ra giao tranh 460. Hồi đầu 520. Không hồi ở 380.",
+      "status": "verified"
+    },
+    {
+      "id": "REGEN-FRESH-SPAWN",
+      "ruleIds": ["R-REGEN-06"],
+      "label": "Spawn ngoài thành chưa từng giao tranh",
+      "start": { "clockStartTick": 100, "hp": 50, "hpMax": 145 },
+      "recommended": {
+        "firstRegenTick": 160,
+        "checks": [
+          { "tick": 159, "regenApplied": false, "hp": 50 },
+          { "tick": 160, "regenApplied": true, "hp": 57 }
+        ],
+        "derivation": "Đồng hồ 60 tick từ lúc xuất hiện: 100 + 60 = 160."
+      },
+      "alternative": {
+        "firstRegenTick": 260,
+        "derivation": "Áp dụng t+160 với t = 100: 100 + 160 = 260."
+      },
+      "decision": "D-02",
+      "status": "derived"
+    },
+    {
+      "id": "REGEN-LEAVE-TOWN",
+      "ruleIds": ["R-REGEN-06", "R-REGEN-04"],
+      "label": "Rời thành không có quái nhắm",
+      "start": { "leaveTownTick": 500, "hp": 50, "hpMax": 145 },
+      "recommended": {
+        "firstRegenTick": 560,
+        "derivation": "500 + 60 = 560."
+      },
+      "alternative": {
+        "firstRegenTick": 660,
+        "derivation": "500 + 160 = 660."
+      },
+      "decision": "D-02",
+      "status": "derived"
+    },
+    {
+      "id": "REGEN-SAFE-ZONE",
+      "ruleIds": ["R-REGEN-04"],
+      "label": "Vùng an toàn hồi đầy ngay và nạp bình",
+      "input": { "hp": 12, "hpMax": 145, "mana": 0, "manaMax": 100, "potionHp": 0, "potionMana": 1 },
+      "expected": { "hp": 145, "mana": 100, "potionHp": 5, "potionMana": 5, "inCombat": false },
+      "derivation": "Ưu tiên cao nhất, không cần chờ tick.",
+      "status": "verified"
+    },
+    {
+      "id": "REGEN-ARENA-OFF",
+      "ruleIds": ["R-REGEN-05", "R-POTION-05"],
+      "label": "Cửa ải tắt hồi tự nhiên; đối chứng khóa bình",
+      "input": { "mode": "control", "hp": 100, "mana": 50, "ticksElapsed": 400, "potionBuffActive": true },
+      "expected": { "hp": 100, "mana": 50, "naturalRegen": false, "potionBuff": false, "potionLocked": true, "potionCountUnchanged": true },
+      "derivation": "Xóa hiệu lực trước tick đầu, khóa bình, không hồi tự nhiên.",
+      "status": "verified"
+    },
+    {
+      "id": "POTION-CANON",
+      "ruleIds": ["R-POTION-02"],
+      "label": "Uống bình tại u=100, hồi +1 trong 60 tick",
+      "start": { "hp": 85, "hpMax": 145, "potionHp": 5 },
+      "use": { "tick": 100, "type": "hp" },
+      "checks": [
+        { "tick": 100, "hp": 85, "potionHp": 4, "buffActive": true },
+        { "tick": 101, "hp": 86 },
+        { "tick": 159, "hp": 144 },
+        { "tick": 160, "hp": 145 },
+        { "tick": 161, "hp": 145, "buffActive": false }
+      ],
+      "expected": { "ticksApplied": 60, "totalHeal": 60, "potionConsumed": 1 },
+      "derivation": "u+1…u+60 = 101…160; 60 tick × 1 HP = 60; chặn tại 145.",
+      "status": "verified"
+    },
+    {
+      "id": "POTION-CAP",
+      "ruleIds": ["R-POTION-02"],
+      "label": "Chặn trần, không tràn",
+      "start": { "hp": 144, "hpMax": 145 },
+      "use": { "tick": 10, "type": "hp" },
+      "expected": { "hpAt11": 145, "hpAt70": 145, "ticksApplied": 60 },
+      "derivation": "Chỉ nhận 1 điểm rồi chặn; thời lượng vẫn chạy đủ 60 tick.",
+      "status": "verified"
+    },
+    {
+      "id": "POTION-REFRESH",
+      "ruleIds": ["R-POTION-03"],
+      "label": "Uống lại khi còn hiệu lực",
+      "start": { "hp": 85, "hpMax": 145, "potionHp": 5 },
+      "uses": [
+        { "tick": 100, "type": "hp" },
+        { "tick": 130, "type": "hp" }
+      ],
+      "recommended": {
+        "window": [131, 190],
+        "potionCountAfter": 3,
+        "derivation": "Mỗi lần uống tạo cửa sổ 60 tick mới; lịch còn lại bị thay."
+      },
+      "alternative": {
+        "window": [131, 160],
+        "derivation": "Giữ hạn cũ, chỉ đặt lại nhịp; uống lại không kéo dài."
+      },
+      "decision": "D-03",
+      "status": "derived"
+    },
+    {
+      "id": "POTION-REJECT",
+      "ruleIds": ["R-POTION-04"],
+      "label": "Từ chối và không tiêu bình",
+      "cases": [
+        { "condition": "empty", "potionHp": 0, "expected": { "consumed": false, "buffCreated": false } },
+        { "condition": "hitstun", "potionHp": 5, "expected": { "consumed": false, "buffCreated": false } },
+        { "condition": "dead", "potionHp": 5, "expected": { "consumed": false, "buffCreated": false } },
+        { "condition": "controlArena", "potionHp": 5, "expected": { "consumed": false, "buffCreated": false } }
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "POTION-DEATH-CLEARS",
+      "ruleIds": ["R-POTION-06", "R-REGEN-07"],
+      "label": "Chết xóa hiệu lực, hồi sinh sau 60 tick",
+      "start": { "hp": 100, "hpMax": 145 },
+      "use": { "tick": 100, "type": "hp" },
+      "deathTick": 120,
+      "expected": {
+        "buffActiveAfterDeath": false,
+        "hpRestoredAtRespawn": 145,
+        "respawnTick": 180,
+        "expLost": 0,
+        "durabilityLostFromDeath": 0
+      },
+      "derivation": "120 + 60 = 180; hồi sinh tại điểm an toàn nên đầy tài nguyên.",
+      "status": "verified"
+    },
+    {
+      "id": "POTION-INDEPENDENT-BARS",
+      "ruleIds": ["R-POTION-02"],
+      "label": "Hai loại độc lập, tối đa +1 mỗi loại mỗi tick",
+      "start": { "hp": 100, "hpMax": 145, "mana": 50, "manaMax": 100, "potionHp": 5, "potionMana": 5 },
+      "uses": [
+        { "tick": 10, "type": "hp" },
+        { "tick": 10, "type": "mana" },
+        { "tick": 10, "type": "hp" }
+      ],
+      "expected": {
+        "hpAt11": 101,
+        "manaAt11": 51,
+        "potionHpUsed": 2,
+        "potionManaUsed": 1,
+        "note": "Lần uống HP thứ hai cùng tick chỉ làm mới lịch, không cộng thêm điểm ở tick 11."
+      },
+      "status": "verified"
+    },
+    {
+      "id": "POTION-RETRY-IDEMPOTENT",
+      "ruleIds": ["R-POTION-06", "R-RPC-02"],
+      "label": "Retry cùng mã thao tác không uống hai lần",
+      "input": { "operationId": "op-potion-001", "potionHp": 5 },
+      "expected": { "potionHpAfterFirst": 4, "potionHpAfterRetry": 4, "buffsCreated": 1 },
+      "status": "verified"
+    },
+    {
+      "id": "POTION-RECONNECT",
+      "ruleIds": ["R-POTION-06"],
+      "label": "Reconnect không kéo dài hạn hiệu lực",
+      "use": { "tick": 100, "type": "hp", "serverDeadlineTick": 160 },
+      "disconnectTick": 120,
+      "reconnectTick": 200,
+      "expected": { "buffActive": false, "extraTicksAfterReconnect": 0, "potionCountPersisted": 4 },
+      "status": "verified"
+    }
+  ]
+}

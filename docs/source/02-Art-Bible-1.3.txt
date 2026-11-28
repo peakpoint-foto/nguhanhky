@@ -1,0 +1,453 @@
+NGŨ HÀNH KÝ | ART BIBLE 1.3
+Đặc tả bàn giao • Dùng tick và luật của Closed Alpha 1.2
+
+01  Quyết định sản xuất
+Giữ hướng art pixel 2D, 5 hướng gốc + lật 3 hướng, kiếm liền thân, 3 màu dành riêng để đổi Kiếm tập. Không tạo atlas kiếm riêng. Ngân sách mua asset 0 đồng. Gemini tạo ứng viên; người phụ trách chọn bản mẫu và kiểm nguồn trong tuần 1, agent làm hậu kỳ tất định. Giữ màu, pivot, phép chiếu, thuật toán normal, cấu trúc atlas, số lượng, ngoại lệ alpha và định mức từ phụ lục kỹ thuật. Thứ tự ưu tiên: đọc đúng tín hiệu chiến đấu, đúng tick/hitbox, sau đó mới xét ánh sáng và số tư thế.
+Chốt font trước hết tuần 4. Ghi tên font, phiên bản, tệp giấy phép, ảnh kiểm dấu tiếng Việt. Với Gemini ghi công cụ/model, ngày, prompt, nguồn ảnh đầu vào, điều khoản áp dụng và tệp đã chỉnh. Nếu chưa xác minh được nguồn, dùng placeholder cho phần đó và tiếp tục module độc lập.
+
+02  Manifest hoạt ảnh 1.2.0
+clock dùng ticksPerFrame. phase dùng danh sách chỉ số frame cục bộ cho mỗi pha server thực sự phát. Ví dụ:
+attack_basic = {"drive":"phase","phaseFrames":{"windup":[0],"active":[1],"recovery":[2]}}
+cast = {"drive":"phase","phaseFrames":{"windup":[0,1],"active":[2],"recovery":[2]}}
+hitstun = {"drive":"phase","phaseFrames":{"hitstun":[0]}}
+dash = {"drive":"phase","phaseFrames":{"dash":[0]}}
+Mapping WINDUP/ACTIVE/RECOVERY/HITSTUNNED/DASHING lần lượt tới windup/active/recovery/hitstun/dash. Dùng trạng thái hành động đã phân xử trên server. Chọn frame theo elapsed=tickHiểnThị−tickBắtĐầuPha và duration thực của lần thực hiện, khóa chỉ số vào [0,k−1]. Snapshot tiến vào giữa pha phải xác định được cả hai giá trị kể cả hitstun biến thiên; phaseTicksLeft một mình chưa đủ. Agent đối chiếu schema wire v1.3 ở tuần 1: nếu thiếu, đưa phaseStartTick và phaseDurationTicks vào snapshot thay đổi phiên bản, cập nhật serializer, byte fixtures và handshake đồng bộ; không âm thầm đổi layout 0x0200. Bản đổi layout dự kiến 0x0201, client/server khác phiên bản từ chối có thông báo. Asset CI từ chối pha thiếu, mảng rỗng, frame sai chỉ số và manifest sai phiên bản.
+Nguồn lực kế hoạch: kiểm lại phép cộng bảng tư thế. Nhân vật 2+4+3+3+1+1+2 = 16/hướng; quái 2+4+3+1+2 = 12/hướng. Bản rút còn khoảng 9/hướng dùng lại hình giữa pha khi cần nhưng giữ các khóa pha và thời điểm telegraph.
+
+03  Pilot và kiểm hình
+Tuần 2 giao idle/run đủ 5 hướng gốc, một đòn đủ ba pha ở hướng gốc và hướng lật, trong cảnh có đèn và nền thật. Dùng harness đọc trace server đã ghi nếu client mạng chưa sẵn. Lưu contact sheet, video từng tick, kết quả 3/3 nhận đúng nhân vật, pivot lệch ≤1 px và log giờ chọn/sinh lại/sửa/duyệt. Giữ ngưỡng ≤6 giờ sửa tay cho mẫu; ghi riêng tổng giờ người. Kiểm tick active đầu, hướng cung, ảnh lật, dấu thành phần ngang của normal sau lật và ánh sáng khi đèn sang hai bên. Trượt do số lượng → giảm tư thế; trượt do sai hướng, pivot hoặc telegraph → sửa mẫu rồi chạy lại. Cập nhật lịch theo giờ thật sau khi chạy lại.
+Cảnh kiểm tuần 6 dùng 8 đèn, đủ nền đại diện, DPR 1 và 1,25, normal bật/tắt, hướng lật, vũ khí và Elite 96 px. Ngưỡng viền telegraph ≥3:1 theo CI; kiểm thêm video với giả lập đỏ–lục. Giữ normal khi qua cổng shader và hiệu năng client đã khóa trong G0; nếu không đạt, tắt normal bằng config, chạy lại bộ ảnh và benchmark ở cấu hình phát hành.
+Kiểm tải lạnh từ mở trang cache sạch tới control_ready, ghi tổng byte thực truyền, mili giây tới thao tác đầu, thiết bị/trình duyệt/DPR/mạng và build. Cảnh báo trên 2,5 MB, trượt nếu ≥4 MB. Thử chạy tuyến nhanh nhất từ sân tập: trước khi mở điều khiển chiến đấu ở khu mới, hình quái và telegraph phải sẵn sàng; ghi thời gian chờ nếu có. Lưu manifest tải lạnh/tải nền cùng kết quả.
+
+04  Đợt bàn giao
+T1 dựng khung hướng, palette, sổ nguồn, mẫu manifest và cảnh benchmark. T2 chạy pilot. T3–5 hoàn thành lát cắt nhân vật/Elite/đèn/telegraph, font và bản đồ thử. T6 quyết định shader. T7–10 hoàn thành quái, tile 5 khu, 26 icon và 9 panel theo tuyến chức năng. T11–12 duyệt tiếng Việt, tương phản, pack atlas và tuyến tải nền. Ngân sách người 46 giờ/12 tuần là dự báo. Theo dõi giờ còn lại mỗi tuần; nếu chỉ có 36 giờ, phải giảm hoặc dời ít nhất 10 giờ trước khi cam kết sản lượng. Giữ đủ pha combat, icon thao tác bắt buộc và dấu tiếng Việt khi cắt.
+
+
+PHỤ LỤC TRA CỨU • VĂN BẢN TIỀN NHIỆM
+Các mục đánh số phía trên thay thế mọi phát biểu cũ về cùng vấn đề. Giữ nguyên văn dưới đây để tra các bảng, fixture và chi tiết kỹ thuật còn hiệu lực.
+
+Ngũ Hành Ký — Art Bible 1.2: đánh giá và bản điều chỉnh
+28 thg 11, 2026 · @Thien An
+1. Kết luận
+Bản Final 1.1 của agent đúng hướng nhưng chưa thực thi được nguyên trạng: có 5 lỗi kỹ thuật sẽ làm hỏng cổng G0-ART-SHADER hoặc G0-PERF-CLI nếu code theo, và Kênh A (3D sang pixel) giả định một lập trình viên tự dựng model, rig và hoạt ảnh — phần việc lớn nhất của cả pipeline nhưng không được tính giờ. Bản 1.2 này giữ nguyên khung của agent, sửa các thông số sai, cắt tài sản thừa, bổ sung tài sản còn thiếu và thêm một tuần chạy thử pipeline có phương án dự phòng.
+Quyết định đã chốt qua Q&A (28/11/2026) — các mục 3–7 đã viết lại theo bảng này, thay phương án 3D ban đầu:
+Câu hỏi
+Chốt
+Ảnh hưởng
+Ngân sách và nguồn asset
+0 đồng; dựng toàn bộ bằng Gemini
+Bỏ mua gói dự phòng; dự phòng là giảm số frame
+Cách làm nhân vật
+Chỉ pixel 2D, không 3D
+Bỏ Blender; khung chuẩn + hậu kỳ tự động thay camera (mục 3.1, 4)
+Cách dùng Gemini
+Cả hai: sinh ảnh cho nhân vật, quái, props, icon, texture; viết code cho tile iso, UI, VFX và hậu kỳ
+Mục 4 viết lại
+Normal Map
+Sinh tự động từ ảnh 2D cho tất cả, chốt giữ/tắt ở tuần 6
+Thêm thuật toán sinh normal (mục 3.2)
+Số frame
+Tư thế khóa ~16 frame/hướng cho nhân vật, 12 cho quái
+Bảng hoạt ảnh mục 3.4
+Sửa tay pixel
+3–5 giờ/tuần
+Tổng ~46 giờ ở tuần 1–12 (mục 4.5)
+Font
+Google Fonts, chọn sau
+Bỏ bitmap font tự dựng
+Lật 3 hướng Tây
+Chấp nhận kiếm đổi tay
+Giữ 5 hướng gốc
+Giữ nguyên từ bản 1.1 (đúng và đủ tốt):
+• Ưu tiên khả năng đọc chiến đấu, ba tầng tương phản màu và bảng hex cụ thể.
+• Phép chiếu 2:1, zoom nguyên, nearest, làm tròn tọa độ vẽ, alpha nhị phân.
+• Thứ tự lớp thế giới và paper-doll, khóa pivot chung.
+• 5 hướng gốc + lật ngang, chuẩn Normal Map OpenGL Y+, giới hạn 8 đèn.
+• Góc nhìn độ cao 30° cho đúng tỉ lệ 2:1 — đã kiểm, đúng; nay dùng để dựng khung chuẩn vẽ 2D thay vì camera Blender.
+• Pipeline hậu kỳ tất định, cấu trúc thư mục, cổng CI fail-closed, sổ giấy phép.
+• Placeholder hình học trước, art thật sau.
+Mức sẵn sàng theo hạng mục:
+Hạng mục
+Bản 1.1
+Sau điều chỉnh 1.2
+Bảng màu, lớp, pivot
+Dùng được
+Thêm màu telegraph của chính người chơi
+Camera và Normal Map
+Thiếu hướng camera, sai cách tính vị trí sáng
+Đủ số để agent viết script và shader
+Hoạt ảnh
+Thời lượng không khớp tick, không lưu được trong schema
+Điều khiển theo pha server
+VFX
+Khung quá nhỏ cho Trảm Phong Kiếm
+Vẽ bằng mesh theo đúng hitbox
+Ngân sách 4 MB
+Chưa tính, nhiều khả năng vượt
+Có ước tính và cách nén
+Nguồn nhân vật
+"Tự dựng 3D" không có giờ
+Gemini sinh ảnh 2D theo khung chuẩn + hậu kỳ tự động, có cổng chạy thử tuần 2
+Danh mục tài sản
+Thiếu bia tập, font tiếng Việt, icon Bí Kíp, 5 màn hình
+Đủ theo tuyến Alpha 1.1
+2. Lỗi và lỗ hổng phải sửa
+18 điểm, xếp theo mức độ. "Chặn" = code theo bản 1.1 sẽ trượt một cổng G0 hoặc phải làm lại asset. Cách sửa chi tiết nằm ở mục 3–5.
+#
+Vấn đề trong bản 1.1
+Mức
+Sửa
+A1
+Chỉ nói xoay X = 60°, không nói hướng ngang của camera và cách ánh xạ trục game sang Blender. Hệ (wx, wy, z-lên) của game là hệ tay trái, Blender là tay phải: dựng sai là mọi hướng bị gương ngược
+Chặn
+Đã bỏ Blender (Q&A); giữ bảng 8 hướng theo góc world và khung chuẩn có pivot (mục 3.1)
+A2
+Shader lấy vị trí sáng từ tọa độ màn hình chiếu ngược. Pixel ở đầu nhân vật sẽ bị coi là điểm mặt đất xa phía sau, nên đèn chiếu sai khi nhân vật đứng gần đèn
+Chặn
+Dựng lại vị trí world từ điểm neo chân + độ cao pixel (mục 3.2)
+A3
+ticksPerFrame là một số cho cả hoạt ảnh, nhưng: windup đánh thường 3 tick chia 2 frame; cast_windup 4 × 2–3 = 8 hoặc 12 tick, không phải 10; hitstun thay đổi 1–6 tick theo TGPH; recovery theo tốc đánh 7–20 tick; windup quái 5/10/12 tick
+Chặn
+Hoạt ảnh chiến đấu chạy theo pha server, không chạy theo đồng hồ; thêm phaseFrames vào schema 1.1.0 (mục 3.4)
+A4
+Khung VFX 96 × 96 px không chứa nổi Trảm Phong Kiếm: cung 180 WU rộng tới ~180 px và cao ~100 px trên màn hình khi quay hướng S
+Chặn
+Vệt chém vẽ bằng mesh cung sinh từ đúng hitbox, chỉ dùng texture dải (mục 3.5)
+A5
+Không ước tính dung lượng. Normal atlas không nén palette được, ~8 atlas lớn cộng PixiJS dễ vượt 4 MB
+Chặn
+Trim frame, lượng tử hóa normal, chỉ tải lạnh asset của Thành + Sân tập (mục 5.2)
+A6
+Kênh A giả định dev tự dựng model, rig, 8 hoạt ảnh. Đây là việc của họa sĩ 3D, không phải việc của script
+Cao
+Gemini sinh ảnh 2D theo khung chuẩn, hậu kỳ tự động, sửa tay 3–5 giờ/tuần; tuần 2 chạy thử (mục 4)
+A7
+Diffuse "chỉ màu phẳng không ánh sáng". Nếu G0-ART-SHADER quyết định tắt Normal Map (v1.3 cho phép), mọi thứ phẳng lì
+Cao
+Diffuse nướng sẵn sáng chính từ trên-trái + AO nhẹ; đèn động chỉ cộng thêm
+A8
+DPR lẻ (1,25 / 1,5) phổ biến trên laptop văn phòng Windows; zoom 2× cố định khi đó cho pixel to nhỏ không đều
+Cao
+Scale nguyên theo pixel thiết bị (mục 3.3)
+A9
+Telegraph của chính người chơi cũng đỏ như của Elite, người chơi sẽ né chiêu của mình
+Cao
+Chiêu mình: viền trắng lam, không tô nền; chiêu địch: đỏ
+A10
+Telegraph chỉ dựa vào đỏ trên nền nâu/lục — khó đọc với người mù màu đỏ–lục
+Trung bình
+Viền sáng + vạch chéo chuyển động; kiểm bằng ảnh chụp giả lập mù màu
+A11
+Thiếu: bia tập, font có dấu tiếng Việt, icon Bí Kíp, vòng chọn mục tiêu, dấu click-to-move, ranh giới vùng an toàn, màn đăng nhập/tạo nhân vật, bảng Tiềm Năng, khung theo dõi nhiệm vụ, màn chết/hồi sinh
+Cao
+Bổ sung ở mục 5.1
+A12
+Lớp back và việc tách head không có tác dụng trong Alpha: Áo và Mũ không đổi hình khi mặc
+Trung bình
+Cắt back, gộp head vào body; schema vẫn giữ 5 lớp cho sau này
+A13
+Elite có cả attack_basic lẫn cast_*, trong khi Alpha chỉ có một đòn
+Thấp
+Elite 5 trạng thái: idle, run, attack, hitstun, dead
+A14
+Lật ngang làm kiếm đổi tay ở 3 hướng Tây
+Thấp
+Chấp nhận trong Alpha; ghi lại để người chơi không báo lỗi
+A15
+Pipeline không nói rõ bước lượng tử hóa palette chỉ áp cho diffuse. Áp nhầm lên normal là hỏng toàn bộ ánh sáng
+Trung bình
+Hai nhánh xử lý riêng, CI kiểm normal sau cùng
+A16
+Đánh sáng tile nền bằng Laigter không cần: nền phẳng
+Thấp
+Tile nền dùng normal phẳng #8080ff sinh bằng shader, không tốn file
+A17
+Hoạt ảnh chạy cố định 6 × 2 tick, trong khi Băng Sát giảm 35% tốc → trượt chân
+Thấp
+Tốc phát hoạt ảnh chạy tỉ lệ với tốc di chuyển thực
+A18
+Đợt 2 (tuần 3–4) yêu cầu nhân vật thật trong khi pipeline 3D chưa từng chạy; sổ giấy phép theo thư mục, không theo file
+Cao
+Thêm tuần chạy thử có cổng; ghi giấy phép theo từng file nguồn, kể cả model AI đã dùng
+3. Thông số chuẩn đã sửa
+Mọi số dưới đây đủ để agent viết script Blender, shader và bộ chọn frame mà không phải đoán; mỗi mục có một phép kiểm tự động đi kèm.
+3.1 Hướng nhìn, khung chuẩn và pivot (sửa A1)
+Không còn camera Blender, nên mọi người và mọi lần sinh ảnh phải bám vào cùng một bộ khung chuẩn do agent sinh. Hướng sprite chọn theo góc world, không theo góc màn hình:
+Hướng
+Góc world atan2(wy, wx)
+Mặt nhìn trên màn hình
+Nguồn
+SE
+0°
+Xuống-phải, dốc 26,6° so với phương ngang
+Vẽ
+S
+45°
+Thẳng xuống
+Vẽ
+E
+−45°
+Sang phải
+Vẽ
+NE
+−90°
+Lên-phải, dốc 26,6°
+Vẽ
+N
+−135°
+Thẳng lên
+Vẽ
+SW / W / NW
+90° / 135° / 180°
+Đối xứng
+Lật SE / E / NE
+Chọn hướng lúc chạy: i = round(θ / 45°) mod 8, với 0…7 = SE, S, SW, W, NW, N, NE, E. Hướng chéo trên màn hình 2:1 dốc 26,6° chứ không phải 45° — prompt và khung chuẩn phải vẽ đúng góc này.
+Tỉ lệ: 1 WU ngang = 0,7071 px, 1 WU độ cao = 0,6124 px. Collider người chơi 20 WU → ellipse chân 28 × 14 px; quái 24 WU → 34 × 17 px. Thân người chơi 36–40 px tương đương 59–65 WU, khoảng một ô.
+Khung chuẩn (PNG ở 1× và 8× cho từng hướng, khung 64 và 96): lưới pixel, điểm pivot (32, 52) hoặc (48, 76), ellipse chân, hai đường giới hạn đỉnh đầu ở 36 và 40 px, mũi tên hướng mặt, một hình khối 64 WU mẫu cho đúng góc 2:1. Dùng làm ảnh tham chiếu khi sinh với Gemini và làm mốc cho bước căn pivot tự động.
+3.2 Ánh sáng Normal Map (sửa A2, A7)
+Cơ sở camera trong tọa độ game, dùng để đưa vector ánh sáng về cùng hệ với normal trong atlas:
+Trục
+Ý nghĩa
+Vector (wx, wy, z)
+R
+Phải màn hình = kênh đỏ
+(0,7071, −0,7071, 0)
+U
+Lên màn hình = kênh lục
+(−0,3536, −0,3536, 0,8660)
+B
+Hướng về camera = kênh lam
+(0,6124, 0,6124, 0,5)
+Vị trí world của một pixel sprite dựng từ điểm neo chân A, không từ chiếu ngược màn hình. Với dx = px − pivotX, dh = pivotY − py (pixel art, chưa zoom):
+P = A + R \cdot \frac{dx}{0.7071} + \hat{z} \cdot \frac{dh}{0.6124}, \qquad \vec{l} = \operatorname{normalize}\big((L - P)\cdot R,\ (L - P)\cdot U,\ (L - P)\cdot B\big)
+Shader nhận A, pivot và flipX là uniform theo sprite, tính P ở vertex shader (tuyến tính nên nội suy đúng). Tile nền dùng P = (wx, wy, 0) từ chiếu ngược như cũ. Telegraph, VFX và UI vẽ sau cùng, không nhận ánh sáng.
+Diffuse nướng sẵn một nguồn sáng chính từ trên-trái và AO nhẹ, để game vẫn đẹp khi tắt Normal Map. Trần cộng sáng của đèn động là +60% trên diffuse, để đèn không làm cháy màu tầng 2.
+Sinh normal từ ảnh 2D (Q&A). Agent tính cho mỗi frame một bản đồ độ cao = khoảng cách tới viền hình (bo tròn khối, trần 6 px) + 30% độ sáng diffuse đã làm mờ nhẹ, rồi lấy normal bằng Sobel trên bản đồ đó và lượng tử hóa về 256 hướng. Hệ số độ dốc theo nhóm: nhân vật/quái 1,0, props 1,5. Cùng một thuật toán cho mọi frame nên ánh sáng nhất quán dù ảnh AI không nhất quán; không bao giờ yêu cầu Gemini vẽ normal, vì ảnh đó không khớp từng pixel với diffuse.
+3.3 DPR và scale nguyên (sửa A8)
+Canvas vẽ ở pixel thiết bị (CSS × DPR). Số pixel thiết bị cho mỗi pixel art: artScale = max(2, round(2 × DPR)) → DPR 1 = 2, DPR 1,25 = 3, DPR 1,5 = 3, DPR 2 = 4. Camera làm tròn theo pixel art rồi nhân artScale. G0-PERF-CLI và G0-ART-SHADER chạy cả ở DPR 1,25.
+3.4 Hoạt ảnh chạy theo pha server (sửa A3, A13, A17)
+Hoạt ảnh chiến đấu không tự chạy theo đồng hồ. Client biết pha từ cờ WINDUP / ACTIVE / RECOVERY / DASHING / HITSTUNNED và phaseTicksLeft trong snapshot, rồi chọn frame: frames[min(k − 1, floor(t × k / L))] với L = số tick của pha, t = số tick đã qua, k = số frame của pha. Nhờ vậy cùng bộ frame khớp mọi mốc tốc đánh, mọi TGPH và cả windup 5/10/12 tick của ba loại quái.
+Manifest lên schemaVersion: '1.1.0', thêm cho mỗi hoạt ảnh drive: 'clock' | 'phase' và với phase thêm phaseFrames: { windup?, active?, recovery? } (danh sách chỉ số frame). ticksPerFrame chỉ còn ý nghĩa với clock.
+Hoạt ảnh
+Drive
+Frame (tư thế khóa)
+Ghi chú
+idle
+clock
+2, 8 tick/frame
+Nhịp thở chậm
+run
+clock
+4, 3 tick/frame
+Tốc phát = tốc thực / 11 WU/tick, nên Băng Sát chậm lại đúng 35%
+attack_basic
+phase
+windup 1, active 1, recovery 1
+Recovery giữ 7–20 tick theo tốc đánh
+cast (Trảm Phong)
+phase
+windup 2, active 1
+Recovery 4 tick giữ frame active
+hitstun
+phase
+1
+Giữ suốt 1–6 tick; nháy trắng 1 tick bằng shader
+dash
+phase
+1
+Ba bóng Khinh Công tạo cảm giác chuyển động
+dead
+clock
+2, 4 tick/frame, giữ frame cuối
+
+Tổng
+
+16 frame/hướng × 5 = 80
+Quái: idle 2, run 4, attack 3, hitstun 1, dead 2 = 12 × 5 = 60
+Quái thường, quái Khe Đá và Elite dùng 5 hoạt ảnh: idle, run, attack, hitstun, dead. Đòn quái cũng cần định nghĩa kỹ năng trong shared/content để client biết độ dài từng pha.
+3.5 VFX và telegraph (sửa A4, A9, A10)
+• Vệt chém là mesh, không phải sprite. Sinh hình quạt từ đúng bán kính và nửa góc của hitbox (96 WU/60°, 180 WU/45°), chiếu từng đỉnh sang 2:1, dán một texture dải 64 × 8 px có 4 bậc alpha. Vệt luôn trùng vùng gây sát thương, mọi hướng, không tốn atlas. Thời lượng = số tick active + 2 tick mờ.
+• Khinh Công: ba bóng của chính frame hiện tại, alpha 0,5 / 0,3 / 0,15, nhuộm #e0f2fe. Không cần asset.
+• Asset VFX còn lại: tia trúng đòn 3 frame 16 × 16; hạt Băng Sát 4 frame 16 × 16; hạt hồi phục dùng chung một texture, đổi màu theo bình.
+• Telegraph địch: giữ màu đỏ của bản 1.1, thêm vạch chéo 6 px chạy 1 px/tick và viền sáng, để đọc được bằng độ sáng và chuyển động chứ không chỉ bằng màu.
+• Telegraph của chính mình: không tô nền, viền #e0f2fe alpha 0,9 có thanh tiến độ. Telegraph của người chơi khác (sau này) dùng viền trắng mảnh.
+• Ngoại lệ alpha nhị phân mở rộng thành: VFX, telegraph, bóng Khinh Công và nền panel UI.
+4. Pipeline sản xuất: 2D với Gemini (sửa A6, A15, A16)
+Toàn bộ art là 2D và 0 đồng: Gemini sinh ảnh cho nhân vật, quái, props, texture và icon; Gemini làm agent code viết tile isometric, UI, VFX và toàn bộ hậu kỳ. Rủi ro lớn nhất là ảnh AI không đồng nhất giữa các frame và các hướng, và không nằm trên lưới pixel. Pipeline dưới đây xử lý bằng ba thứ: khung chuẩn làm ảnh tham chiếu, hậu kỳ tất định, và 3–5 giờ sửa tay mỗi tuần dồn vào frame quan trọng nhất.
+4.1 Kênh A — Nhân vật, quái, NPC (Gemini sinh ảnh)
+1.  Bản gốc: sinh nhân vật ở tư thế idle, hướng SE, 512 px, nền một màu phẳng dễ tách (ví dụ #ff00ff), đúng tông màu tầng 2, kèm khung chuẩn hướng SE làm ảnh tham chiếu. Chọn 1 trong 4–8 ứng viên. Bản gốc là nguồn sự thật cho mọi lần sinh sau.
+2.  Xoay hướng: sinh 4 hướng còn lại bằng chỉnh sửa từ bản gốc + khung chuẩn của hướng đó, mỗi lần một hướng. Không sinh hướng mới chỉ từ chữ.
+3.  Tư thế: mỗi tư thế khóa (bảng 3.4) sinh bằng chỉnh sửa từ idle cùng hướng, 4–8 ứng viên, chọn 1. Prompt cố định theo mẫu, lưu trong art/prompts/.
+4.  Hậu kỳ tự động (agent viết): tách nền → dò lưới pixel và thu về 64 × 64 bằng màu chiếm đa số trong mỗi ô (không dùng resize mịn) → ép palette → alpha nhị phân → viền tối #12151f 1 px → xóa pixel lẻ → căn pivot (dịch frame để tâm hàng pixel chân trùng (32, 52)) → chuẩn hóa chiều cao theo idle cùng hướng → sinh normal (mục 3.2).
+5.  Kiểm đồng nhất tự động: so từng frame với idle cùng hướng về phân bố màu palette và chiều cao bbox. Vượt ngưỡng thì sinh lại, không sửa tay.
+6.  Sửa tay (3–5 giờ/tuần): ưu tiên frame idle đầu tiên của mỗi hướng, rồi frame active, rồi mặt và thanh kiếm. Normal không bao giờ sửa tay.
+7.  Kiếm vẽ liền vào thân (đề xuất): tách lớp weapon khớp từng frame là việc ảnh AI làm kém. Thanh kiếm dùng 3 màu palette riêng; Kiếm tập = đổi 3 màu đó sang gỗ/sắt mờ bằng palette swap. Schema vẫn giữ 5 lớp cho sau Alpha.
+8.  Quái: quái Khe Đá = đổi palette quái Ngoại Thành; Elite làm riêng ở khung 96 px.
+Cổng chạy thử (cuối tuần 2): nhân vật Thủy idle + run, đủ 5 hướng, qua toàn bộ pipeline, vào game có đèn. Đạt khi: pivot lệch ≤ 1 px giữa các frame; 3/3 người xem nhận ra cùng một nhân vật ở cả 5 hướng; tốn không quá 6 giờ sửa tay. Trượt thì giảm xuống ~9 frame/hướng (mỗi trạng thái 1–2 tư thế) và giữ nguyên lịch.
+4.2 Kênh B — Tile, props, đèn
+• Tile nền: Gemini sinh texture vuông nhìn thẳng từ trên xuống (đá lát, đất nện, cỏ, đá phiến, sàn đấu trường). Agent làm texture lặp liền (dịch nửa ô + vá mép), chiếu sang thoi 64 × 32 bằng xoay 45° và nén dọc 0,5, rồi pixelize và ép palette. Nhờ vậy ô luôn khớp mép và đúng góc — hai điểm ảnh AI vẽ trực tiếp thường sai. 3–4 biến thể mỗi khu lấy từ các vùng khác nhau của cùng texture; viền chuyển tiếp giữa khu dùng mask dither do code sinh.
+• Props: sinh từng vật theo khung chuẩn 64 × 64 hoặc 64 × 96 ở góc 2:1, qua cùng hậu kỳ Kênh A. LOW_OBS giữ sáng hơn BLOCKED theo bảng màu bản 1.1.
+• Tile nền không có file normal; props có normal tự sinh. Ép palette chỉ chạy trên diffuse.
+4.3 Kênh C — Icon, UI, VFX, font
+• Icon: Gemini sinh 512 px, một vật thể, nền trơn; hậu kỳ thu về 32 × 32 + palette; sửa tay khoảng 10 phút/icon.
+• UI: khung 9-slice, nút, thanh, nền sơ đồ Bát Quái do agent vẽ bằng code theo lưới pixel, để mép 9-slice chính xác từng pixel.
+• VFX: toàn bộ bằng code (mục 3.5).
+• Font: chọn từ Google Fonts sau (mục 7); phải qua tiêu chí CI số 11.
+4.4 Quy tắc dùng ảnh Gemini
+• Mỗi ảnh lưu prompt, ảnh tham chiếu, phiên bản model và ngày sinh vào art/source/ và sổ nguồn gốc.
+• Không đưa tên game, nhân vật, họa sĩ hoặc IP có thật vào prompt (an toàn IP theo v1.3).
+• Đọc điều khoản dịch vụ Gemini về quyền dùng ảnh đầu ra trong sản phẩm thương mại trước hết tuần 1.
+• Ảnh do AI sinh hoàn toàn có thể không được bảo hộ bản quyền ở một số nước. Phần bạn sửa tay và bố cục là phần có tác giả: giữ file Aseprite gốc và lịch sử chỉnh sửa.
+4.5 Phân việc và giờ của bạn
+Tổng khoảng 46 giờ ở tuần 1–12, khớp mức 3–5 giờ/tuần (36–60 giờ).
+Việc
+Gemini sinh ảnh
+Agent code
+Bạn
+Giờ của bạn
+Nhân vật Thủy, 80 frame
+Bản gốc, hướng, tư thế
+Hậu kỳ, pivot, normal, kiểm đồng nhất
+Chọn ứng viên, sửa frame khóa
+~12
+Quái Ngoại Thành 60 frame (+ Khe Đá)
+Như trên
+Thêm palette swap
+Như trên
+~8
+Elite 96 px, 60 frame
+Như trên
+Như trên
+Như trên
+~8
+Thợ rèn, bia tập
+1–2 ảnh tĩnh
+Hậu kỳ
+Duyệt
+~2
+Tile 5 khu, props, đèn lồng
+Texture, props
+Lặp liền, chiếu iso, atlas
+Chọn, dựng bản đồ
+~8
+26 icon
+26 ảnh
+Thu nhỏ, palette, atlas
+Sửa tay
+~5
+UI, VFX, telegraph, shader, CI, khung chuẩn
+—
+Toàn bộ
+Duyệt ảnh chụp
+~3
+5. Danh mục tài sản và ngân sách dung lượng
+Sau điều chỉnh, danh mục bớt khoảng 89% số frame nhân vật (80 so với 725) nhưng thêm 12 hạng mục nhỏ mà tuyến Alpha 1.1 cần thật; phần lớn hạng mục thêm là đồ họa dựng bằng code.
+5.1 Thay đổi so với danh mục bản 1.1
+Thay đổi
+Hạng mục
+Lý do
+Cắt
+Lớp back
+Alpha không có trang bị hiển thị ở lưng (A12)
+Gộp
+head vào body
+Mũ không đổi hình khi mặc; tách lại khi có ngoại trang
+Gộp
+cast_windup + cast_active → cast
+Hoạt ảnh theo pha (mục 3.4)
+Cắt
+cast_* của Elite
+Elite Alpha chỉ có một đòn (A13)
+Thay
+Sprite vệt chém, vệt Khinh Công
+Mesh và bóng sinh bằng code (A4)
+Cắt
+Normal của tile nền
+Shader dùng normal phẳng (A16)
+Dùng chung
+Elite ngoài thành và Elite cửa ải
+Cùng mẫu chiêu, khác HP; đổi palette nếu cần phân biệt
+Thêm
+Bia tập (tĩnh, 1 hướng, nháy trắng khi trúng)
+Sân tập và bài A/B cần đánh bia
+Thêm
+Font từ Google Fonts có đủ tiếng Việt (chọn sau) + chữ số sát thương
+Toàn bộ UI là tiếng Việt; nhiều font pixel thiếu dấu chồng (ệ, ữ, ặ)
+Thêm
+Icon Bí Kíp (tổng 26 icon)
+Vật phẩm học ở cấp 2
+Thêm (code)
+Vòng chọn mục tiêu, dấu đích click-to-move, viền vùng an toàn, hiệu ứng lên cấp
+Phản hồi thao tác cơ bản của sân tập
+Thêm
+5 màn hình: đăng nhập/tạo nhân vật, bảng Tiềm Năng, khung nhiệm vụ có mũi tên dẫn đường, lớp chết/hồi sinh 3 giây, bảng phím và chuột
+Đều có trong Alpha 1.1 §1–2; tổng 9 panel
+Số frame sau Q&A: nhân vật 16 tư thế × 5 hướng = 80, kiếm vẽ liền vào thân nên không có frame lớp vũ khí riêng; mỗi loại quái 12 × 5 = 60. Bản 1.1 cần 5 lớp × 145 = 725 frame cho riêng nhân vật.
+5.2 Ngân sách tải lạnh 4 MB (sửa A5)
+"Tải lạnh" theo v1.3 là từ mở trang đến khi điều khiển được nhân vật. Người chơi bắt đầu ở Thành và Sân tập, nên chỉ phần đó nằm trong tải lạnh; quái, Elite và ba khu còn lại tải nền sau khi vào game. Các con số dưới đây là ước tính để chọn cách nén; số thật đo ở cổng G0-PERF-CLI.
+Thành phần tải lạnh
+Ước tính
+Cách giữ nhỏ
+JS (PixiJS v8 + client), gzip
+500–700 KB
+Chỉ import module PixiJS cần dùng
+Nhân vật body diffuse + normal
+70–160 KB
+Trim khung theo bbox; normal lượng tử hóa về 256 hướng → PNG8
+Kiếm (vẽ liền vào thân)
+0 KB thêm
+Kiếm tập = palette swap lưỡi kiếm
+Tile Thành + Sân tập, props, đèn lồng
+150–250 KB
+Tile không có normal; diffuse PNG8
+UI: 9-slice, nền Bát Quái, 26 icon, font
+120–200 KB
+Một atlas UI
+Map JSON 64 × 64
+~6 KB
+Đã là Base64 cờ ô
+Tổng tải lạnh
+~0,8–1,3 MB
+Biên an toàn ~2,5 MB dưới trần
+Tải nền (không tính vào cổng)
+~0,8–1,5 MB
+Quái, Elite, 3 khu, VFX
+Nếu bỏ lượng tử hóa normal và tải tất cả ngay từ đầu như bản 1.1, ước tính lên 3,5–4,5 MB, sát hoặc vượt trần. Lượng tử hóa normal còn làm ánh sáng chia bậc rõ hơn, hợp với pixel art.
+6. Lịch các đợt art
+Thay ba đợt của bản 1.1 bằng năm đợt, thêm một tuần chạy thử pipeline nhân vật ở tuần 2 và dời lát cắt thật sang tuần 3–5, để cổng G0-ART-SHADER ở tuần 6 không phải là lần đầu pipeline ảnh AI chạy trọn vẹn.
+Placeholder hình học giữ vai trò như bản 1.1: combat, mạng và hiệu năng server đo được từ tuần 1 mà không chờ art. Nếu cổng tuần 2 trượt, Đợt 2 chuyển sang ~9 frame/hướng và lịch các cổng phía sau không đổi.
+7. Cổng CI bổ sung và quyết định còn mở
+Giữ nguyên 6 tiêu chí pnpm qa:assets của bản 1.1 và thêm 8 tiêu chí dưới đây. Tiêu chí 6 của bản 1.1 (giấy phép) chuyển từ kiểm theo thư mục sang kiểm theo từng file nguồn.
+#
+Tiêu chí mới
+Ngưỡng
+7
+Khung chuẩn: chân nằm trong ellipse pivot, đỉnh đầu trong dải 36–40 px (mục 3.1)
+Lệch ≤ 1 px; các frame cùng hướng lệch chiều cao ≤ 2 px
+8
+Chân chạm đất trong frame idle và run
+Hàng pixel đặc thấp nhất nằm trong pivotY ± 2
+9
+Mask của normal trùng mask alpha của diffuse; normal không bị lượng tử hóa theo palette màu
+0 pixel lệch
+10
+Mọi hoạt ảnh phase có đủ phaseFrames cho các pha mà định nghĩa kỹ năng tương ứng dùng
+0 thiếu
+11
+Font phủ đủ 134 chữ cái có dấu tiếng Việt (67 thường + 67 hoa), dấu chồng không chạm dòng trên
+0 ký tự thiếu
+12
+Ảnh chụp cảnh benchmark 8 đèn: tương phản độ sáng viền telegraph so với nền
+≥ 3:1 ở mọi khu; có thêm ảnh giả lập mù màu đỏ–lục để duyệt
+13
+Dung lượng tách hai nhóm tải lạnh và tải nền theo manifest
+Tải lạnh < 4 MB, cảnh báo khi > 2,5 MB
+14
+Mỗi file asset có dòng nguồn trong ASSETS_LICENSE.md: URL, giấy phép, dòng ghi công, công cụ AI và model đã dùng (nếu có)
+0 file thiếu
+Quyết định còn mở (cần trước cuối tuần 2):
+[ ] Điều khoản Gemini về dùng ảnh đầu ra cho sản phẩm thương mại: đọc và ghi vào sổ nguồn gốc trước hết tuần 1.
+[ ] Bản gốc nhân vật Thủy: chọn 1 trong 4–8 ứng viên đầu tuần 2.
+[ ] Đồng ý vẽ kiếm liền vào thân trong Alpha, Kiếm tập bằng đổi palette (đề xuất ở mục 4.1 bước 7).
+[ ] Font cụ thể từ Google Fonts trước tuần 5 (Đợt 2 cần), phải qua tiêu chí CI số 11.
+Quyết định giữ hay tắt Normal Map vẫn để tới cổng G0-ART-SHADER ở tuần 6 như bản 1.1; nhờ diffuse đã nướng sáng, cả hai lựa chọn đều không phải làm lại asset.

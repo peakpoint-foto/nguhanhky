@@ -1,0 +1,73 @@
+{
+  "fixtureSet": "ticks",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-TICK-01", "R-TICK-02", "R-TICK-03", "R-TICK-04", "R-TICK-05", "R-TICK-06", "R-TICK-07", "R-TICK-08"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "02", "quote": "20 tick/giây. … ở t+100 nhân vật ra khỏi giao tranh … tại t+160 hồi lần đầu, sau đó mỗi 20 tick." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "04 · C14", "quote": "Một Map Worker chạy nhiều instance trong cùng vòng tick, mỗi instance có EntityStore 256 slot riêng. Trần Alpha 16 instance/worker. Thứ tự xử lý tick theo instance ID tăng dần." },
+    { "doc": "03-Ke-hoach-ban-giao-agent", "section": "02 · W06", "quote": "Benchmark 16 instance, 8 đèn, DPR 1,25, cache lạnh; quyết định normal và giới hạn instance." }
+  ],
+  "constants": [
+    { "key": "ticksPerSecond", "value": 20, "unit": "tick/s", "status": "verified" },
+    { "key": "msPerTick", "value": 50, "unit": "ms", "status": "verified" },
+    { "key": "combatWindowTicks", "value": 100, "unit": "tick", "status": "verified" },
+    { "key": "regenDelayAfterCombatTicks", "value": 60, "unit": "tick", "status": "verified" },
+    { "key": "firstRegenOffsetTicks", "value": 160, "unit": "tick", "status": "verified" },
+    { "key": "regenIntervalTicks", "value": 20, "unit": "tick", "status": "verified" },
+    { "key": "respawnDelayTicks", "value": 60, "unit": "tick", "status": "verified" },
+    { "key": "potionDurationTicks", "value": 60, "unit": "tick", "status": "verified" },
+    { "key": "potionTickValue", "value": 1, "unit": "point/tick", "status": "verified" },
+    { "key": "potionSlotMax", "value": 5, "unit": "potion", "status": "verified" },
+    { "key": "potionSlotStart", "value": 5, "unit": "potion", "status": "verified" },
+    { "key": "safeZonePotionRefill", "value": 5, "unit": "potion", "status": "verified" },
+    { "key": "aiPathRecomputeTicks", "value": 10, "unit": "tick", "status": "verified" },
+    { "key": "leashRadiusWu", "value": 512, "unit": "WU", "status": "verified" },
+    { "key": "normalMonsterReachWu", "value": 100, "unit": "WU", "status": "derived" },
+    { "key": "swordReachWu", "value": 120, "unit": "WU", "status": "verified" },
+    { "key": "eliteReachWu", "value": 172, "unit": "WU", "status": "verified" },
+    { "key": "entitySlotsPerInstance", "value": 256, "unit": "slot", "status": "verified" },
+    { "key": "maxInstancesPerWorker", "value": 16, "unit": "instance", "status": "verified" },
+    { "key": "fallbackInstancesPerWorker", "value": 8, "unit": "instance", "status": "verified" },
+    { "key": "tickBudgetP99Ms", "value": 5, "unit": "ms/tick", "status": "verified" },
+    { "key": "mapGridSize", "value": 64, "unit": "cell", "status": "verified" },
+    { "key": "maxDynamicLights", "value": 8, "unit": "light", "status": "verified" },
+    { "key": "benchmarkDpr", "value": 1.25, "unit": "ratio", "status": "verified" }
+  ],
+  "tickOrder": {
+    "ruleIds": ["R-TICK-02", "R-TICK-07"],
+    "withinTick": [
+      "instance theo ID tăng dần",
+      "input/command đã xác thực",
+      "movement + collision",
+      "AI + leash",
+      "resolve attack + damage",
+      "death + respawn",
+      "regen + potion",
+      "combat state update (t)",
+      "snapshot/event"
+    ],
+    "determinism": "Không dùng thứ tự object, không dùng thời gian thực, không dùng Math.random.",
+    "status": "derived"
+  },
+  "timeline": [
+    { "id": "T-1S", "ticks": 20, "seconds": 1, "status": "derived" },
+    { "id": "T-3S", "ticks": 60, "seconds": 3, "status": "derived" },
+    { "id": "T-5S", "ticks": 100, "seconds": 5, "status": "derived" },
+    { "id": "T-8S", "ticks": 160, "seconds": 8, "status": "derived" },
+    { "id": "T-10S", "ticks": 200, "seconds": 10, "status": "derived" },
+    { "id": "T-19S", "ticks": 380, "seconds": 19, "status": "derived" }
+  ],
+  "platform": {
+    "ruleIds": ["R-TICK-03", "R-TICK-08"],
+    "status": "pending_dev_input",
+    "required": [
+      "Máy benchmark chính: CPU, RAM, OS, trình duyệt, DPR",
+      "Máy Windows văn phòng nếu có (DPR 1,25)",
+      "Mạng: độ trễ và jitter giả lập cho G0-NET-FEEL",
+      "Postgres: phiên bản và nơi chạy DB thử",
+      "CI: GitHub Actions hay runner khác"
+    ]
+  }
+}

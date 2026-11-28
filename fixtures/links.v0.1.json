@@ -1,0 +1,156 @@
+{
+  "fixtureSet": "links",
+  "version": "0.1.0",
+  "status": "draft_for_dev_approval",
+  "configVersion": "content-0.1.0",
+  "ruleIds": ["R-LINK-01", "R-LINK-02", "R-LINK-03", "R-LINK-04", "R-LINK-05", "R-LINK-06", "R-LINK-07", "R-LINK-08"],
+  "sources": [
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C13", "quote": "Bật khi vũ khí đồng Hành, hoặc Hành nhân vật sinh Hành vũ khí. Nhân vật Thủy: Kiếm Thủy hoặc Mộc. Fixture thêm ca Kiếm Mộc (bật) và Kiếm Kim (tắt)." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C4", "quote": "Dòng ẩn Áo cần Cặp 5, không tồn tại trong lát cắt. … Tooltip Áo: 'Cần Thắt lưng hoặc Nhẫn dưới Hành Mộc — mở ở mốc sau'." },
+    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C5", "quote": "Giữ ngẫu nhiên cả hai Dây chuyền. Xác suất có ít nhất một món Hỏa = 1 − (4/5)² = 36%." }
+  ],
+  "elements": {
+    "order": ["Kim", "Thủy", "Mộc", "Hỏa", "Thổ"],
+    "generates": {
+      "Kim": "Thủy",
+      "Thủy": "Mộc",
+      "Mộc": "Hỏa",
+      "Hỏa": "Thổ",
+      "Thổ": "Kim"
+    }
+  },
+  "character": {
+    "id": "CHAR-THUY",
+    "element": "Thủy",
+    "generatedElement": "Mộc"
+  },
+  "pair5": {
+    "ruleIds": ["R-LINK-06"],
+    "slots": ["belt", "lowerRing"],
+    "status": "blocked_details",
+    "note": "Cặp 5 = Thắt lưng + Nhẫn dưới. Bảng đầy đủ cặp 1–5 cần Closed Alpha 1.0."
+  },
+  "weaponHiddenLine1": [
+    {
+      "id": "LINK-WEAPON-THUY",
+      "ruleIds": ["R-LINK-02"],
+      "input": { "weaponElement": "Thủy" },
+      "expected": { "active": true, "reason": "same_element" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-MOC",
+      "ruleIds": ["R-LINK-02"],
+      "input": { "weaponElement": "Mộc" },
+      "expected": { "active": true, "reason": "generated_by_character" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-KIM",
+      "ruleIds": ["R-LINK-02"],
+      "input": { "weaponElement": "Kim" },
+      "expected": { "active": false, "reason": "not_same_or_generated" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-HOA",
+      "ruleIds": ["R-LINK-02"],
+      "input": { "weaponElement": "Hỏa" },
+      "expected": { "active": false, "reason": "not_same_or_generated" },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-WEAPON-THO",
+      "ruleIds": ["R-LINK-02"],
+      "input": { "weaponElement": "Thổ" },
+      "expected": { "active": false, "reason": "not_same_or_generated" },
+      "status": "verified"
+    }
+  ],
+  "weaponHiddenLine2": {
+    "ruleIds": ["R-LINK-05"],
+    "status": "blocked",
+    "trigger": "Hộ Tâm Kính Thủy",
+    "missing": "Định nghĩa dòng ẩn 2 của Kiếm, trị số và điều kiện chi tiết. Cần Closed Alpha 1.0."
+  },
+  "armorToHat": {
+    "ruleIds": ["R-LINK-03", "R-LINK-04"],
+    "sourceSlot": "armor",
+    "targetSlot": "hat",
+    "sourceElement": "Hỏa",
+    "targetElement": "Thổ",
+    "cases": [
+      {
+        "id": "LINK-ARMOR-0-SOURCES",
+        "input": { "sources": [] },
+        "expected": { "active": false },
+        "status": "verified"
+      },
+      {
+        "id": "LINK-ARMOR-1-SOURCE",
+        "input": { "sources": ["armor:Hỏa"] },
+        "expected": { "active": true },
+        "status": "verified"
+      },
+      {
+        "id": "LINK-ARMOR-2-SOURCES",
+        "input": { "sources": ["armor:Hỏa", "necklace:Hỏa"] },
+        "expected": { "active": true, "activeSourceCount": 2 },
+        "status": "derived"
+      }
+    ],
+    "fixtureOnly": {
+      "reason": "Cặp 5 chưa có trong lát cắt; chỉ kiểm bằng fixture GM.",
+      "tooltip": "Cần Thắt lưng hoặc Nhẫn dưới Hành Mộc — mở ở mốc sau"
+    }
+  },
+  "invalidation": [
+    {
+      "id": "LINK-DURABILITY-ZERO",
+      "ruleIds": ["R-LINK-08"],
+      "input": { "sourceDurability": 0 },
+      "expected": { "active": false },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-REPAIR-RESTORES",
+      "ruleIds": ["R-LINK-08"],
+      "input": { "sourceDurability": 0, "repairedTo": 100 },
+      "expected": { "active": true },
+      "status": "verified"
+    },
+    {
+      "id": "LINK-MISSING-LEVEL",
+      "ruleIds": ["R-LINK-03"],
+      "input": { "characterLevel": 3, "requiredLevel": 5 },
+      "expected": { "active": false },
+      "status": "derived"
+    },
+    {
+      "id": "LINK-WRONG-SLOT",
+      "ruleIds": ["R-LINK-03"],
+      "input": { "sourceSlot": "hat" },
+      "expected": { "active": false },
+      "status": "verified"
+    }
+  ],
+  "twoDifferentTargetsSamePair": {
+    "ruleIds": ["R-LINK-03"],
+    "status": "blocked",
+    "missing": "Định nghĩa 'hai đích khác Hành cùng cặp' và cách cộng dồn. Cần Closed Alpha 1.0."
+  },
+  "necklaceProbability": {
+    "ruleIds": ["R-LINK-07"],
+    "draws": 2,
+    "pFirePerDraw": 0.2,
+    "pAtLeastOneFire": 0.36,
+    "exactCombinations": [
+      { "id": "NN", "probability": 0.64, "hasFire": false },
+      { "id": "NH", "probability": 0.16, "hasFire": true },
+      { "id": "HN", "probability": 0.16, "hasFire": true },
+      { "id": "HH", "probability": 0.04, "hasFire": true }
+    ],
+    "derivation": "1 − (4/5)² = 0,36; 0,64 + 0,16 + 0,16 + 0,04 = 1",
+    "status": "verified"
+  }
+}

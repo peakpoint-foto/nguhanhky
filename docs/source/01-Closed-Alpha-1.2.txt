@@ -1,0 +1,405 @@
+NGŨ HÀNH KÝ | CLOSED ALPHA 1.2
+Đặc tả bàn giao • Đọc cùng Art Bible 1.3 và kế hoạch 03
+
+01  Phạm vi và thẩm quyền
+Một dev chịu trách nhiệm duyệt luật, số liệu, hình và mở cổng. Agent thực hiện theo từng hợp đồng. Một nhân vật Thủy, Kiếm, năm khu, tuyến cấp 1–10, trần cấp 12, hai preset, Thợ rèn và hai chế độ cửa ải. Chỉ kiểm Lây Khóa và Cặp 5 bằng fixture. Giữ nguyên Q1–Q10, C1–C16 và T-* tại phụ lục, với các điều chỉnh dưới đây có hiệu lực cao hơn. Art Bible 1.3 quản lý biểu diễn hình ảnh; server quyết định luật và tick. Thông số gốc chưa tái hiện trong bộ bàn giao phải truy về nguồn ở mục 03 của kế hoạch thực thi.
+
+02  Hợp đồng thời gian • T-REGEN
+20 tick/giây. Gọi t là tick cuối gây/nhận sát thương hoặc bị quái nhắm. Khi quái vẫn nhắm, cập nhật t mỗi tick. Ngoài thành, ở t+100 nhân vật ra khỏi giao tranh nếu không có sự kiện mới. Tại t+160 hồi lần đầu, sau đó mỗi 20 tick. Mỗi lần cộng riêng cho từng thanh max(1, floor(max × 5/100)), chặn tại max. Ví dụ t=200: tick 299 còn giao tranh, 300 cho đổi đồ, 359 chưa hồi, 360 hồi, 380 hồi tiếp. Nếu nhận đòn ở 360 thì hủy lần hồi đó. Với nhân vật vừa xuất hiện ngoài thành chưa có lịch sử giao tranh, bắt đầu đồng hồ 60 tick từ lúc xuất hiện. Vùng an toàn ưu tiên cao nhất: ngoài giao tranh, đầy HP/mana và nạp hai ô bình lên 5. Khi rời thành không có quái nhắm, bắt đầu lại đồng hồ 60 tick.
+Trong cả hai chế độ cửa ải tắt hồi tự nhiên cho cả HP và mana. Cửa ải đối chứng khóa bình và xóa hiệu lực bình mang từ ngoài vào trước tick đầu. Mỗi bài đối chứng bắt đầu bằng cùng trạng thái preset, đầy tài nguyên, hết hiệu ứng tạm. Preset là trạng thái tạm của bài thử, không ghi vật phẩm preset vào túi, không ghi hao bền lên đồ thật. Lượt có thưởng dùng đồ thật và cho uống bình. Kết thúc bài đối chứng hủy trạng thái thử, trả lại nhân vật với tài sản thật.
+Bình nhận ở tick u tiêu 1 bình khi hợp lệ; cộng +1 ở u+1 đến u+60, có chặn trần. Uống lại trước khi hết chỉ thay lịch còn lại của cùng loại; tại một tick mỗi loại cộng tối đa 1. Hai loại chạy độc lập. Từ chối khi hết bình, hitstun, đã chết hoặc ở đối chứng, không tiêu bình. Xử lý sát thương/chết trước hồi; chết xóa hiệu lực. Dùng mã thao tác để retry không uống hai lần. Bảo toàn số bình qua đăng nhập lại; lưu hạn hiệu lực theo đồng hồ server để reconnect không kéo dài bình. Hồi sinh sau 60 tick ở điểm an toàn, không trừ EXP/bền do chết; hao bền của đòn kết liễu vẫn tính.
+
+03  Hợp đồng số học • T-DMG / T-EXP / T-ECON
+Chia nguyên đúng một lần ở cuối công thức C8. 178.200.000 / 1.200.000 = 148,5 → floor = 148. Fixture bổ sung với def=0, base+flat=100, bp=99/100/101 cho 100/101/101. Giữ fixture gốc 48/61/135/148 và tick active 159/174. Bài B giữ fixture theo Alpha 1.0; ghi timeline từng cơ hội phản công. Chỉ đổi chu kỳ Elite khi replay chứng minh số đòn hợp lệ trong cửa sổ đổi đúng hướng.
+Giữ EXP cuối chặng 60/500/1.040/1.280. Phương án B chỉ xét khi trung vị dưới 8 phút: 12×25+140 và 12×30+180 giữ nguyên tổng hai khu, thay nhịp lên cấp giữa khu. Trên 15 phút phải xem riêng thời gian di chuyển, đánh và dừng đọc trước khi giảm HP Khe Đá.
+Mục tiêu tiền tẩy: người hoàn thành lần thắng đầu, nhận và phân giải đúng vật phẩm hướng dẫn phải đủ phí lượt đầu. T-ECON chạy 1.000 nhân vật × 20 lượt với seed lưu lại; báo phân vị 10/50/90 của số dư, lượt tẩy khả dụng và thời gian tính bằng số lượt tới TGPH ≥25, kể cả số chưa đạt sau 20 lượt. Kiểm cứng mọi số dư không âm, bảo hiểm tối đa 3 lượt đủ điều kiện/món và đủ phí theo tuyến hướng dẫn. Phân bố ngẫu nhiên dùng để duyệt cân bằng, không đảm bảo tẩy lần đầu thành công.
+
+04  Giao dịch và quyền ghi • T-OWN / T-ARENA
+Server xác thực session_owner, thế hệ lease và hạn lease theo giờ DB. Takeover tăng thế hệ trong transaction. Logout/gia hạn của phiên cũ không được tác động phiên mới. Kill credit dùng khóa định danh lần sinh bất biến qua restart, ví dụ UUID lưu cùng lần spawn được ghi nhận. Không dùng slot EntityStore làm định danh lâu dài.
+Thắng có thưởng: trong cùng transaction khóa hàng nhân vật, chuyển RUNNING sang WON một lần, cập nhật first_arena_win, pity đúng một lần và tạo reward_claim duy nhất theo runId kèm roll, tiền, danh sách vật phẩm đã chốt. Tiền và đồ ở trạng thái chờ nhận. Claim trong transaction riêng: khóa quyền nhận và nhân vật, cộng tiền, đưa từng món vào túi hoặc pending, đánh dấu đã nhận, tăng revision, lưu kết quả operations rồi commit. Claim lặp không roll lại hoặc cấp lại. Lượt đối chứng chỉ ghi kết quả bài thử; LOST/ABANDONED không cấp quyền thưởng. Cả hai chết cùng tick → LOST. Nếu tick thắng đã được server phân xử, xử lý kết quả trước ngắt phiên; nếu phiên bị bỏ trước tick phân xử thì ABANDONED. Khi khởi động lại, lượt RUNNING không có worker sở hữu hợp lệ chuyển ABANDONED; quyền thưởng đã commit vẫn nhận được.
+RPC thay đổi tài sản mang requestId, expectedRevision, configVersion. Sau xác thực phiên: tra operations trước khi so revision; cùng ID và hash trả lại kết quả cũ, khác hash báo xung đột. Với yêu cầu mới kiểm revision/config trong transaction, lỗi trả mã và trạng thái cần tải lại, không thu phí. Hash bao gồm loại thao tác và tham số nghiệp vụ. Preview tẩy cam kết ô, tập kết quả hợp lệ và phí ở revision đã xem; server chỉ roll khi apply, trong giao dịch. Trang bị/sửa có kết quả xác định phải khớp preview khi revision còn đúng. Đối soát theo từng loại số dư, itemId, phí, nguồn cấp, nguồn tiêu và quyền thưởng. Bằng chứng bắt buộc: đầy túi → thắng → mất phản hồi sau commit → takeover → retry → nhận ở kho chờ đúng một lần.
+Giữ một worker suốt Alpha. Nếu 16 instance vượt p99 5 ms/tick, đo lại ở 8; nếu đạt thì giới hạn 8 phiên hoạt động và chia ca. Nếu vẫn trượt, lập profile trước khi mở mời. Hai worker là thay đổi thiết kế sau Alpha.
+
+05  Cổng trải nghiệm
+Thăm dò với người quen trước, sau đó khóa build/config, tuyển 10 người chưa xem game/video. Chia 5 người thử Nhanh trước và 5 người thử Nặng trước. Thời gian tính từ tick điều khiển được đầu tiên; dùng thời gian thực, giữ thời gian đọc UI, ghi riêng gián đoạn kỹ thuật. Báo cả 10 người bắt đầu, số hoàn thành từng chặng, số bỏ dở và lý do; trung vị chỉ trên người tới mốc, luôn kèm mẫu số. Mốc thử build thứ hai là đòn đánh hợp lệ đầu tiên trúng mục tiêu sau đổi preset. Ghi presetId, trialOrder và hit ở server. Hỏi dự đoán khi tháo Áo trước gợi ý, chấm đúng nếu chỉ được nguồn Áo Hỏa, đích Mũ Thổ và hệ quả mất liên kết. Cổng ≥7/10 đúng độc lập; báo riêng sau gợi ý. Tẩy: đo hiểu ngưỡng, tự commit và RNG đạt ngưỡng thành ba kết quả. Giữ mục tiêu nhịp C9. Bổ sung control_ready, potion_used, tài nguyên trước chết, thời điểm quay lại mục tiêu, trợ giúp và lý do kết thúc phiên. Ghi âm khi người tham gia đồng ý; có thể chấm bằng ghi chú.
+
+
+PHỤ LỤC TRA CỨU • VĂN BẢN TIỀN NHIỆM
+Các mục đánh số phía trên thay thế mọi phát biểu cũ về cùng vấn đề. Giữ nguyên văn dưới đây để tra các bảng, fixture và chi tiết kỹ thuật còn hiệu lực.
+
+Ngũ Hành Ký — Kế hoạch thực thi Closed Alpha (Alpha 1.1)
+28 thg 11, 2026 · @Thien An
+1. Kết luận và nguồn chuẩn
+Alpha 1.0 đúng về số học (mọi mốc EXP, sát thương fixture và tick đều khớp khi tính lại), nhưng còn 4 lỗ hổng chặn triển khai và 12 điểm cần chốt trước khi code. Kế hoạch này là bản vá Alpha 1.1: giữ nguyên toàn bộ con số đã kiểm, chỉ thêm luật còn thiếu, sửa câu chữ mâu thuẫn và tách phần không kiểm chứng được khỏi playtest.
+Quyết định đã chốt qua Q&A (28/11/2026):
+#
+Câu hỏi
+Chốt
+Ảnh hưởng tới kế hoạch
+Q1
+Quy mô đội
+1 dev + AI coding agent; agent viết mọi module, người duyệt qua test
+Lịch 16 tuần; quy trình test-first ở mục 4
+Q2
+Cách hồi phục (C1)
+Hồi khi ngoài giao tranh + bình thuốc
+Thêm đặc tả bình bên dưới và test T-REGEN
+Q3
+Nguồn bình
+Cấp sẵn 5 bình HP + 5 bình mana, tự nạp đầy trong vùng an toàn của thành
+Không cần cửa hàng hay bảng drop
+Q4
+Bình trong cửa ải
+Cấm ở lượt đối chứng, cho ở lượt có thưởng
+Dữ liệu so sánh build không lẫn biến số bình
+Q5
+TGPH (C7)
+Miền dòng {5, 10, 15, 20, 25}, đồ thưởng +5
+Sửa bảng thưởng và pool ở Alpha §4.1–4.2
+Q6
+Nhịp tuyến (C9)
+Hạ mục tiêu: cấp 10 trong 8–15 phút
+Giữ nguyên số quái và EXP
+Q7
+Dây chuyền lần thắng đầu (C5)
+Giữ ngẫu nhiên cả hai
+Khoảng 36% người chơi thấy ca 2 nguồn; cổng 7/10 dựa vào liên kết Áo → Mũ
+Q8
+Độ bền khi chết (C3)
+Không trừ bền khi chết trong Alpha
+Bỏ câu về chết ở Alpha §2 và §4.3; độ bền chỉ mòn theo đòn
+Q9
+Tình trạng Giai đoạn 0
+Chưa bắt đầu code
+Giai đoạn 0 chiếm tuần 1–6, rules và backend Alpha chạy song song
+Q10
+Nguồn playtest
+Người quen cho lượt thăm dò, cộng đồng kiếm hiệp cho lượt nghiệm thu
+Lượt thăm dò chỉ để tìm lỗi và đo nhịp, không tính vào cổng; người nghiệm thu chưa xem build hay video
+Đặc tả bình thuốc (từ Q2–Q4): hai ô bình riêng, nằm ngoài túi 24 ô, mỗi ô tối đa 5. Bình HP hồi +1 HP mỗi tick trong 60 tick (tổng 60); bình mana hồi +1 mana mỗi tick trong 60 tick (tổng 60). Uống ngay, không chiếm tick hành động, không dùng được khi đang hitstun. Uống cùng loại khi còn hiệu lực chỉ làm mới thời lượng (theo v1.3). Số bình lưu trên hồ sơ nhân vật; nạp đầy khi đứng trong vùng an toàn của thành. Lượt đối chứng khóa hai ô bình.
+Bốn lỗ hổng chặn:
+1.  Không có hồi HP/mana ngoài cửa ải. Người chơi có 100 mana = 4 lần Trảm Phong Kiếm rồi hết, và chết trở thành cách hồi tài nguyên duy nhất.
+2.  Câu độ bền khi chết tự mâu thuẫn. §4.3 viết "được miễn tiêu thêm 10 bền", trong khi §2 nói chết "áp giảm bền một lần".
+3.  Dòng ẩn của Áo không bao giờ kích được vì Cặp 5 (Thắt lưng, Nhẫn dưới) chưa có trong lát cắt.
+4.  Luật Lây Khóa không có dữ liệu thật để thử. Mọi đồ, tiền và Tinh Phách trong Alpha đều khóa; không có nguồn đồ mở hay Tiền Vạn.
+Thứ bậc tài liệu (tài liệu sau thắng tài liệu trước khi xung đột):
+Tài liệu
+Vai trò
+Ghi chú
+Thiết Kế Lõi v1.1
+Lưu trữ, không dùng làm nguồn code
+Đã bị v1.3 thay thế toàn bộ
+Thiết Kế Lõi v1.3
+Nguồn chuẩn cho combat, tick, wire protocol, topology trang bị
+Giai đoạn 0 dựa vào đây
+Closed Alpha 1.0
+Nguồn chuẩn cho tiến trình, trang bị Bậc 1, sở hữu
+Bổ sung v1.3
+Alpha 1.1 (tài liệu này)
+Bản vá cho Alpha 1.0
+Mục 3 là danh sách thay đổi có hiệu lực
+Không lấy từ v1.1 khi code (đều đã đổi ở v1.3): cờ HIGH_OBS → LOW_OBS và chặn cả Khinh Công; Đồ Xanh "6 dòng" → 4 hiện + 2 ẩn; kích thước gói TELEGRAPH, COMBAT_EVENT, WELCOME; hồi thể lực khi Băng Sát +7 cố định → luân phiên +7/+8; SNAPSHOT header thêm lastResolvedMoveSeq; phạm vi Giai đoạn 1 "3 vũ khí, 5 Hành, 15v15" → mốc đầu chỉ Kiếm + Thủy.
+Một tệp hằng số duy nhất (packages/shared/src/content/) là nơi mọi con số trong ba tài liệu được nhập, có configVersion; tài liệu trỏ tới tệp đó thay vì lặp số.
+2. Kiểm toán số học
+Tất cả 18 phép kiểm dưới đây khớp với tài liệu; các giá trị này trở thành fixture bắt buộc của CI.
+Hạng mục
+Cách tính
+Kết quả
+Khớp
+EXP Sân tập
+60 + 0
+60 → cấp 2
+Đúng
+EXP Ngoại Thành
+160 + 8 × 35
++440 → 500, cấp 6
+Đúng
+EXP Khe Đá
+180 + 8 × 45
++540 → 1.040, cấp 9
+Đúng
+EXP Elite
+110 + 130
++240 → 1.280, cấp 10
+Đúng
+Tiềm Năng cấp 10
+9 cấp × 3
+27 điểm
+Đúng
+HP gốc cấp 10
+100 + 9 × 5
+145
+Suy ra
+Chu kỳ Kiếm Nhanh (+43%)
+floor(2000/143)
+13 tick
+Đúng
+Chu kỳ Kiếm Nặng (+1%)
+floor(2000/101)
+19 tick
+Đúng
+Đánh thường Nhanh, phòng thủ 20
+(45+8) × 1,10 × 100/120 = 48,58
+48
+Đúng
+Đánh thường Nặng
+(45+22) × 1,10 × 100/120 = 61,42
+61
+Đúng
+Trảm Phong Nhanh
+(140+8) × 1,10 × 100/120 = 135,67
+135
+Đúng
+Trảm Phong Nặng
+(140+22) × 1,10 × 100/120 = 148,50
+148
+Đúng, sát biên làm tròn
+Bài A Nhanh
+ceil(600/48)=13 đòn; đòn 13 bắt đầu tick 156, active tick 159
+tick 159
+Đúng
+Bài A Nặng
+ceil(600/61)=10 đòn; đòn 10 bắt đầu tick 171, active tick 174
+tick 174
+Đúng
+Bài B
+13 cửa sổ vs 10 cửa sổ
+Nặng thắng
+Đúng
+Gói wire v1.3
+WELCOME 15, TELEGRAPH 22, COMBAT_EVENT 19, ACTION_RESULT 10, PONG 13, CANCEL 9 byte
+Cộng đúng từng trường
+Đúng
+Bảo hiểm loot
+50%, bảo đảm sau 2 lần trượt
+Kỳ vọng 0,571 món/lượt, tối đa 3 lượt/món
+Suy ra
+Giá tẩy lượt 1
+min(1,15) TP + 20 tiền
+Đủ bằng thưởng lần thắng đầu (1 TP từ Dây chuyền, 50 tiền)
+Đúng
+Hai phát hiện phụ từ bước kiểm:
+• 148,50 nằm đúng biên làm tròn. Với số thực, 1 + 0,10 và 100/120 sinh sai số nhị phân; fixture có thể cho 148 trên máy này và 149 nếu đổi thứ tự nhân. Xem sửa đổi C8 (số nguyên basis point).
+• Tiền trước cửa ải bằng 0. Quái chỉ trả EXP, nên người chơi chết nhiều trước lần thắng đầu không sửa được đồ (C12).
+3. Phản biện và chấn chỉnh (danh sách thay đổi của Alpha 1.1)
+16 sửa đổi, xếp theo mức độ. "Chặn" = không sửa thì tuyến Alpha không chơi được hoặc cổng nghiệm thu không đo được; "Cao" = sai lệch trải nghiệm hoặc rủi ro tất định; "Thấp" = làm rõ để không phải đoán khi code.
+#
+Vấn đề
+Mức
+Sửa đổi đã chốt
+C1
+Không có luật hồi HP/mana ngoài cửa ải; chết là cách hồi đầy duy nhất
+Chặn
+Ngoài giao tranh (C11) đủ 60 tick: hồi 5% Max HP và 5% Max Mana mỗi 20 tick, làm tròn xuống, tối thiểu 1. Trong vùng an toàn của thành: hồi đầy ngay. Thêm bình thuốc theo đặc tả ở mục 1 (Q2–Q4). Trong lượt cửa ải không tự hồi mana (v1.3).
+C2
+Chết = hồi đầy tài nguyên tạo động cơ tự sát
+Chặn (hệ quả C1)
+Giữ hồi đầy khi hồi sinh. Vì chết không mất bền (C3) và không mất EXP, cái giá duy nhất là 3 giây và quay về điểm an toàn. Telemetry đếm số lần chết trong 30 giây sau khi rời thành để phát hiện lạm dụng.
+C3
+§4.3 "được miễn tiêu thêm 10 bền" mâu thuẫn §2
+Chặn
+Chốt (Q8): Alpha không trừ bền khi chết. Xóa vế "áp giảm bền một lần" ở §2 và câu về chết ở §4.3. Độ bền chỉ mòn theo đòn: 10 đòn trúng −1 vũ khí, 10 đòn nhận −1 mỗi món vòng ngoài. Luật trừ 10% khi bị hạ của v1.3 hoãn tới sau Alpha.
+C4
+Dòng ẩn Áo cần Cặp 5, không tồn tại trong lát cắt
+Chặn (cổng Kích ẩn)
+Hiện 6 ô vòng ngoài chưa mở dưới dạng bóng mờ. Tooltip Áo: "Cần Thắt lưng hoặc Nhẫn dưới Hành Mộc — mở ở mốc sau". Ca 0/1/2 nguồn cho Áo chạy bằng fixture tự động, không tính vào playtest.
+C5
+Ca "2 nguồn" chỉ xảy ra nếu ngẫu nhiên rơi Dây chuyền Hỏa
+Chấp nhận
+Chốt (Q7): giữ ngẫu nhiên cả hai Dây chuyền. Xác suất có ít nhất một món Hỏa = 1 − (4/5)² = 36%. Cổng "giải thích một liên kết" dựa vào liên kết Áo Hỏa → Mũ Thổ mà ai cũng có; ca 2 nguồn kiểm bằng T-LINK.
+C6
+Lây Khóa, nguồn Tiền Vạn và đồ mở không có nguồn thật
+Chặn (cổng Tẩy)
+Giữ schema hai số dư và luật lây khóa trong rule engine. Kiểm bằng fixture GM cấp đồ mở. Giao diện Alpha ẩn bước chọn nguồn phí khi chỉ có một loại số dư khác 0. Cổng "Tẩy và lây khóa" tách thành: phần lây khóa = test tự động; phần tẩy = playtest.
+C7
+TGPH 1–24 không có tác dụng (giảm hitstun theo floor(TGPH/25)); đồ thưởng +1 TGPH × 3 món = 0 tick
+Cao
+Chốt (Q5): miền TGPH trên dòng hiện là {5, 10, 15, 20, 25}. Đồ thưởng +5 TGPH (tổng 15). Tooltip hiện "TGPH 15/25 → còn 10 để giảm 1 tick". Lần tẩy đầu có mục tiêu rõ: nâng một món lên 15 → đạt 25, hitstun Elite 3 → 2 tick.
+C8
+Công thức sát thương dùng số thực, fixture 148,50 nằm trên biên
+Cao
+Tính toàn bộ bằng số nguyên, hệ số % lưu theo basis point (1% = 100 bp, Thân pháp = 50 bp/điểm). Công thức dưới bảng. Kiểm lại: 162 × 11.000 × 100 / 1.200.000 = 148 đúng, 53 × 11.000 × 100 / 1.200.000 = 48 đúng.
+C9
+Mục tiêu 15–25 phút đến cấp 10 không khớp tuyến tối thiểu 17 kill (ước 6–10 phút kể cả di chuyển)
+Cao
+Chốt (Q6): hạ mục tiêu, giữ nguyên số quái và EXP. Mục tiêu mới: sân tập 3–5 phút, cấp 10 trong 8–15 phút, thử build thứ hai trong 15–25 phút, tẩy đầu trong buổi 60 phút. Phương án B (12 quái × 25 EXP + 140; 12 × 30 + 180) chỉ bật nếu trung vị dưới 8 phút.
+C10
+Kiếm tập chưa có chỉ số
+Thấp
+0 dòng, không Hành, không độ bền, không phân giải, không bị thay khi mặc Kiếm khác (nằm trong túi). Yêu cầu cấp 1.
+C11
+"Đang giao tranh" chưa định nghĩa
+Cao
+Đã gây hoặc nhận sát thương, hoặc đang là mục tiêu của quái, trong 100 tick gần nhất. Đứng trong vùng an toàn = luôn ngoài giao tranh. Dùng chung cho hồi phục, đổi đồ, Thợ rèn.
+C12
+Không có tiền trước lần thắng cửa ải đầu
+Thấp
+Sửa đồ miễn phí cho đến khi nhân vật có lần thắng cửa ải đầu. Ghi cờ firstArenaWin trong hồ sơ nhân vật.
+C13
+Điều kiện dòng ẩn 1 của Kiếm viết mơ hồ ("kiểm Hành vũ khí so với nhân vật")
+Thấp
+Chốt theo v1.3: bật khi vũ khí đồng Hành, hoặc Hành nhân vật sinh Hành vũ khí. Nhân vật Thủy: Kiếm Thủy hoặc Mộc. Fixture thêm ca Kiếm Mộc (bật) và Kiếm Kim (tắt).
+C14
+"Phiên riêng của người chơi" cần instance, Giai đoạn 0 chỉ có một map chung
+Cao
+Một Map Worker chạy nhiều instance trong cùng vòng tick, mỗi instance có EntityStore 256 slot riêng. Trần Alpha 16 instance/worker. Thứ tự xử lý tick theo instance ID tăng dần để giữ tất định.
+C15
+Tẩy loại dòng trên Áo/Mũ/Hộ Tâm Kính chỉ có đúng 1 ứng viên (5 loại − 4 đang dùng)
+Thấp
+Preview nói thẳng "Loại mới sẽ là: Max Mana, trị số 3–8" thay vì "ngẫu nhiên". Vẫn tính phí và lượt.
+C16
+Preset đối chứng vượt trần pool (+43% tốc đánh vs tối đa 12%; +10% dòng ẩn vs tối đa 8%)
+Thấp
+Giữ số để khác biệt đo được. HUD và tooltip gắn nhãn "Preset thử nghiệm — vượt đồ Bậc 1". Phỏng vấn sau buổi hỏi riêng cảm nhận về đồ rơi.
+Công thức sát thương nguyên (C8), với bp = 50 × Thân pháp + bp Kiếm + bp vật lý:
+\text{dmg} = \max\left(1,\ \left\lfloor \frac{(\text{base} + \text{flat}) \times (10000 + \text{bp}) \times 100}{10000 \times (100 + \text{def})} \right\rfloor\right)
+Tử số lớn nhất trong Alpha dưới 10^9, an toàn trong số nguyên của JavaScript. Giảm thời gian Băng Sát dùng cùng cách: ceil(base × (10000 − min(bp, 8000)) / 10000).
+Những gì đã cân nhắc và giữ nguyên: quái thường có tầm 100 WU (80 + collider người chơi), Kiếm với tới 120 WU, nên người chơi thả diều được quái thường; Elite với tới 172 WU nên bắt buộc phải né. Đây là đường cong học hợp lý, không sửa. Pool Kiếm có đúng 4 loại nên không tẩy loại được — tài liệu đã nói rõ, giữ nguyên.
+4. Kiến trúc thực thi Alpha
+Nguyên tắc chính: mọi luật kinh tế và chỉ số là hàm thuần trong packages/shared/rules, chạy giống hệt ở client (preview, tooltip) và server (commit). Nhờ vậy cổng "Preview khớp trạng thái sau commit" được bảo đảm bằng cấu trúc, không cần đối chiếu thủ công.
+Module
+Trách nhiệm
+Phụ thuộc
+shared/content
+Bảng dữ liệu JSON có configVersion: cấp/EXP, quái, quest, pool dòng, bảng ẩn theo Hành, giá tẩy
+Không
+shared/rules
+calcStats, resolveHiddenLinks, calcDamage (số nguyên), rerollPreview/rerollApply, durabilityTick, expApply, lockPropagation
+content
+server/world
+Instance manager (C14), AI quái (A* trên lưới 64×64, tính lại mỗi 10 tick, leash 512 WU), spawn ID, tuyến quest
+Giai đoạn 0
+server/ledger
+Mọi thao tác thay đổi tài sản: kiểm tra, trừ phí, ghi kết quả trong một transaction PostgreSQL
+rules, DB
+server/session
+Đăng nhập tài khoản cấp sẵn, khóa quyền ghi theo phiên, tiếp quản đăng nhập trùng
+DB
+server/rpc
+Kênh yêu cầu/phản hồi cho túi đồ, Thợ rèn, cửa ải
+ledger
+client/ui
+HUD, túi 24 ô, sơ đồ Bát Quái với dây nối, tooltip theo điều kiện, Thợ rèn, cửa ải
+rules
+tools/qa
+Fixture GM, replay harness, bơm lỗi mạng/DB, xuất log đối soát
+Tất cả
+Quyết định kiến trúc (đã chọn giữa các phương án):
+• RPC tách khỏi kênh tick. Thao tác túi đồ tần suất thấp, cần request ID và revision. Dùng opcode 0x20 RPC_REQUEST / 0x21 RPC_RESPONSE trên cùng WebSocket, payload JSON có schema. Kênh nhị phân 20 TPS giữ nguyên. Tăng protocol version lên 0x0200 vì thêm opcode; tách số phiên bản giao thức khỏi số phiên bản tài liệu.
+• Bỏ Redis khỏi Alpha. Một worker, khóa phiên lưu ngay trên hàng nhân vật (session_owner, lease_until). Thêm Redis khi có nhiều worker.
+• Trạng thái + nhật ký thao tác, không event sourcing. Bảng trạng thái là nguồn sự thật; bảng operations giữ request ID, hash nội dung và kết quả để trả lại khi retry. Đơn giản hơn và đủ cho đối soát.
+• Ghi EXP theo từng kill. Tải thấp (10 người, vài giây một kill) nên ghi ngay, khóa duy nhất (character_id, spawn_id). Không cần cơ chế flush lô.
+• Người ghi duy nhất cho mỗi nhân vật. Instance đang giữ nhân vật gửi mọi thao tác qua ledger; transaction dùng SELECT … FOR UPDATE trên hàng nhân vật và kiểm tra revision cùng session_owner lúc commit.
+Schema tối thiểu (PostgreSQL):
+Bảng
+Khóa và ràng buộc chính
+accounts
+ID, cấp sẵn
+characters
+account_id, tên unique theo NFC + casefold, revision, session_owner, lease_until, 4 cột số dư (coin_locked, coin_open, tp_locked, tp_open), reroll_count, pity_counter, first_arena_win
+items
+ID bất biến, owner_id, location (bag/equip/pending) + slot, unique (owner_id, location, slot) cho bag và equip
+item_affixes
+(item_id, index), loại, trị số, reserved
+reward_claims
+unique (character_id, source_key), roll đã chốt dạng JSON, trạng thái
+operations
+unique (character_id, request_id), content_hash, kết quả, revision
+arena_runs
+partial unique index một lượt RUNNING mỗi nhân vật; chuyển trạng thái bằng UPDATE … WHERE state = 'RUNNING'
+quest_progress, kill_credits
+unique (character_id, spawn_id)
+Tên nhân vật: chỉ chữ và số sau NFC, cho phép dấu tiếng Việt, không khoảng trắng, unique toàn server sau casefold.
+Quy trình với AI coding agent (Q1). Agent viết mọi module và bạn duyệt qua test, nên bộ test là hợp đồng duy nhất: test do người chốt trước, và agent không được tự sửa test để làm nó xanh.
+1.  Bạn viết hoặc duyệt từng spec test T-* và fixture (số ở mục 2 và mục 3) trước khi giao module. Đây là phần việc không giao lại cho agent.
+2.  Agent làm trên nhánh riêng. CI chặn mọi PR của agent sửa tests/, fixtures/, shared/content/ hoặc migration SQL nếu thiếu nhãn người duyệt.
+3.  shared/rules và server/ledger chạy mutation testing (ví dụ Stryker), ngưỡng ≥ 80% mutant bị giết, để test yếu không lọt.
+4.  Property test cho kích ẩn, tẩy và sở hữu: sinh ngẫu nhiên chuỗi thao tác, kiểm bất biến (mỗi item đúng một chủ và một vị trí; tổng tài sản chỉ đổi theo log).
+5.  Job đối soát số dư chạy hằng đêm trên môi trường playtest; lệch bất kỳ = dừng mời người chơi.
+6.  Mỗi task giao cho agent gói trong một module, có hợp đồng đầu vào/đầu ra và danh sách test phải xanh. Không giao task "làm cả tính năng" xuyên nhiều module.
+7.  Agent không thay được asset: sprite mẫu và cảnh Normal Map của G0-ART-SHADER cần người làm hoặc nguồn có giấy phép. Đây là đường găng của Giai đoạn 0.
+5. Lộ trình và cổng ra
+Toàn bộ lộ trình là 16 tuần với 1 dev + AI coding agent, tính từ lúc chưa có dòng code nào (Q9). Giai đoạn 0 chiếm tuần 1–6; trong lúc đó agent viết luôn rules và backend Alpha, vì hai phần này không cần combat mạng và là nơi có rủi ro sở hữu lớn nhất.
+Cổng G2 là điểm không được vượt: mọi lỗi nhân đồ, mất đồ hoặc lệch số dư chặn việc mời người chơi, bất kể tiến độ phần khác. Nếu Giai đoạn 0 trễ (thường do asset hoặc hiệu năng), A1 lùi theo, nhưng rules và backend đã xong nên A3 chỉ trễ bằng phần tích hợp combat.
+6. Ma trận kiểm thử và telemetry
+Mỗi cổng nghiệm thu của Alpha 1.0 §6 được phủ bởi bộ test tự động có mã riêng; chỉ cổng Trải nghiệm phụ thuộc người chơi. Toàn bộ test T-* chạy trong CI mỗi commit, trừ T-OWN chạy hằng đêm vì cần PostgreSQL thật.
+Mã
+Cổng
+Ca tối thiểu
+Kiểu
+T-EXP
+Tiến trình
+Replay tuyến tối thiểu → đúng 1.280 EXP, cấp 10, 27 điểm; kill lặp spawn ID không cộng; chết giữ EXP; trần cấp 12
+Unit + replay
+T-DMG
+Hai build
+48/61/135/148; bài A tick 159/174; bài B 13/10 cửa sổ; sát thương tối thiểu 1; phòng thủ 0
+Unit (số nguyên)
+T-LINK
+Kích ẩn
+Ma trận 0/1/2 nguồn × hợp lệ/sai ô/thiếu cấp/bền 0; hai đích khác Hành cùng cặp; Kiếm Thủy/Mộc/Kim; Hộ Tâm Kính Thủy bật dòng ẩn 2 Kiếm; Áo qua fixture Cặp 5; sửa đồ từ 0 khôi phục link
+Unit (property test)
+T-REROLL
+Tẩy
+Ghi reservedAffixIndex; chặn ô thứ hai; loại trị số hiện tại; hết pool trả lỗi trước khi trừ phí; giá lượt 1, 15, 16; thiếu từng loại số dư
+Unit
+T-LOCK
+Lây khóa
+Fixture GM đồ mở: tẩy bằng Tinh Phách khóa → khóa; sửa bằng tiền khóa → khóa; sửa bằng Tiền Vạn → giữ; phân giải đồ khóa → Tinh Phách khóa
+Unit
+T-DUR
+Độ bền
+10 đòn trúng → −1 vũ khí; 10 đòn nhận → −1 mỗi món; chết không trừ bền (C3); về 0 mất chỉ số sau tick; sửa miễn phí trước lần thắng đầu (C12)
+Unit + sim
+T-OWN
+Sở hữu
+Túi đầy → kho chờ; retry cùng request ID; cùng ID khác nội dung → lỗi; hai thao tác cạnh tranh cùng ô; ngắt kết nối trước và sau commit; đăng nhập trùng; kill DB giữa transaction
+Tích hợp + bơm lỗi
+T-ARENA
+Sở hữu
+WON/LOST/ABANDONED; cùng tick cả hai chết → LOST; thắng và ngắt phiên đồng thời; replay sự kiện thắng → cùng quyền nhận; một RUNNING mỗi nhân vật; pity đúng sau 2 lần trượt; lượt đối chứng không đổi pity
+Tích hợp
+T-REGEN
+(mới, C1)
+Không hồi trong 60 tick sau giao tranh; hồi 5% mỗi 20 tick sau đó; đầy ngay trong thành; không tự hồi mana trong cửa ải; bình +1/tick trong 60 tick, uống lại chỉ làm mới thời lượng, khóa khi hitstun, cấm ở lượt đối chứng, nạp đầy ở thành
+Unit
+T-ECON
+(mới)
+Mô phỏng 1.000 nhân vật chơi 20 lượt cửa ải: phân bố số đồ, Tinh Phách, tiền, số lần tẩy đủ tiền
+Sim
+Sự kiện telemetry bắt buộc (mỗi sự kiện mang characterId, sessionId, buildId, configVersion, serverTick, revision):
+• Tiến trình: stage_start, stage_complete, level_up, skill_learned, death (vị trí, nguồn sát thương), respawn.
+• Combat: dodge_attempt, dodge_success (theo telegraph ID), hit_taken, thời gian hạ Elite theo build.
+• Trang bị: equip_change kèm danh sách link bật/tắt, tooltip_open (ô, giây mở), preview_open, reroll_commit, salvage, repair.
+• Cửa ải: arena_enter (chế độ), arena_end (trạng thái, giây), reward_claim.
+• Phiên: login, takeover, rpc_retry, rpc_error (mã lỗi).
+Mốc thời gian của cổng Trải nghiệm (đến cấp 10, kích ẩn đầu, thử build thứ hai, tẩy đầu) được tính tự động từ các sự kiện này, không ghi tay. Phỏng vấn ghi âm riêng cho câu "giải thích một liên kết đồ", chấm theo thang đúng/thiếu/sai đã chốt trước.
+7. Rủi ro và quyết định còn mở
+Rủi ro lớn nhất là bước nhảy từ Giai đoạn 0 (dữ liệu trong bộ nhớ, một map chung) sang Alpha (tài khoản, PostgreSQL, instance, giao dịch tài sản); kế hoạch xử lý bằng cách cho luồng sở hữu chạy song song từ tuần 1.
+Rủi ro
+Dấu hiệu sớm
+Phương án dự phòng
+Giai đoạn 0 chưa đạt đủ 7 cổng khi Alpha cần tích hợp
+Hết tuần 6 mà G0-NET-FEEL hoặc G0-PERF-SVR còn đỏ
+Tiếp tục luồng sở hữu và rules (không phụ thuộc combat mạng); dời A1. Không tích hợp trên build chưa qua cổng.
+Lỗi nhân đồ/mất đồ khi retry
+T-OWN đỏ hoặc log đối soát lệch
+Dừng mời người chơi; mọi lỗi sở hữu là blocker theo quy tắc mở rộng. Chạy đối soát số dư hằng đêm trên môi trường playtest.
+Người chơi không hiểu kích ẩn
+Lượt thăm dò < 5/10 giải thích đúng
+Thêm bước hướng dẫn bắt buộc tại Thợ rèn: tháo Áo → thấy dây Mũ tắt → mặc lại. Không đổi luật.
+Hai build không tạo khác biệt cảm nhận khi chơi tự do
+Tỉ lệ chọn build gần 50/50 và người chơi nói "như nhau"
+Tăng chu kỳ chiêu Elite cửa ải (60 → 80 tick) để cửa sổ phản công ngắn hơn, làm lợi thế Kiếm Nặng rõ hơn.
+Tuyến quá nhanh hoặc quá chậm
+Trung vị đến cấp 10 ngoài 8–15 phút
+Phương án B của C9 (nhanh) hoặc giảm HP quái Khe Đá 170 → 140 (chậm). Giữ nguyên mọi mốc EXP cộng dồn.
+Tải instance vượt ngân sách tick
+p99 tick > 5 ms với 16 instance
+Giảm trần xuống 8 instance/worker, chạy hai worker.
+Quyết định còn mở (chốt trước tuần 7):
+[ ] Nguồn sprite mẫu và cảnh Normal Map cho G0-ART-SHADER: tự vẽ, thuê ngoài hay asset có giấy phép. Đây là việc duy nhất agent không gánh được.
+[ ] Tên và hình cho 6 ô vòng ngoài chưa mở (C4) qua rà soát IP theo v1.3.
+[ ] Giữ hai Kiếm preset trong cảnh tập sau Alpha hay chuyển thành loot hiếm ở Bậc 2.
+[ ] Kênh cộng đồng cụ thể và mẫu đăng ký cho 10 người nghiệm thu (chưa từng xem build hay video).
+Các quyết định lớn hơn (công thức ngũ hành đầy đủ, Dòng Lõi, pool theo Bậc, nguồn tài nguyên mở) giữ nguyên như Alpha 1.0: giải quyết trong đặc tả riêng, sau khi Alpha đạt cổng.
