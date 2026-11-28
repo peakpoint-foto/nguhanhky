@@ -17,7 +17,7 @@
   "configVersionPolicy": {
     "format": "content-<semver>+<8 ký tự hash>",
     "current": "content-0.1.0",
-    "hash": "sha256 8 ký tự, sinh khi build content",
+    "hash": "FNV-1a 32-bit, 8 ký tự hex",
     "example": "content-0.1.0+ab12cd34",
     "decision": "Q-12 = semver + hash",
     "rule": "Tăng khi đổi bất kỳ số nào; RPC và telemetry mang chuỗi đầy đủ."

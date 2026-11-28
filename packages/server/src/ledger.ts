@@ -1,4 +1,5 @@
-import { CONFIG_VERSION, CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
+import { CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
+import { randomUUID } from "node:crypto";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
 import { createStreams } from "../../shared/src/rng/streams.ts";
 
@@ -55,6 +56,7 @@ export interface PityState {
 }
 
 export interface OperationState {
+  id: string;
   characterId: string;
   requestId: string;
   contentHash: string;
@@ -85,7 +87,6 @@ export interface RpcInput<T> {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick: number;
   requestId: string;
   contentHash: string;
   expectedRevision: number;
@@ -97,7 +98,6 @@ export interface ClaimInput {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick: number;
   sourceKey: string;
   requestId: string;
   expectedRevision: number;
@@ -115,7 +115,6 @@ export interface ArenaRpcInput {
   characterId: string;
   sessionId: string;
   generation: number;
-  tick: number;
   requestId: string;
   contentHash: string;
   expectedRevision: number;
@@ -142,7 +141,8 @@ export class Ledger {
   readonly entries: LedgerEntryState[] = [];
   private sequence = 0;
   private lootRng: Pcg32;
-  private currentRequestId: string | undefined;
+  private currentOperationId: string | undefined;
+  private currentTick = 0;
 
   constructor(lootSeed = "loot-seed") {
     this.lootRng = createStreams(lootSeed).loot;
@@ -219,7 +219,7 @@ export class Ledger {
   }
 
   applyRpc<T>(input: RpcInput<T>): RpcResult<T> {
-    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation, input.tick);
+    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation);
     if (sessionError) {
       return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
     }
@@ -234,7 +234,7 @@ export class Ledger {
     }
 
     const character = this.requireCharacter(input.characterId);
-    if (input.configVersion !== CONFIG_VERSION && input.configVersion !== CONFIG_VERSION_FULL) {
+    if (input.configVersion !== CONFIG_VERSION_FULL) {
       return { ok: false, error: "CONFIG_MISMATCH", reloadRequired: true, revision: character.revision };
     }
     if (character.revision !== input.expectedRevision) {
@@ -243,17 +243,21 @@ export class Ledger {
 
     const snapshot = this.snapshotState();
     let result: T;
-    this.currentRequestId = input.requestId;
+    this.currentOperationId = randomUUID();
     try {
       result = input.apply(character);
     } catch (error) {
       this.restoreState(snapshot);
-      this.currentRequestId = undefined;
-      return { ok: false, error: error instanceof Error ? error.message : "APPLY_FAILED" };
+      this.currentOperationId = undefined;
+      const message = error instanceof Error ? error.message : "APPLY_FAILED";
+      const known = ["RUN_ALREADY_RUNNING", "RUN_NOT_RUNNING", "RUN_NOT_OWNED", "RUN_NOT_FOUND", "ITEM_NOT_PENDING", "ITEM_LOCKED_BY_CLAIM", "SLOT_OCCUPIED"];
+      return { ok: false, error: known.includes(message) ? message : "INTERNAL_ERROR" };
     }
-    this.currentRequestId = undefined;
+    const operationId = this.currentOperationId;
+    this.currentOperationId = undefined;
     character.revision += 1;
     this.operations.set(operationKey, {
+      id: operationId,
       characterId: input.characterId,
       requestId: input.requestId,
       contentHash: input.contentHash,
@@ -281,7 +285,6 @@ export class Ledger {
       characterId: input.characterId,
       sessionId: input.sessionId,
       generation: input.generation,
-      tick: input.tick,
       requestId: input.requestId,
       contentHash: input.contentHash,
       expectedRevision: input.expectedRevision,
@@ -302,26 +305,17 @@ export class Ledger {
     return run;
   }
 
-  finishArenaServer(runId: string, outcome: Exclude<RunState, "RUNNING">, input: Omit<ArenaRpcInput, "mode">): RpcResult<ArenaRunState> {
-    return this.applyRpc({
-      characterId: input.characterId,
-      sessionId: input.sessionId,
-      generation: input.generation,
-      tick: input.tick,
-      requestId: input.requestId,
-      contentHash: input.contentHash,
-      expectedRevision: input.expectedRevision,
-      configVersion: input.configVersion,
-      apply: () => this.finishArena(runId, outcome, input.characterId),
-    });
+  finishArenaAdjudicated(runId: string, outcome: Exclude<RunState, "RUNNING">, adjudication: "server"): ArenaRunState {
+    if (adjudication !== "server") throw new Error("SERVER_ONLY");
+    return this.finishArena(runId, outcome);
   }
 
   claimReward(input: ClaimInput): RpcResult<ClaimResult> {
-    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation, input.tick);
+    const sessionError = this.sessionError(input.characterId, input.sessionId, input.generation);
     if (sessionError) {
       return { ok: false, error: sessionError, reloadRequired: true, revision: this.characters.get(input.characterId)?.revision };
     }
-    if (input.configVersion !== CONFIG_VERSION && input.configVersion !== CONFIG_VERSION_FULL) {
+    if (input.configVersion !== CONFIG_VERSION_FULL) {
       return {
         ok: false,
         error: "CONFIG_MISMATCH",
@@ -338,7 +332,6 @@ export class Ledger {
       characterId: input.characterId,
       sessionId: input.sessionId,
       generation: input.generation,
-      tick: input.tick,
       requestId: input.requestId,
       contentHash: `claim:${input.sourceKey}`,
       expectedRevision: input.expectedRevision,
@@ -351,7 +344,6 @@ export class Ledger {
     characterId: string;
     sessionId: string;
     generation: number;
-    tick: number;
     itemId: string;
     requestId: string;
     expectedRevision: number;
@@ -361,7 +353,6 @@ export class Ledger {
       characterId: input.characterId,
       sessionId: input.sessionId,
       generation: input.generation,
-      tick: input.tick,
       requestId: input.requestId,
       contentHash: `move:${input.itemId}`,
       expectedRevision: input.expectedRevision,
@@ -446,7 +437,7 @@ export class Ledger {
   recordEntry(input: Omit<LedgerEntryState, "revision" | "refOperationId"> & { revision?: number; refOperationId?: string }): void {
     this.entries.push({
       ...input,
-      refOperationId: input.refOperationId ?? this.currentRequestId,
+      refOperationId: input.refOperationId ?? this.currentOperationId,
       revision: input.revision ?? 0,
     });
   }
@@ -566,12 +557,16 @@ export class Ledger {
     return null;
   }
 
-  private sessionError(characterId: string, sessionId: string, generation: number, tick: number): string | null {
-    if (typeof tick !== "number") return "SESSION_INVALID";
+  advanceTo(tick: number): void {
+    if (!Number.isFinite(tick) || tick < this.currentTick) throw new Error("TICK_REGRESSION");
+    this.currentTick = tick;
+  }
+
+  private sessionError(characterId: string, sessionId: string, generation: number): string | null {
     const character = this.characters.get(characterId);
     if (!character) return "CHARACTER_NOT_FOUND";
     if (character.sessionOwner !== sessionId || character.leaseGeneration !== generation) return "SESSION_INVALID";
-    if (character.leaseUntilTick < tick) return "SESSION_INVALID";
+    if (character.leaseUntilTick < this.currentTick) return "SESSION_INVALID";
     return null;
   }
 

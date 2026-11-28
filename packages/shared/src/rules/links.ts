@@ -47,3 +47,11 @@ export function pairForSlot(slot: PairSlot) {
 export function isFunctional(input: { correctSlot: boolean; requiredLevelMet: boolean; durability: number }): boolean {
   return input.correctSlot && input.requiredLevelMet && input.durability > 0;
 }
+
+export function pairLinkActive(sourceElement: Element, targetElement: Element): boolean {
+  return sourceElement === targetElement || generates(sourceElement, targetElement);
+}
+
+export function pAtLeastOneFire(draws = 2, pFirePerDraw = 0.2): number {
+  return Math.round((1 - (1 - pFirePerDraw) ** draws) * 10000) / 10000;
+}

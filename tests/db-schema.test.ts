@@ -40,6 +40,8 @@ test("audit tables do not cascade and are append-only", () => {
   }
   assert.match(sql, /ledger_entries_append_only/i);
   assert.match(sql, /operations_append_only/i);
+  assert.match(sql, /ledger_entries_no_truncate/i);
+  assert.match(sql, /operations_no_truncate/i);
   assert.match(sql, /reject_append_only_mutation/i);
 });
 

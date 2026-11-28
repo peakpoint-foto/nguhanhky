@@ -62,15 +62,55 @@ end $$;
 insert into ledger_entries(character_id, kind, asset, delta, source, sink, revision)
 select id, 'test', 'coin_locked', 1, 'x', 'y', 0 from characters where name_normalized = 'smoke';
 
+insert into operations(character_id, request_id, content_hash, result_json, revision)
+select id, 'smoke-op', 'h', '{}'::jsonb, 0 from characters where name_normalized = 'smoke';
+
 do $$
 declare accepted boolean := false;
 begin
   begin
     update ledger_entries set delta = 2 where asset = 'coin_locked';
     accepted := true;
-  exception when others then null;
+  exception when raise_exception then
+    if sqlerrm <> 'append_only_table' then raise; end if;
   end;
   if accepted then raise exception 'append-only update accepted'; end if;
+end $$;
+
+do $$
+declare accepted boolean := false;
+begin
+  begin
+    update operations set content_hash = 'h2' where request_id = 'smoke-op';
+    accepted := true;
+  exception when raise_exception then
+    if sqlerrm <> 'append_only_table' then raise; end if;
+  end;
+  if accepted then raise exception 'append-only operations update accepted'; end if;
+end $$;
+
+do $$
+declare accepted boolean := false;
+begin
+  begin
+    truncate ledger_entries;
+    accepted := true;
+  exception when raise_exception then
+    if sqlerrm <> 'append_only_table' then raise; end if;
+  end;
+  if accepted then raise exception 'truncate ledger_entries accepted'; end if;
+end $$;
+
+do $$
+declare accepted boolean := false;
+begin
+  begin
+    truncate operations;
+    accepted := true;
+  exception when raise_exception then
+    if sqlerrm <> 'append_only_table' then raise; end if;
+  end;
+  if accepted then raise exception 'truncate operations accepted'; end if;
 end $$;
 
 do $$

@@ -141,3 +141,13 @@ drop trigger if exists operations_append_only on operations;
 create trigger operations_append_only
   before update or delete on operations
   for each row execute function reject_append_only_mutation();
+
+drop trigger if exists ledger_entries_no_truncate on ledger_entries;
+create trigger ledger_entries_no_truncate
+  before truncate on ledger_entries
+  for each statement execute function reject_append_only_mutation();
+
+drop trigger if exists operations_no_truncate on operations;
+create trigger operations_no_truncate
+  before truncate on operations
+  for each statement execute function reject_append_only_mutation();

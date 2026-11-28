@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fixture } from "./helpers.ts";
 import { firstRegenTick, inCombat, isRegenTick, potionHeal, potionWindow } from "../packages/shared/src/rules/regen.ts";
-import { generates, pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
+import { generates, pAtLeastOneFire, pairLinkActive, pairLines, weaponLine1Active, weaponLine2Active } from "../packages/shared/src/rules/links.ts";
 import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, staminaRegen } from "../packages/shared/src/rules/stats.ts";
-import { durabilityAfterHits } from "../packages/shared/src/rules/durability.ts";
+import { durabilityAfterHits, DurabilityTracker } from "../packages/shared/src/rules/durability.ts";
 import { levelForExp, potentialPoints } from "../packages/shared/src/rules/progress.ts";
 import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, rerollPrice } from "../packages/shared/src/rules/economy.ts";
-import { resultLocked } from "../packages/shared/src/rules/lock.ts";
+import { resolveLock, resultLocked } from "../packages/shared/src/rules/lock.ts";
 
 test("regen fixture canonical timeline", () => {
   const data = fixture<any>("regen.v0.1.json");
@@ -97,19 +97,45 @@ test("economy and reroll fixtures", () => {
   assert.equal(firstWinAffordable(), true);
 });
 
-test("lock fixture is conservative", () => {
+test("lock fixture cases resolve from fee source and operation", () => {
   const data = fixture<any>("lock.v0.1.json");
-  assert.match(data.open.answer, /bất kỳ thành phần/);
+  for (const item of data.cases) {
+    if (!item.input.operation || (!("itemLockedAfter" in item.expected) && !("tpGained" in item.expected))) continue;
+    const result = resolveLock(item.input);
+    if ("itemLockedAfter" in item.expected) {
+      assert.equal(result.itemLockedAfter, item.expected.itemLockedAfter, item.id);
+    }
+    if ("tpGained" in item.expected) {
+      assert.equal(result.tpGained, item.expected.tpGained, item.id);
+    }
+  }
   assert.equal(resultLocked([true, false]), true);
   assert.equal(resultLocked([false, false]), false);
 });
 
-test("durability death, killing blow and counter reset", () => {
-  assert.equal(durabilityAfterHits(50, 0), 50);
-  assert.equal(durabilityAfterHits(50, 10), 49);
-  const data = fixture<any>("durability.v0.1.json");
-  const reset = data.cases.find((item: any) => item.id === "DUR-COUNTER-RESET");
-  assert.equal(reset.expected.hitsSinceLastPoint, 0);
+test("durability tracker handles hits, killing blow and repair reset", () => {
+  const weapon = new DurabilityTracker(100);
+  weapon.landed(10);
+  assert.equal(weapon.durability, 99);
+  const hundred = new DurabilityTracker(100);
+  hundred.landed(100);
+  assert.equal(hundred.durability, 90);
+  const armor = new DurabilityTracker(100);
+  armor.taken(10);
+  assert.equal(armor.durability, 99);
+  const killing = new DurabilityTracker(50);
+  killing.taken(9);
+  killing.killingBlow();
+  assert.equal(killing.durability, 49);
+  const repaired = new DurabilityTracker(100);
+  repaired.landed(7);
+  repaired.repair();
+  assert.equal(repaired.landedHits, 0);
+  repaired.swap();
+  assert.equal(repaired.landedHits, 0);
+  const zero = new DurabilityTracker(1);
+  zero.taken(10);
+  assert.equal(zero.durability, 0);
 });
 
 test("regen cancel at 360 moves the next window", () => {
@@ -118,12 +144,12 @@ test("regen cancel at 360 moves the next window", () => {
   assert.equal(inCombat(460, 360), false);
 });
 
-test("links two targets and necklace probability", () => {
+test("links two targets and necklace probability run through rules", () => {
   const data = fixture<any>("links.v0.2.json");
   const twoTargets = data.pairActivationCases.find((item: any) => item.id === "LINK-TWO-TARGETS-DIFFERENT-ELEMENT");
-  assert.equal(generates("Hỏa", "Thổ"), true);
-  assert.equal(generates("Hỏa", "Thủy"), false);
-  assert.equal(twoTargets.expected.helmLine1, true);
-  assert.equal(twoTargets.expected.heartMirrorLine1, false);
-  assert.equal(data.necklaceProbability.pAtLeastOneFire, 0.36);
+  assert.equal(pairLinkActive("Hỏa", "Thổ"), true);
+  assert.equal(pairLinkActive("Hỏa", "Thủy"), false);
+  assert.equal(twoTargets.expected.helmLine1, pairLinkActive("Hỏa", "Thổ"));
+  assert.equal(twoTargets.expected.heartMirrorLine1, pairLinkActive("Hỏa", "Thủy"));
+  assert.equal(pAtLeastOneFire(2, 0.2), data.necklaceProbability.pAtLeastOneFire);
 });
