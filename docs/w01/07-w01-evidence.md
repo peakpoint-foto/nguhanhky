@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `5d4137b` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `51c7f33` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -78,7 +78,7 @@ services:
 - run: psql "$DATABASE_URL" -c "select count(*) from characters;"
 ```
 
-`tests/db-schema.test.ts` kiểm tĩnh các ràng buộc chính: unique bag/equip, một RUNNING, pity theo món, `ledger_entries`, unique request/reward/kill.
+`tests/db-schema.test.ts` kiểm tĩnh các ràng buộc chính: unique bag/equip, một RUNNING, pity theo món, `ledger_entries`, unique request/reward/kill. `db/smoke.sql` chạy transaction có rollback trong CI; audit tables dùng restrict, không cascade.
 
 ## 6. Verifier
 
