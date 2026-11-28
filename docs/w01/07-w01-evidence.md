@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `c69db04` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `64a8daf` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -50,7 +50,7 @@ GATE_EXIT:0
 | Manifest schema | `tests/manifest.test.ts` 1.2.0, phaseFrames, chọn frame |
 | Trace combat tối thiểu | `packages/server/src/combat-trace.ts`, Bài A/B |
 | Placeholder | `packages/client/src/placeholder.ts`, test palette |
-| DB thử | `db/schema.sql`, CI Postgres 16 |
+| DB thử | `db/schema.sql`; đã chạy thật PG18; CI khai báo Postgres 16 nhưng chưa chạy thật trên 16 |
 | CI | `.github/workflows/ci.yml` |
 
 ## 4. W02/W03 slice đã làm
@@ -77,7 +77,7 @@ psql ... -v ON_ERROR_STOP=1 --single-transaction -f db/schema.sql
 psql ... -v ON_ERROR_STOP=1 -f db/smoke.sql
 ```
 
-Kết quả: `schema_exit:0`, `smoke_exit:0`. Smoke in `NOTICE: truncate cascades to table "ledger_entries"` và trigger chặn đúng. CI dùng Postgres 16:
+Kết quả: `schema_exit:0`, `smoke_exit:0`. Smoke in `NOTICE: truncate cascades to table "ledger_entries"` và trigger chặn đúng. CI khai báo Postgres 16; chưa chạy thật trên 16, chỉ mới chạy PG18.
 
 ```yaml
 services:
@@ -114,4 +114,8 @@ services:
 - Lock/durability/links có code thật: `resolveLock`, `DurabilityTracker`, `pairLinkActive`, `pAtLeastOneFire`.
 - Vòng 4 (lease/adjudication/test thật): đã sửa.
 - Vòng 5 (PG thật): smoke `truncate operations` đỏ vì FK; đã đổi `truncate operations cascade` và chạy thật PG18 exit 0. `pairLinkActive` chỉ nhận `generates`, không nhận cùng Hành. `DurabilityTracker.repair()` khôi phục 100. `compareBaiB` xử lý chết/hòa. `onError` log lỗi INTERNAL. Operation id tất định, không dùng `randomUUID`.
-- Vòng 6: đang chạy lại trên `c69db04`.
+- Vòng 6 (traceHash leak): đã sửa.
+  - `traceHash` không còn trong DTO `startArenaRpc`; HMAC(runId, secret server) thay chuỗi tuần tự.
+  - Test `startArenaRpc` không chứa `traceHash`; `trace-1`/`server-trace` → `INVALID_TRACE`.
+  - `spendLocked` trả `NOT_ENOUGH_FUNDS` và không trừ; `requiresExplicitFeeSource` chỉ khi chưa chọn `feeSource`.
+- Vòng 7: đang chạy lại trên `64a8daf`.
