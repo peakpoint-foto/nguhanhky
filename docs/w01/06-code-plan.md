@@ -38,6 +38,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 30 | Client item RPC: gửi 4 packet, revision, seq lệch, payload hỏng, format | `tests/client-item-rpc.test.ts` |
 | 31 | Browser E2E: Chromium headless, phím R/T/Y/U, `#item-status`, DB sau apply | `tests/e2e/browser-item-rpc.test.ts` |
 | 32 | T-ECON: giá/phí theo fixture, retry không trừ hai lần, fail không debit, reconcile + hash | `tests/econ.test.ts` |
+| 33 | Perf: percentiles, bench 16 instance, regression guard | `tests/perf.test.ts`, `tools/qa/bench.ts` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -107,6 +108,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Gateway item RPC | xong: opcode 0x05–0x08, `ITEM_RESULT` 0x18 + ACTION_RESULT, hàng đợi tuần tự, binding nhân vật |
 | Replay Bài B + T-DMG | xong: 13/10 cửa sổ, hitstun 0 lệch, hash vàng PCG32, 48/140/240 khớp fixture |
 | T-ECON ledger/PG | xong: giá tẩy, phí sửa, chống trừ hai lần, không trừ khi fail, reconcile + hash vàng |
+| Benchmark p99 | xong: 16×256 entity, tick+snapshot p99 3,94 ms ≤ 5 ms, fallback 8 tự động |
 | Client PixiJS skeleton | xong: Vite build, WebSocket, render-plan, click move, cast 1/2/3 |
 | Client item RPC | xong: phím R/T/Y/U + nút, `?item=`, ITEM_RESULT/ACTION_RESULT, giữ revision |
 | Browser E2E | xong: Chromium + gateway + PG thật, R/T/Y/U, assert DB sau tẩy/sửa |

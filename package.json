@@ -11,7 +11,8 @@
     "test:rules": "node --test tests/*.test.ts",
     "db:check": "psql \"$DATABASE_URL\" -c 'select 1'",
     "build:client": "npm run build --workspace @nhk/client",
-    "test:e2e": "npm run build:client && node --test tests/e2e/*.test.ts"
+    "test:e2e": "npm run build:client && node --test tests/e2e/*.test.ts",
+    "bench": "node tools/qa/bench.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

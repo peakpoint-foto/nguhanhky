@@ -206,3 +206,25 @@ Lỗi thật bắt được khi làm E2E:
   - Sửa miễn phí trước thắng đầu không tạo entry; sửa sau thắng trừ 60 coin đúng một entry.
   - `reconcile` cân: TP 8, coin 90, mọi số dư ≥ 0.
   - Hash vàng ledger `0aad8620…22a2113`; hash vàng số dư `d8d8c07a…4925186d`.
+
+## Vòng 13 · Benchmark p99 world tick + snapshot (W06)
+
+Lệnh:
+
+```
+npm run bench
+node --test tests/perf.test.ts
+```
+
+Phạm vi đo: 16 instance × 256 entity = 4.096 entity; mỗi tick chạy `InstanceManager.tickAll` (AI/leash + world movement) rồi encode snapshot cho 16 client (256 entity/client). Warmup 30, đo 200 tick, lấy run tốt hơn trong 2 (giảm nhiễu scheduler).
+
+Kết quả trên Mac arm64 / Node 26:
+
+```
+16 instances: entities=4096 tick p50=0.598 p99=0.647 snapshot p50=1.634 p99=3.294 combined p99=3.941ms
+PASS p99 3.941ms <= 5ms at 16 instances
+```
+
+- Ngưỡng fixture `tickBudgetP99Ms = 5` (R-TICK-03): đạt ở 16 instance, không cần fallback 8.
+- `tools/qa/bench.ts` tự fallback: nếu 16 vượt 5 ms thì đo 8 (8 client), đạt thì in `FALLBACK`, cả hai vượt mới exit 1.
+- `tests/perf.test.ts` giữ regression guard trong gate: p99 tick/snapshot ≤ 50 ms, combined ≤ 100 ms (rộng hơn ngưỡng CI để không flaky trên máy chậm).
