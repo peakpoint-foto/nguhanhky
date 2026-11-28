@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `06a0234` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `b8cabcf` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -18,8 +18,8 @@ fixtures: 19
 ids: 310
 rules: 133
 status: {"verified":252,"derived":31,"resolved":12,"approved":10,"proposed":1,...}
-tests 39
-pass 39
+tests 47
+pass 47
 fail 0
 EXIT:0
 ```
@@ -43,7 +43,7 @@ GATE_EXIT:0
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Clean checkout chạy fixture mẫu | 39 test pass trên clone sạch |
+| Clean checkout chạy fixture mẫu | 47 test pass trên clone sạch |
 | Replay cùng seed cùng kết quả | `tests/replay.test.ts` PCG32 + trace hash |
 | Fixture số học | `tests/rules.test.ts` 48/61/135/148, 159/174 |
 | Lịch tick | `tests/rules.test.ts` t=200, +60, bình 60 tick |
@@ -53,7 +53,7 @@ GATE_EXIT:0
 | DB thử | `db/schema.sql`, CI Postgres 16 |
 | CI | `.github/workflows/ci.yml` |
 
-## 4. W02 slice đã làm
+## 4. W02/W03 slice đã làm
 
 - `packages/server/src/ledger.ts`.
 - Session lease + takeover + generation.
@@ -62,6 +62,8 @@ GATE_EXIT:0
 - Reward claim một lần theo runId; full bag → pending.
 - Pity theo `(character, itemSlot)`; món bảo đảm không đổi pity.
 - `tests/ledger.test.ts` 8 ca: full bag, retry, conflict, revision, config, takeover, one running, pity, reconcile.
+- `packages/server/src/world.ts`: tick 20 TPS, 11 WU/tick, BLOCKED/LOW_OBS, sliding, bounds, pass-through.
+- `tests/world.test.ts` 8 ca.
 
 ## 5. DB
 
