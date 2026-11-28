@@ -1,5 +1,6 @@
 export * from "./content/index.ts";
 export * from "./contracts/manifest.ts";
+export * from "./protocol/codec.ts";
 export * from "./rng/pcg32.ts";
 export * from "./rng/streams.ts";
 export * from "./rules/damage.ts";

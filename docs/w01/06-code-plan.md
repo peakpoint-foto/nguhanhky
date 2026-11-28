@@ -24,6 +24,8 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 12 | Clean checkout không cần cài dependency | Node 24+ chạy TS trực tiếp |
 | 13 | W02 slice: full bag → pending, retry, takeover, claim once | `tests/ledger.test.ts` |
 | 14 | W03 slice: 11 WU/tick, BLOCKED/LOW_OBS, sliding, bounds | `tests/world.test.ts` |
+| 15 | Wire codec: encode/decode 14 packet khớp byte fixture | `tests/codec.test.ts` |
+| 16 | Combat FSM: basic 48, Trảm 140/60 chill, dash 240 WU | `tests/combat.test.ts` |
 
 ## 2. Kiến trúc
 
@@ -81,6 +83,8 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Placeholder client | xong |
 | DB schema | xong |
 | CI | xong |
+| Wire codec 0x0201 | xong: 14 packet, khớp byte fixture |
+| Combat FSM/hitbox | xong: basic/Trảm/Khinh Công, hitstun, safe zone |
 | Client render thật | W04 |
 | Ledger/RPC in-memory (W02 slice) | xong: session, arena, claim, pity, operations |
 | Postgres adapter | W05 |
