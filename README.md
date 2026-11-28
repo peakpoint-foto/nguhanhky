@@ -28,7 +28,8 @@ fixtures/      Fixture số, lịch tick, wire, cổng G0, palette, manifest
 6. `docs/w01/03-open-decisions.md` — quyết định gốc và trạng thái.
 7. `docs/w01/06-code-plan.md` — kiến trúc code và acceptance criteria.
 8. `docs/w01/07-w01-evidence.md` — bằng chứng clean checkout + gate.
-9. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
+9. `docs/w01/08-next-plan.md` — kế hoạch W04–W06 và các phương án thứ tự.
+10. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
 
 ## Nguồn
 
