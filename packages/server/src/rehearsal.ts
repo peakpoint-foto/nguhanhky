@@ -39,6 +39,7 @@ export interface RehearsalRecord {
   generatedAt: string;
   summary: { pass: number; fail: number; pending: number; overall: GateStatus };
   gates: GateRecord[];
+  extras?: { econSim?: { provisional: boolean; unreachedAfter20: number; hash: string; artifact: string } };
 }
 
 export interface RehearsalOptions {
@@ -62,6 +63,7 @@ export function runRehearsal(options: RehearsalOptions): RehearsalRecord {
   const pass = gates.filter((gate) => gate.status === "pass").length;
   const fail = gates.filter((gate) => gate.status === "fail").length;
   const pending = gates.filter((gate) => gate.status === "pending").length;
+  const econSim = readEconSim(root);
   return {
     schema: "nhk.w09-rehearsal/v1",
     buildHash: options.buildHash,
@@ -69,7 +71,21 @@ export function runRehearsal(options: RehearsalOptions): RehearsalRecord {
     generatedAt: new Date().toISOString(),
     summary: { pass, fail, pending, overall: fail > 0 ? "fail" : pending > 0 ? "pending" : "pass" },
     gates,
+    ...(econSim ? { extras: { econSim } } : {}),
   };
+}
+
+function readEconSim(root: string) {
+  const artifact = "artifacts/econ-sim.json";
+  const result = readJsonSafe(artifact, root) as {
+    provisional?: unknown;
+    hash?: unknown;
+    metrics?: { unreachedAfter20?: unknown };
+  } | null | undefined;
+  const unreachedAfter20 = result?.metrics?.unreachedAfter20;
+  if (result?.provisional !== true || typeof result.hash !== "string" || !/^[a-f0-9]{64}$/.test(result.hash)) return undefined;
+  if (typeof unreachedAfter20 !== "number" || !Number.isSafeInteger(unreachedAfter20) || unreachedAfter20 < 0) return undefined;
+  return { provisional: true, unreachedAfter20, hash: result.hash, artifact };
 }
 
 export function computeBuildHash(root: string, head: string): string {

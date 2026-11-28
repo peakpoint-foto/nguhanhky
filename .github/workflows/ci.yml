@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Fixture + rule tests
         run: npm test
+      - name: T-ECON provisional simulation
+        run: npm run econ:sim
       - name: Tick benchmark p99
         run: npm run bench
       - name: Build client

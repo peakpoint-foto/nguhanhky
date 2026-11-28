@@ -211,7 +211,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | T-LOCK | R-LOCK-01…04 | `lock` | Unit |
 | T-OWN | R-OWN-01…09, R-RPC-01…04 | `ledger` | Tích hợp + bơm lỗi, hằng đêm |
 | T-ARENA | R-ARENA-01…08 | `arena` | Tích hợp |
-| T-ECON | R-ECON-01…05, R-EXP-07 | `economy` | Sim |
+| T-ECON | R-ECON-01…05, R-EXP-07 | `economy` | `tests/econ-sim.test.ts` + `npm run econ:sim` trong CI; mô phỏng provisional, fixture vẫn `blocked` |
 | T-WIRE | R-WIRE-01…05 | `wire` | Unit + byte fixture |
 | T-MANIFEST | R-MAN-01…05, R-ART-07 | `manifest` | CI asset |
 | T-ART-CI | R-ART-01…10 | `manifest` | CI asset |

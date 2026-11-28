@@ -14,6 +14,7 @@
     "perf:client": "npm run build:client && node tools/qa/perf-client.ts",
     "art:shader": "npm run build:client && node tools/qa/art-shader.ts",
     "test:e2e": "npm run build:client && node --test tests/e2e/*.test.ts",
+    "econ:sim": "node tools/qa/econ-sim.ts",
     "bench": "node tools/qa/bench.ts",
     "rehearse": "node tools/qa/rehearse.ts"
   },

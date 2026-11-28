@@ -52,6 +52,7 @@ Dựng monorepo chạy được trên clean checkout: fixture là hợp đồng,
 | 44 | NET-FEEL: deterministic buffer, ratio, hash | tests/net-input-buffer.test.ts |
 | 45 | Snapshot encode: 50 entity hỗn hợp round-trip, byte ổn định, SNAPSHOT_FULL 0x17 | `tests/codec.test.ts` |
 | 46 | G0-ART-SHADER: pivot drift = 0, tương phản WCAG ≥ 4.5:1 dưới 8 đèn additive, ảnh PNG; normal map vẫn pending | `tests/art-metrics.test.ts`, `tests/w09-rehearsal.test.ts`, `npm run art:shader` |
+| 47 | T-ECON provisional: 1.000×20 tất định, phân vị và kiểm cứng, ghi JSON trước W09 mà không đổi trạng thái 7 cổng | `tests/econ-sim.test.ts`, `npm run econ:sim` |
 | 19 | AI/leash/spawn/AOI: chase, leash, credit cách ly, instance limit | `tests/instance.test.ts` |
 | 20 | Client render-plan: iso round-trip, center self, phase fields | `tests/client-render-plan.test.ts` |
 | 21 | Vitals: regen, potion, refresh, reject, safe zone, cancel at 360 | `tests/vitals.test.ts` |
@@ -121,6 +122,7 @@ db/schema.sql                     Postgres 16 tối thiểu
 | Gateway item RPC | xong: opcode 0x05–0x08, `ITEM_RESULT` 0x18 + ACTION_RESULT, hàng đợi tuần tự, binding nhân vật |
 | Replay Bài B + T-DMG | xong: 13/10 cửa sổ, hitstun 0 lệch, hash vàng PCG32, 48/140/240 khớp fixture |
 | T-ECON ledger/PG | xong: giá tẩy, phí sửa, chống trừ hai lần, không trừ khi fail, reconcile + hash vàng |
+| T-ECON sim 1.000×20 | có harness provisional, chạy trong CI trước rehearsal; fixture simulation vẫn `blocked`, chưa nghiệm thu cân bằng |
 | Benchmark p99 | xong: 16×256 entity, ngưỡng 5 ms theo CPU p99 của tick+snapshot, fallback 8 tự động; vẫn báo wall time |
 | Snapshot encode | xong: một lần cấp phát, byte-identical, wall p99 0,695 ms / CPU 0,779 ms ở 16 instance |
 | ArenaSystem W08 | xong: preset fast/heavy 53/67, elite 60, stage 600 HP, outcome/claim/first-win |
