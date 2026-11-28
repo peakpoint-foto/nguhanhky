@@ -7,7 +7,7 @@ import { capAttackSpeed, capEffectDurationReduction, capResistance, clampStat, s
 import { durabilityAfterHits, DurabilityTracker } from "../packages/shared/src/rules/durability.ts";
 import { levelForExp, potentialPoints } from "../packages/shared/src/rules/progress.ts";
 import { EXPECTED_ITEMS_PER_ATTEMPT, firstWinAffordable, rerollPrice } from "../packages/shared/src/rules/economy.ts";
-import { resolveLock, resultLocked } from "../packages/shared/src/rules/lock.ts";
+import { canAffordLocked, resolveLock, resultLocked } from "../packages/shared/src/rules/lock.ts";
 
 test("regen fixture canonical timeline", () => {
   const data = fixture<any>("regen.v0.1.json");
@@ -108,9 +108,15 @@ test("lock fixture cases resolve from fee source and operation", () => {
     if ("tpGained" in item.expected) {
       assert.equal(result.tpGained, item.expected.tpGained, item.id);
     }
+    if ("requiresExplicitFeeSource" in item.expected) {
+      assert.equal(result.requiresExplicitFeeSource, item.expected.requiresExplicitFeeSource, item.id);
+    }
   }
   assert.equal(resultLocked([true, false]), true);
   assert.equal(resultLocked([false, false]), false);
+  const negative = data.cases.find((item: any) => item.id === "LOCK-NO-NEGATIVE");
+  assert.equal(canAffordLocked(negative.input.tp_locked, negative.input.price), false);
+  assert.equal(canAffordLocked(negative.input.tp_open, negative.input.price), true);
 });
 
 test("durability tracker handles hits, killing blow and repair reset", () => {
@@ -127,9 +133,10 @@ test("durability tracker handles hits, killing blow and repair reset", () => {
   killing.taken(9);
   killing.killingBlow();
   assert.equal(killing.durability, 49);
-  const repaired = new DurabilityTracker(100);
+  const repaired = new DurabilityTracker(0);
   repaired.landed(7);
   repaired.repair();
+  assert.equal(repaired.durability, 100);
   assert.equal(repaired.landedHits, 0);
   repaired.swap();
   assert.equal(repaired.landedHits, 0);
@@ -148,6 +155,7 @@ test("links two targets and necklace probability run through rules", () => {
   const data = fixture<any>("links.v0.2.json");
   const twoTargets = data.pairActivationCases.find((item: any) => item.id === "LINK-TWO-TARGETS-DIFFERENT-ELEMENT");
   assert.equal(pairLinkActive("Hỏa", "Thổ"), true);
+  assert.equal(pairLinkActive("Thổ", "Thổ"), false);
   assert.equal(pairLinkActive("Hỏa", "Thủy"), false);
   assert.equal(twoTargets.expected.helmLine1, pairLinkActive("Hỏa", "Thổ"));
   assert.equal(twoTargets.expected.heartMirrorLine1, pairLinkActive("Hỏa", "Thủy"));

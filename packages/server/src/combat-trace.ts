@@ -50,6 +50,7 @@ export interface BaiBResult {
   windows: BaiBWindow[];
   damageTaken: number;
   playerHpAfter: number;
+  survived: boolean;
   hash: string;
 }
 
@@ -73,10 +74,11 @@ export function runBaiA(input: BaiAInput): BaiAResult {
 
 export function runBaiB(input: BaiBInput): BaiBResult {
   let hp = input.playerHp;
-  const windows: BaiBWindow[] = Array.from({ length: input.hitCount }, (_, index) => {
+  const windows: BaiBWindow[] = [];
+  for (let index = 0; index < input.hitCount; index += 1) {
     const hitTick = index * input.cycleTicks;
-    hp -= input.counterDamage;
-    return {
+    hp = Math.max(0, hp - input.counterDamage);
+    windows.push({
       windowIndex: index + 1,
       hitTick,
       telegraphStartTick: hitTick + 20,
@@ -84,10 +86,11 @@ export function runBaiB(input: BaiBInput): BaiBResult {
       damage: input.counterDamage,
       valid: true,
       playerHpAfter: hp,
-    };
-  });
+    });
+    if (hp === 0) break;
+  }
   const damageTaken = windows.reduce((total, window) => total + window.damage, 0);
-  const body = { windows, damageTaken, playerHpAfter: input.playerHp - damageTaken };
+  const body = { windows, damageTaken, playerHpAfter: hp, survived: hp > 0 };
   return { ...body, hash: hashObject(body) };
 }
 
@@ -106,8 +109,11 @@ export function runBaiBForBuild(input: BaiBBuildInput): BaiBResult {
   });
 }
 
-export function compareBaiB(fast: BaiBResult, heavy: BaiBResult): "fast" | "heavy" {
-  return fast.playerHpAfter >= heavy.playerHpAfter ? "fast" : "heavy";
+export function compareBaiB(fast: BaiBResult, heavy: BaiBResult): "fast" | "heavy" | "tie" {
+  if (fast.playerHpAfter === heavy.playerHpAfter) return "tie";
+  if (!fast.survived && heavy.survived) return "heavy";
+  if (fast.survived && !heavy.survived) return "fast";
+  return fast.playerHpAfter > heavy.playerHpAfter ? "fast" : "heavy";
 }
 
 export interface SeedReplay {

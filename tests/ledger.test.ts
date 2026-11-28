@@ -331,7 +331,7 @@ test("arena RPC validates session and revision", () => {
   assert.equal(started.ok, true);
   assert.ok(started.result?.id);
 
-  const finished = ledger.finishArenaAdjudicated(started.result!.id, "WON", "server");
+  const finished = ledger.finishArenaAdjudicated(started.result!.id, "WON", started.result!.traceHash);
   assert.equal(finished.state, "WON");
   assert.equal(ledger.findClaim("c1", started.result!.id)?.coins, 50);
 
@@ -384,8 +384,8 @@ test("server adjudication checks ownership and authority", () => {
   ledger.createCharacter("c2");
   const run = ledger.startArena("c2", "reward");
   assert.throws(() => ledger.finishArena(run.id, "WON", "c1"), /RUN_NOT_OWNED/);
-  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "client" as "server"), /SERVER_ONLY/);
-  ledger.finishArenaAdjudicated(run.id, "WON", "server");
+  assert.throws(() => ledger.finishArenaAdjudicated(run.id, "WON", "wrong-trace"), /INVALID_TRACE/);
+  ledger.finishArenaAdjudicated(run.id, "WON", run.traceHash);
   assert.equal(ledger.findClaim("c2", run.id)?.coins, 50);
 });
 
@@ -420,6 +420,8 @@ test("business errors return ok:false instead of throwing", () => {
 test("failed apply rolls back balances, entries and revision", () => {
   const { ledger, session } = setup();
   const character = ledger.characters.get("c1")!;
+  const balances = character.balances;
+  const item = ledger.addItem({ ownerId: "c1", location: "pending", slot: 0, templateId: "test" });
   const result = ledger.applyRpc({
     characterId: "c1",
     sessionId: "s1",
@@ -430,6 +432,7 @@ test("failed apply rolls back balances, entries and revision", () => {
     configVersion: CONFIG_VERSION_FULL,
     apply: (state) => {
       state.balances.coin_locked = 5;
+      item.claimId = "leak";
       ledger.recordEntry({
         characterId: "c1",
         asset: "coin_locked",
@@ -443,10 +446,33 @@ test("failed apply rolls back balances, entries and revision", () => {
   assert.equal(result.ok, false);
   assert.equal(result.error, "INTERNAL_ERROR");
   assert.equal(character.balances.coin_locked, 0);
+  assert.equal(character.balances, balances);
+  assert.equal(balances.coin_locked, 0);
   assert.equal(character.revision, 0);
   assert.equal(ledger.entries.length, 0);
-  const balances = character.balances;
-  assert.equal(balances.coin_locked, 0);
+  assert.equal(item.claimId, undefined);
+});
+
+test("unknown apply errors are logged through onError", () => {
+  const errors: unknown[] = [];
+  const ledger = new Ledger("seed", (error) => errors.push(error));
+  ledger.createCharacter("c1");
+  const session = ledger.login("c1", "s1");
+  const result = ledger.applyRpc({
+    characterId: "c1",
+    sessionId: "s1",
+    generation: session.generation,
+    requestId: "req-type-error",
+    contentHash: "h",
+    expectedRevision: 0,
+    configVersion: CONFIG_VERSION_FULL,
+    apply: () => {
+      throw new TypeError("boom");
+    },
+  });
+  assert.equal(result.error, "INTERNAL_ERROR");
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0] instanceof TypeError);
 });
 
 test("cannot move a pending item before its claim is received", () => {

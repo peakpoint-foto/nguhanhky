@@ -105,7 +105,7 @@ do $$
 declare accepted boolean := false;
 begin
   begin
-    truncate operations;
+    truncate operations cascade;
     accepted := true;
   exception when raise_exception then
     if sqlerrm <> 'append_only_table' then raise; end if;

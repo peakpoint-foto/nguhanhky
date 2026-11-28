@@ -1,5 +1,4 @@
 import { CONFIG_VERSION_FULL, DURABILITY, DROP, FIRST_WIN } from "../../shared/src/content/index.ts";
-import { randomUUID } from "node:crypto";
 import { Pcg32 } from "../../shared/src/rng/pcg32.ts";
 import { createStreams } from "../../shared/src/rng/streams.ts";
 
@@ -46,6 +45,7 @@ export interface ArenaRunState {
   characterId: string;
   mode: RunMode;
   state: RunState;
+  traceHash: string;
 }
 
 export interface PityState {
@@ -143,9 +143,11 @@ export class Ledger {
   private lootRng: Pcg32;
   private currentOperationId: string | undefined;
   private currentTick = 0;
+  private readonly onError?: (error: unknown) => void;
 
-  constructor(lootSeed = "loot-seed") {
+  constructor(lootSeed = "loot-seed", onError?: (error: unknown) => void) {
     this.lootRng = createStreams(lootSeed).loot;
+    this.onError = onError;
   }
 
   createCharacter(id: string, balances: Partial<Record<Currency, number>> = {}): CharacterState {
@@ -200,13 +202,13 @@ export class Ledger {
     return item;
   }
 
-  login(characterId: string, sessionId: string, tick: number): { generation: number; owner: string } {
+  login(characterId: string, sessionId: string): { generation: number; owner: string } {
     const character = this.requireCharacter(characterId);
     if (character.sessionOwner !== sessionId) {
       character.leaseGeneration += 1;
     }
     character.sessionOwner = sessionId;
-    character.leaseUntilTick = tick + LEASE_TICKS;
+    character.leaseUntilTick = this.currentTick + LEASE_TICKS;
     return { generation: character.leaseGeneration, owner: sessionId };
   }
 
@@ -243,7 +245,7 @@ export class Ledger {
 
     const snapshot = this.snapshotState();
     let result: T;
-    this.currentOperationId = randomUUID();
+    this.currentOperationId = this.nextOperationId();
     try {
       result = input.apply(character);
     } catch (error) {
@@ -251,6 +253,7 @@ export class Ledger {
       this.currentOperationId = undefined;
       const message = error instanceof Error ? error.message : "APPLY_FAILED";
       const known = ["RUN_ALREADY_RUNNING", "RUN_NOT_RUNNING", "RUN_NOT_OWNED", "RUN_NOT_FOUND", "ITEM_NOT_PENDING", "ITEM_LOCKED_BY_CLAIM", "SLOT_OCCUPIED"];
+      if (!known.includes(message)) this.onError?.(error);
       return { ok: false, error: known.includes(message) ? message : "INTERNAL_ERROR" };
     }
     const operationId = this.currentOperationId;
@@ -267,7 +270,7 @@ export class Ledger {
     return { ok: true, result, revision: character.revision };
   }
 
-  startArena(characterId: string, mode: RunMode): ArenaRunState {
+  startArena(characterId: string, mode: RunMode, traceHash = "server-trace"): ArenaRunState {
     this.requireCharacter(characterId);
     if (this.getRunning(characterId)) throw new Error("RUN_ALREADY_RUNNING");
     const run: ArenaRunState = {
@@ -275,6 +278,7 @@ export class Ledger {
       characterId,
       mode,
       state: "RUNNING",
+      traceHash,
     };
     this.runs.set(run.id, run);
     return run;
@@ -289,7 +293,7 @@ export class Ledger {
       contentHash: input.contentHash,
       expectedRevision: input.expectedRevision,
       configVersion: input.configVersion,
-      apply: () => this.startArena(input.characterId, input.mode),
+      apply: () => this.startArena(input.characterId, input.mode, this.nextId("trace")),
     });
   }
 
@@ -305,8 +309,10 @@ export class Ledger {
     return run;
   }
 
-  finishArenaAdjudicated(runId: string, outcome: Exclude<RunState, "RUNNING">, adjudication: "server"): ArenaRunState {
-    if (adjudication !== "server") throw new Error("SERVER_ONLY");
+  finishArenaAdjudicated(runId: string, outcome: Exclude<RunState, "RUNNING">, traceHash: string): ArenaRunState {
+    const run = this.runs.get(runId);
+    if (!run) throw new Error("RUN_NOT_FOUND");
+    if (run.traceHash !== traceHash) throw new Error("INVALID_TRACE");
     return this.finishArena(runId, outcome);
   }
 
@@ -581,6 +587,11 @@ export class Ledger {
     return `${prefix}-${this.sequence}`;
   }
 
+  private nextOperationId(): string {
+    this.sequence += 1;
+    return `00000000-0000-4000-8000-${String(this.sequence).padStart(12, "0")}`;
+  }
+
   private snapshotState() {
     return {
       characters: structuredClone(this.characters),
@@ -609,12 +620,18 @@ export class Ledger {
   }
 
   private deepAssign(target: Record<string, unknown>, source: Record<string, unknown>): void {
+    for (const key of Object.keys(target)) {
+      if (!(key in source)) delete target[key];
+    }
     for (const [key, value] of Object.entries(source)) {
       const current = target[key];
-      if (value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current)) {
+      if (Array.isArray(value) && Array.isArray(current)) {
+        current.length = 0;
+        for (const item of value) current.push(structuredClone(item));
+      } else if (value && typeof value === "object" && !Array.isArray(value) && current && typeof current === "object" && !Array.isArray(current)) {
         this.deepAssign(current as Record<string, unknown>, value as Record<string, unknown>);
       } else {
-        target[key] = value;
+        target[key] = structuredClone(value);
       }
     }
   }

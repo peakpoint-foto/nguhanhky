@@ -5,11 +5,14 @@ export interface LockInput {
   itemLocked: boolean;
   operation: LockOperation;
   feeSource?: LockFeeSource;
+  tpLocked?: number;
+  tpOpen?: number;
 }
 
 export interface LockResult {
   itemLockedAfter: boolean;
   tpGained?: "tp_locked" | "tp_open";
+  requiresExplicitFeeSource?: boolean;
 }
 
 export function resultLocked(components: readonly boolean[]): boolean {
@@ -24,5 +27,14 @@ export function resolveLock(input: LockInput): LockResult {
     };
   }
   const feeLocked = input.feeSource?.endsWith("_locked") ?? false;
-  return { itemLockedAfter: input.itemLocked || feeLocked };
+  const hasLocked = (input.tpLocked ?? 0) > 0;
+  const hasOpen = (input.tpOpen ?? 0) > 0;
+  return {
+    itemLockedAfter: input.itemLocked || feeLocked,
+    requiresExplicitFeeSource: hasLocked && hasOpen,
+  };
+}
+
+export function canAffordLocked(balance: number, price: number): boolean {
+  return balance >= price;
 }

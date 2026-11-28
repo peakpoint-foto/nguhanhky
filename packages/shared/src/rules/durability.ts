@@ -44,7 +44,8 @@ export class DurabilityTracker {
     this.taken();
   }
 
-  repair(): void {
+  repair(to = DURABILITY.max): void {
+    this.durability = to;
     this.landedHits = 0;
     this.takenHits = 0;
   }

@@ -49,7 +49,7 @@ export function isFunctional(input: { correctSlot: boolean; requiredLevelMet: bo
 }
 
 export function pairLinkActive(sourceElement: Element, targetElement: Element): boolean {
-  return sourceElement === targetElement || generates(sourceElement, targetElement);
+  return generates(sourceElement, targetElement);
 }
 
 export function pAtLeastOneFire(draws = 2, pFirePerDraw = 0.2): number {

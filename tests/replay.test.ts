@@ -71,6 +71,11 @@ test("Bài B derives hit count from build damage", () => {
   assert.equal(heavy.windows.length, 10);
   assert.ok(heavy.playerHpAfter > fast.playerHpAfter);
   assert.equal(compareBaiB(fast, heavy), "heavy");
+  const fastDead = runBaiB({ hitCount: 13, cycleTicks: 13, playerHp: 145, counterDamage: 20 });
+  const heavyDead = runBaiB({ hitCount: 10, cycleTicks: 19, playerHp: 145, counterDamage: 20 });
+  assert.equal(fastDead.survived, false);
+  assert.equal(heavyDead.survived, false);
+  assert.equal(compareBaiB(fastDead, heavyDead), "tie");
 });
 
 test("three RNG streams diverge", () => {
