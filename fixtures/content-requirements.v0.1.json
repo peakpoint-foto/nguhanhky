@@ -3,47 +3,98 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-CONTENT-01", "R-CONTENT-02"],
+  "ruleIds": [
+    "R-CONTENT-01",
+    "R-CONTENT-02"
+  ],
   "sources": [
-    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục 1", "quote": "Một tệp hằng số duy nhất (packages/shared/src/content/) là nơi mọi con số trong ba tài liệu được nhập, có configVersion; tài liệu trỏ tới tệp đó thay vì lặp số." }
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục 1",
+      "quote": "Một tệp hằng số duy nhất (packages/shared/src/content/) là nơi mọi con số trong ba tài liệu được nhập, có configVersion; tài liệu trỏ tới tệp đó thay vì lặp số."
+    }
   ],
   "configVersionPolicy": {
-    "format": "content-<semver>",
+    "format": "content-<semver>+<8 ký tự hash>",
     "current": "content-0.1.0",
-    "hash": "TBD",
-    "rule": "Tăng khi đổi bất kỳ số nào; RPC và telemetry mang giá trị này."
+    "hash": "sha256 8 ký tự, sinh khi build content",
+    "example": "content-0.1.0+ab12cd34",
+    "decision": "Q-12 = semver + hash",
+    "rule": "Tăng khi đổi bất kỳ số nào; RPC và telemetry mang chuỗi đầy đủ."
   },
   "tables": [
     {
       "id": "meta",
-      "fields": ["configVersion", "contentHash", "locale", "protocolVersion", "manifestSchemaVersion"],
-      "known": { "protocolVersion": "0x0201", "manifestSchemaVersion": "1.2.0" },
+      "fields": [
+        "configVersion",
+        "contentHash",
+        "locale",
+        "protocolVersion",
+        "manifestSchemaVersion"
+      ],
+      "known": {
+        "protocolVersion": "0x0201",
+        "manifestSchemaVersion": "1.2.0"
+      },
       "status": "known",
       "source": "01 phụ lục 1, 05 §2.4, 02 §02",
-      "usedBy": ["shared/content", "server/rpc"]
+      "usedBy": [
+        "shared/content",
+        "server/rpc"
+      ]
     },
     {
       "id": "levels",
-      "fields": ["level", "expToNext", "cumulativeExp", "hpMax", "manaMax", "staminaMax", "potentialPoints"],
+      "fields": [
+        "level",
+        "expToNext",
+        "cumulativeExp",
+        "hpMax",
+        "manaMax",
+        "staminaMax",
+        "potentialPoints"
+      ],
       "known": {
-        "cumulativeExp": { "2": 60, "6": 500, "9": 1040, "10": 1280 },
+        "cumulativeExp": {
+          "2": 60,
+          "6": 500,
+          "9": 1040,
+          "10": 1280
+        },
         "hpMaxLevel10": 145,
         "potentialAtLevel10": 27,
         "maxLevel": 12
       },
       "status": "partial",
       "missing": "Đủ 12 cấp; max mana/lực; tăng trưởng chỉ số",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["shared/rules", "client/ui"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "shared/rules",
+        "client/ui"
+      ]
     },
     {
       "id": "stats",
-      "fields": ["base", "flat", "pct", "min", "max", "resistanceCapPct", "resistanceFloorPct", "attackSpeedCapPct", "effectDurationReductionCapPct", "thanPhap"],
+      "fields": [
+        "base",
+        "flat",
+        "pct",
+        "min",
+        "max",
+        "resistanceCapPct",
+        "resistanceFloorPct",
+        "attackSpeedCapPct",
+        "effectDurationReductionCapPct",
+        "thanPhap"
+      ],
       "known": {
         "clampFormula": "clamp((Base + ΣFlat) × (1 + ΣPct), Min, Max)",
         "resistanceCapPct": 75,
         "resistanceFloorPct": -50,
-        "attackSpeedCapPct": [0, 200],
+        "attackSpeedCapPct": [
+          0,
+          200
+        ],
         "effectDurationReductionCapPct": 80,
         "tgphFormula": "max(1, baseHitstun - floor(recoveryRating / 25))",
         "bpPerThanPhap": 50,
@@ -52,38 +103,130 @@
       "status": "partial",
       "missing": "Giá trị Base/Flat/Pct theo cấp, điểm tiềm năng và từng món",
       "source": "05 §1.1, 01 phụ lục C8",
-      "usedBy": ["shared/rules"]
+      "usedBy": [
+        "shared/rules"
+      ]
     },
     {
       "id": "attacks",
-      "fields": ["id", "base", "flat", "speedPercent", "windupTicks", "activeTicks", "recoveryTicks", "reachWu", "arcRadiusWu", "arcHalfAngleDeg", "hitstunTicks", "manaCost", "staminaCost", "cooldownTicks", "chillTicks"],
+      "fields": [
+        "id",
+        "base",
+        "flat",
+        "speedPercent",
+        "windupTicks",
+        "activeTicks",
+        "recoveryTicks",
+        "reachWu",
+        "arcRadiusWu",
+        "arcHalfAngleDeg",
+        "hitstunTicks",
+        "manaCost",
+        "staminaCost",
+        "cooldownTicks",
+        "chillTicks"
+      ],
       "known": {
-        "basicFast": { "base": 45, "flat": 8, "speedPercent": 143, "cycleTicks": 13 },
-        "basicHeavy": { "base": 45, "flat": 22, "speedPercent": 101, "cycleTicks": 19 },
-        "tramPhongFast": { "base": 140, "flat": 8, "speedPercent": 143, "damage": 135 },
-        "tramPhongHeavy": { "base": 140, "flat": 22, "speedPercent": 101, "damage": 148 },
-        "swordBasic": { "windup": 3, "active": 1, "recovery": "cycle - 4", "arcRadiusWu": 96, "halfAngleDeg": 60, "baseDamage": 45, "hitstun": 4, "mana": 0, "cooldown": 0 },
-        "swordArc": { "windup": 10, "active": 2, "recovery": 4, "arcRadiusWu": 180, "halfAngleDeg": 45, "baseDamage": 140, "hitstun": 6, "chill": 60, "mana": 25, "cooldown": 80 },
-        "khinhCong": { "windup": 0, "active": 5, "recovery": 1, "maxStepWu": 48, "totalWu": 240, "stamina": 40, "cooldown": 30, "iFrames": false },
+        "basicFast": {
+          "base": 45,
+          "flat": 8,
+          "speedPercent": 143,
+          "cycleTicks": 13
+        },
+        "basicHeavy": {
+          "base": 45,
+          "flat": 22,
+          "speedPercent": 101,
+          "cycleTicks": 19
+        },
+        "tramPhongFast": {
+          "base": 140,
+          "flat": 8,
+          "speedPercent": 143,
+          "damage": 135
+        },
+        "tramPhongHeavy": {
+          "base": 140,
+          "flat": 22,
+          "speedPercent": 101,
+          "damage": 148
+        },
+        "swordBasic": {
+          "windup": 3,
+          "active": 1,
+          "recovery": "cycle - 4",
+          "arcRadiusWu": 96,
+          "halfAngleDeg": 60,
+          "baseDamage": 45,
+          "hitstun": 4,
+          "mana": 0,
+          "cooldown": 0
+        },
+        "swordArc": {
+          "windup": 10,
+          "active": 2,
+          "recovery": 4,
+          "arcRadiusWu": 180,
+          "halfAngleDeg": 45,
+          "baseDamage": 140,
+          "hitstun": 6,
+          "chill": 60,
+          "mana": 25,
+          "cooldown": 80
+        },
+        "khinhCong": {
+          "windup": 0,
+          "active": 5,
+          "recovery": 1,
+          "maxStepWu": 48,
+          "totalWu": 240,
+          "stamina": 40,
+          "cooldown": 30,
+          "iFrames": false
+        },
         "breakpoints": 14,
         "basicReachVsMob": "96 + 24 = 120 WU"
       },
       "status": "partial",
       "missing": "Bảng chiêu Elite/quái, recovery theo tốc đánh cho từng chiêu, trị số nâng cấp",
       "source": "05 §2.2, 01 §03, 02 §3.5",
-      "usedBy": ["shared/rules", "client/ui"]
+      "usedBy": [
+        "shared/rules",
+        "client/ui"
+      ]
     },
     {
       "id": "elements",
-      "fields": ["element", "generates"],
-      "known": { "Mộc": "Hỏa", "Hỏa": "Thổ", "Thổ": "Kim", "Kim": "Thủy", "Thủy": "Mộc" },
+      "fields": [
+        "element",
+        "generates"
+      ],
+      "known": {
+        "Mộc": "Hỏa",
+        "Hỏa": "Thổ",
+        "Thổ": "Kim",
+        "Kim": "Thủy",
+        "Thủy": "Mộc"
+      },
       "status": "verified",
       "source": "05 §1.1 (vòng Mộc → Hỏa → Thổ → Kim → Thủy → Mộc)",
-      "usedBy": ["shared/rules"]
+      "usedBy": [
+        "shared/rules"
+      ]
     },
     {
       "id": "monsters",
-      "fields": ["id", "stageId", "hp", "damage", "reachWu", "windupTicks", "leashWu", "exp", "palette"],
+      "fields": [
+        "id",
+        "stageId",
+        "hp",
+        "damage",
+        "reachWu",
+        "windupTicks",
+        "leashWu",
+        "exp",
+        "palette"
+      ],
       "known": {
         "normalReachWu": 100,
         "eliteReachWu": 172,
@@ -97,85 +240,306 @@
       },
       "status": "partial",
       "missing": "HP, sát thương, windup 5/10/12, palette, elite HP",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["server/world", "shared/content"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "server/world",
+        "shared/content"
+      ]
     },
     {
       "id": "stages",
-      "fields": ["id", "name", "monsterIds", "questExp", "levelRange", "safeZone"],
+      "fields": [
+        "id",
+        "name",
+        "monsterIds",
+        "questExp",
+        "levelRange",
+        "safeZone"
+      ],
       "known": {
-        "practice": { "questExp": 60 },
-        "outer": { "questExp": 160, "kills": 8, "expPerKill": 35 },
-        "rock": { "questExp": 180, "kills": 8, "expPerKill": 45 },
-        "elite": { "questExp": 110, "bonus": 130 }
+        "practice": {
+          "questExp": 60
+        },
+        "outer": {
+          "questExp": 160,
+          "kills": 8,
+          "expPerKill": 35
+        },
+        "rock": {
+          "questExp": 180,
+          "kills": 8,
+          "expPerKill": 45
+        },
+        "elite": {
+          "questExp": 110,
+          "bonus": 130
+        }
       },
       "status": "partial",
       "missing": "Bố cục, spawn table, điều kiện mở khu",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["server/world"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "server/world"
+      ]
     },
     {
       "id": "quests",
-      "fields": ["id", "stageId", "objective", "exp", "items", "requiredLevel"],
-      "status": "blocked",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["server/world", "client/ui"]
+      "fields": [
+        "id",
+        "stageId",
+        "objective",
+        "exp",
+        "items",
+        "requiredLevel"
+      ],
+      "status": "deferred_w4",
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "server/world",
+        "client/ui"
+      ],
+      "note": "Nội dung quest chưa có; không chặn W01."
     },
     {
       "id": "items",
-      "fields": ["templateId", "slot", "element", "requiredLevel", "baseStats", "durabilityMax", "tier", "salvageValue"],
+      "fields": [
+        "templateId",
+        "slot",
+        "element",
+        "requiredLevel",
+        "baseStats",
+        "durabilityMax",
+        "tier",
+        "salvageValue"
+      ],
       "known": {
-        "practiceSword": { "lines": 0, "element": null, "durability": false, "salvage": false, "requiredLevel": 1 },
+        "practiceSword": {
+          "lines": 0,
+          "element": null,
+          "durability": false,
+          "salvage": false,
+          "requiredLevel": 1
+        },
         "tiers": [
-          { "tier": 1, "level": 10, "salvageTp": 1 },
-          { "tier": 2, "level": 30, "salvageTp": 3 },
-          { "tier": 3, "level": 50, "salvageTp": 8 },
-          { "tier": 4, "level": 70, "salvageTp": 20 },
-          { "tier": 5, "level": 90, "salvageTp": 50 }
+          {
+            "tier": 1,
+            "level": 10,
+            "salvageTp": 1
+          },
+          {
+            "tier": 2,
+            "level": 30,
+            "salvageTp": 3
+          },
+          {
+            "tier": 3,
+            "level": 50,
+            "salvageTp": 8
+          },
+          {
+            "tier": 4,
+            "level": 70,
+            "salvageTp": 20
+          },
+          {
+            "tier": 5,
+            "level": 90,
+            "salvageTp": 50
+          }
         ],
         "alphaTier": 1
       },
       "status": "partial",
       "missing": "Toàn bộ trang bị Bậc 1, độ bền gốc",
-      "source": "05 §1.2, Closed Alpha 1.0",
-      "usedBy": ["shared/rules", "server/ledger"]
+      "source": "05 §1.2, 05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "shared/rules",
+        "server/ledger"
+      ]
     },
     {
       "id": "affixes",
-      "fields": ["type", "slots", "valueMin", "valueMax", "weight", "tier"],
+      "fields": [
+        "type",
+        "slots",
+        "valueMin",
+        "valueMax",
+        "weight",
+        "tier"
+      ],
       "known": {
         "visibleBySlot": {
-          "weapon": ["sát thương vật lý/nội công", "tốc đánh %", "chính xác", "sinh/nội lực"],
-          "armor_helm_heartMirror": ["sinh lực", "phòng thủ", "TGPH", "né tránh", "hồi sinh lực"],
-          "boots": ["tốc chạy %", "né tránh", "sinh lực", "thể lực", "TGPH"],
-          "bracer_belt": ["sinh lực", "nội lực", "phòng thủ", "chính xác", "TGPH"],
-          "amulet_ring_pendant": ["sinh/nội lực", "hồi nội lực", "chính xác", "may mắn", "kháng tất cả trên dây chuyền"]
+          "weapon": [
+            "sát thương vật lý/nội công",
+            "tốc đánh %",
+            "chính xác",
+            "sinh/nội lực"
+          ],
+          "armor_helm_heartMirror": [
+            "sinh lực",
+            "phòng thủ",
+            "TGPH",
+            "né tránh",
+            "hồi sinh lực"
+          ],
+          "boots": [
+            "tốc chạy %",
+            "né tránh",
+            "sinh lực",
+            "thể lực",
+            "TGPH"
+          ],
+          "bracer_belt": [
+            "sinh lực",
+            "nội lực",
+            "phòng thủ",
+            "chính xác",
+            "TGPH"
+          ],
+          "amulet_ring_pendant": [
+            "sinh/nội lực",
+            "hồi nội lực",
+            "chính xác",
+            "may mắn",
+            "kháng tất cả trên dây chuyền"
+          ]
         },
         "hiddenByElement": {
-          "Kim": { "defenseAccessory": ["kháng độc %", "giảm trúng độc %", "phản đòn cận chiến"], "weapon": ["sát thương vật lý %", "hút sinh lực %", "phá giáp"] },
-          "Mộc": { "defenseAccessory": ["kháng lôi %", "giảm choáng %", "sinh lực tối đa"], "weapon": ["độc sát theo tick", "hút nội lực %", "bỏ qua né tránh"] },
-          "Thủy": { "defenseAccessory": ["kháng hỏa %", "giảm thời gian làm chậm %", "nội lực tối đa"], "weapon": ["băng sát", "hút sinh/nội lực %"] },
-          "Hỏa": { "defenseAccessory": ["kháng băng %", "giảm thời gian làm chậm %", "hồi thể lực"], "weapon": ["hỏa sát", "sát thương chí mạng %", "hút nội lực %"] },
-          "Thổ": { "defenseAccessory": ["kháng vật lý %", "CHSTTNL %", "giảm choáng %"], "weapon": ["lôi sát", "CHSTTNL %", "sát thương nội công %"] }
+          "Kim": {
+            "defenseAccessory": [
+              "kháng độc %",
+              "giảm trúng độc %",
+              "phản đòn cận chiến"
+            ],
+            "weapon": [
+              "sát thương vật lý %",
+              "hút sinh lực %",
+              "phá giáp"
+            ]
+          },
+          "Mộc": {
+            "defenseAccessory": [
+              "kháng lôi %",
+              "giảm choáng %",
+              "sinh lực tối đa"
+            ],
+            "weapon": [
+              "độc sát theo tick",
+              "hút nội lực %",
+              "bỏ qua né tránh"
+            ]
+          },
+          "Thủy": {
+            "defenseAccessory": [
+              "kháng hỏa %",
+              "giảm thời gian làm chậm %",
+              "nội lực tối đa"
+            ],
+            "weapon": [
+              "băng sát",
+              "hút sinh/nội lực %"
+            ]
+          },
+          "Hỏa": {
+            "defenseAccessory": [
+              "kháng băng %",
+              "giảm thời gian làm chậm %",
+              "hồi thể lực"
+            ],
+            "weapon": [
+              "hỏa sát",
+              "sát thương chí mạng %",
+              "hút nội lực %"
+            ]
+          },
+          "Thổ": {
+            "defenseAccessory": [
+              "kháng vật lý %",
+              "CHSTTNL %",
+              "giảm choáng %"
+            ],
+            "weapon": [
+              "lôi sát",
+              "CHSTTNL %",
+              "sát thương nội công %"
+            ]
+          }
         },
         "noDuplicateTypeOnItem": true,
         "armorSingleCandidateExample": "MaxMana 3–8"
       },
       "status": "partial",
       "missing": "Trọng số, khoảng trị số theo Bậc, thứ tự roll",
-      "source": "05 §1.2, Closed Alpha 1.0 §4.1–4.2",
-      "usedBy": ["shared/rules", "client/ui"]
+      "source": "05 §1.2, 05-alpha-1.0-gap-spec.md §4, chờ duyệt",
+      "usedBy": [
+        "shared/rules",
+        "client/ui"
+      ]
     },
     {
       "id": "hiddenLinks",
-      "fields": ["id", "sourceSlot", "sourceElement", "targetSlot", "targetElement", "effect", "requiredLevel", "requiresPair"],
+      "fields": [
+        "id",
+        "sourceSlot",
+        "sourceElement",
+        "targetSlot",
+        "targetElement",
+        "effect",
+        "requiredLevel",
+        "requiresPair"
+      ],
       "known": {
         "pairs": [
-          { "pair": 1, "slots": ["armor", "amulet"], "canonicalElement": "Hỏa", "receivesFromPair": 5, "requiredSourceElement": "Mộc" },
-          { "pair": 2, "slots": ["helm", "heart_mirror"], "canonicalElement": "Thổ", "receivesFromPair": 1, "requiredSourceElement": "Hỏa" },
-          { "pair": 3, "slots": ["boots", "ring_top"], "canonicalElement": "Kim", "receivesFromPair": 2, "requiredSourceElement": "Thổ" },
-          { "pair": 4, "slots": ["bracer", "pendant"], "canonicalElement": "Thủy", "receivesFromPair": 3, "requiredSourceElement": "Kim" },
-          { "pair": 5, "slots": ["belt", "ring_bottom"], "canonicalElement": "Mộc", "receivesFromPair": 4, "requiredSourceElement": "Thủy" }
+          {
+            "pair": 1,
+            "slots": [
+              "armor",
+              "amulet"
+            ],
+            "canonicalElement": "Hỏa",
+            "receivesFromPair": 5,
+            "requiredSourceElement": "Mộc"
+          },
+          {
+            "pair": 2,
+            "slots": [
+              "helm",
+              "heart_mirror"
+            ],
+            "canonicalElement": "Thổ",
+            "receivesFromPair": 1,
+            "requiredSourceElement": "Hỏa"
+          },
+          {
+            "pair": 3,
+            "slots": [
+              "boots",
+              "ring_top"
+            ],
+            "canonicalElement": "Kim",
+            "receivesFromPair": 2,
+            "requiredSourceElement": "Thổ"
+          },
+          {
+            "pair": 4,
+            "slots": [
+              "bracer",
+              "pendant"
+            ],
+            "canonicalElement": "Thủy",
+            "receivesFromPair": 3,
+            "requiredSourceElement": "Kim"
+          },
+          {
+            "pair": 5,
+            "slots": [
+              "belt",
+              "ring_bottom"
+            ],
+            "canonicalElement": "Mộc",
+            "receivesFromPair": 4,
+            "requiredSourceElement": "Thủy"
+          }
         ],
         "activation": "≥1 món hợp lệ ở cặp trước đúng Hành sinh mở Dòng ẩn 1; đủ 2 món mở Dòng ẩn 2",
         "functional": "đúng ô + đủ cấp + độ bền > 0",
@@ -186,173 +550,469 @@
       "status": "partial",
       "missing": "Trị số từng dòng ẩn, điều kiện cấp, cách cộng dồn khi 2 nguồn",
       "source": "05 §1.1, 01 phụ lục C4/C13",
-      "usedBy": ["shared/rules", "client/ui"]
+      "usedBy": [
+        "shared/rules",
+        "client/ui"
+      ]
     },
     {
       "id": "rerollPrices",
-      "fields": ["rerollCount", "tp", "coin", "currencySourceRule"],
-      "known": { "1": { "tp": 1, "coin": 20 } },
+      "fields": [
+        "rerollCount",
+        "tp",
+        "coin",
+        "currencySourceRule"
+      ],
+      "known": {
+        "1": {
+          "tp": 1,
+          "coin": 20
+        }
+      },
       "status": "partial",
       "missing": "Lượt 15, 16 và toàn bộ dải",
-      "source": "Closed Alpha 1.0 §4.1–4.2",
-      "usedBy": ["shared/rules", "server/ledger"]
+      "source": "05-alpha-1.0-gap-spec.md §4, chờ duyệt",
+      "usedBy": [
+        "shared/rules",
+        "server/ledger"
+      ]
     },
     {
       "id": "dropTables",
-      "fields": ["source", "itemTemplateId", "weight", "pityEligible", "arenaMode"],
-      "known": { "pDropPerAttempt": 0.5, "guaranteeAfterMisses": 2, "maxAttemptsPerItem": 3 },
-      "status": "blocked",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["shared/rules", "tools/qa"]
+      "fields": [
+        "source",
+        "itemTemplateId",
+        "weight",
+        "pityEligible",
+        "arenaMode"
+      ],
+      "known": {
+        "pDropPerAttempt": 0.5,
+        "guaranteeAfterMisses": 2,
+        "maxAttemptsPerItem": 3,
+        "slotWeights": {
+          "weapon": 0.2,
+          "armor": 0.2,
+          "helm": 0.2,
+          "amulet": 0.2,
+          "heart_mirror": 0.2
+        },
+        "guaranteedFirstWinItem": true
+      },
+      "status": "approved",
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "shared/rules",
+        "tools/qa"
+      ]
     },
     {
       "id": "arenaPresets",
-      "fields": ["presetId", "name", "items", "stats", "hp", "mana", "allowedPotions", "label"],
-      "known": { "presetCount": 2, "labels": ["Preset thử nghiệm — vượt đồ Bậc 1"], "controlLocksPotions": true },
-      "status": "blocked",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["server/world", "client/ui"]
+      "fields": [
+        "presetId",
+        "name",
+        "items",
+        "stats",
+        "hp",
+        "mana",
+        "allowedPotions",
+        "label"
+      ],
+      "known": {
+        "presetCount": 2,
+        "labels": [
+          "Preset thử nghiệm — vượt đồ Bậc 1"
+        ],
+        "controlLocksPotions": true,
+        "presets": [
+          {
+            "id": "fast",
+            "attackSpeedPct": 43,
+            "damageAfterHidden": 53
+          },
+          {
+            "id": "heavy",
+            "attackSpeedPct": 1,
+            "damageAfterHidden": 67
+          }
+        ]
+      },
+      "status": "approved",
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "server/world",
+        "client/ui"
+      ]
     },
     {
       "id": "arenaRewards",
-      "fields": ["mode", "firstWinTp", "firstWinCoin", "pity", "itemRoll"],
-      "known": { "firstWinTp": 1, "firstWinCoin": 50, "pityKey": "(character_id, item_slot)", "pityMaxAttemptsPerItem": 3 },
+      "fields": [
+        "mode",
+        "firstWinTp",
+        "firstWinCoin",
+        "pity",
+        "itemRoll"
+      ],
+      "known": {
+        "firstWinTp": 1,
+        "firstWinCoin": 50,
+        "pityKey": "(character_id, item_slot)",
+        "pityMaxAttemptsPerItem": 3,
+        "rewardTgphPerItem": 5,
+        "rewardTgphItemCount": 3
+      },
       "status": "partial",
       "missing": "Bảng thưởng theo lượt, tỉ lệ item",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["server/ledger"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "server/ledger"
+      ]
     },
     {
       "id": "potions",
-      "fields": ["type", "tickValue", "durationTicks", "slotMax", "startCount", "refillInSafeZone"],
-      "known": { "hp": { "tickValue": 1, "duration": 60 }, "mana": { "tickValue": 1, "duration": 60 }, "slotMax": 5, "startCount": 5, "refill": 5, "refreshWindowTicks": 60 },
+      "fields": [
+        "type",
+        "tickValue",
+        "durationTicks",
+        "slotMax",
+        "startCount",
+        "refillInSafeZone"
+      ],
+      "known": {
+        "hp": {
+          "tickValue": 1,
+          "duration": 60
+        },
+        "mana": {
+          "tickValue": 1,
+          "duration": 60
+        },
+        "slotMax": 5,
+        "startCount": 5,
+        "refill": 5,
+        "refreshWindowTicks": 60
+      },
       "status": "known",
       "source": "01 §02, phụ lục Q2–Q4",
-      "usedBy": ["shared/rules"]
+      "usedBy": [
+        "shared/rules"
+      ]
     },
     {
       "id": "regen",
-      "fields": ["combatWindowTicks", "regenDelayTicks", "firstRegenOffsetTicks", "intervalTicks", "percentPerTick", "minAmount"],
-      "known": { "combatWindow": 100, "delay": 60, "firstOffset": 160, "freshSpawnOffset": 60, "interval": 20, "percent": 5, "min": 1 },
+      "fields": [
+        "combatWindowTicks",
+        "regenDelayTicks",
+        "firstRegenOffsetTicks",
+        "intervalTicks",
+        "percentPerTick",
+        "minAmount"
+      ],
+      "known": {
+        "combatWindow": 100,
+        "delay": 60,
+        "firstOffset": 160,
+        "freshSpawnOffset": 60,
+        "interval": 20,
+        "percent": 5,
+        "min": 1
+      },
       "status": "known",
       "source": "01 §02",
-      "usedBy": ["shared/rules"]
+      "usedBy": [
+        "shared/rules"
+      ]
     },
     {
       "id": "combat",
-      "fields": ["tps", "respawnTicks", "hitstunBaseTicks", "tgphDomain", "tgphReduction"],
-      "known": { "tps": 20, "respawnTicks": 60, "hitstunBase": 3, "tgphDomain": [5, 10, 15, 20, 25], "tgphReduction": "floor(tgph/25)" },
+      "fields": [
+        "tps",
+        "respawnTicks",
+        "hitstunBaseTicks",
+        "tgphDomain",
+        "tgphReduction"
+      ],
+      "known": {
+        "tps": 20,
+        "respawnTicks": 60,
+        "hitstunBase": 3,
+        "tgphDomain": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ],
+        "tgphReduction": "floor(tgph/25)"
+      },
       "status": "partial",
       "missing": "Hitstun theo từng đòn, knockback",
       "source": "01 §02, phụ lục C7",
-      "usedBy": ["shared/rules", "server/world"]
+      "usedBy": [
+        "shared/rules",
+        "server/world"
+      ]
     },
     {
       "id": "durability",
-      "fields": ["hitsPerPoint", "weaponSlots", "outerSlots", "deathLoss", "repairCost", "freeUntilFirstWin"],
-      "known": { "hitsPerPoint": 10, "deathLoss": 0, "freeUntilFirstWin": true },
+      "fields": [
+        "hitsPerPoint",
+        "weaponSlots",
+        "outerSlots",
+        "deathLoss",
+        "repairCost",
+        "freeUntilFirstWin"
+      ],
+      "known": {
+        "hitsPerPoint": 10,
+        "deathLoss": 0,
+        "freeUntilFirstWin": true
+      },
       "status": "partial",
       "missing": "Độ bền gốc, giá sửa",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["shared/rules"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "shared/rules"
+      ]
     },
     {
       "id": "animations",
-      "fields": ["name", "drive", "frames", "ticksPerFrame", "phaseFrames", "schemaVersion"],
+      "fields": [
+        "name",
+        "drive",
+        "frames",
+        "ticksPerFrame",
+        "phaseFrames",
+        "schemaVersion"
+      ],
       "known": "Xem fixtures/manifest.v0.1.json",
       "status": "known",
       "source": "02 §02, phụ lục 3.4",
-      "usedBy": ["shared/content", "client/ui"]
+      "usedBy": [
+        "shared/content",
+        "client/ui"
+      ]
     },
     {
       "id": "telegraphs",
-      "fields": ["skillId", "shape", "radiusWu", "halfAngleDeg", "durationTicks", "colorOwner"],
-      "known": { "enemyColor": "đỏ", "selfColor": "#e0f2fe", "contrastMin": 3 },
+      "fields": [
+        "skillId",
+        "shape",
+        "radiusWu",
+        "halfAngleDeg",
+        "durationTicks",
+        "colorOwner"
+      ],
+      "known": {
+        "enemyColor": "đỏ",
+        "selfColor": "#e0f2fe",
+        "contrastMin": 3
+      },
       "status": "partial",
       "missing": "Bảng telegraph từng chiêu Elite/quái",
-      "source": "Closed Alpha 1.0",
-      "usedBy": ["shared/content", "client/ui"]
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "usedBy": [
+        "shared/content",
+        "client/ui"
+      ]
     },
     {
       "id": "vfx",
-      "fields": ["slashArcs", "dashAfterimages", "hitSparkFrames", "frostFrames"],
+      "fields": [
+        "slashArcs",
+        "dashAfterimages",
+        "hitSparkFrames",
+        "frostFrames"
+      ],
       "known": "Xem fixtures/manifest.v0.1.json",
       "status": "known",
       "source": "02 §3.5",
-      "usedBy": ["client/ui"]
+      "usedBy": [
+        "client/ui"
+      ]
     },
     {
       "id": "wireSchemas",
-      "fields": ["protocolVersion", "opcodes", "packets", "snapshotFields", "rpcSchemas"],
+      "fields": [
+        "protocolVersion",
+        "opcodes",
+        "packets",
+        "snapshotFields",
+        "rpcSchemas"
+      ],
       "known": {
         "protocolVersion": "0x0201",
         "supersededVersion": "0x0200",
-        "opcodes": { "RPC_REQUEST": "0x20", "RPC_RESPONSE": "0x21" },
-        "sizes": { "WELCOME": 15, "TELEGRAPH": 22, "COMBAT_EVENT": 19, "ACTION_RESULT": 10, "PONG": 13, "CANCEL": 9, "MOVE_TO": 11, "CAST_SKILL": 10, "DASH": 9, "PING": 9 },
+        "opcodes": {
+          "RPC_REQUEST": "0x20",
+          "RPC_RESPONSE": "0x21"
+        },
+        "sizes": {
+          "WELCOME": 15,
+          "TELEGRAPH": 22,
+          "COMBAT_EVENT": 19,
+          "ACTION_RESULT": 10,
+          "PONG": 13,
+          "CANCEL": 9,
+          "MOVE_TO": 11,
+          "CAST_SKILL": 10,
+          "DASH": 9,
+          "PING": 9
+        },
         "layouts": "Đầy đủ offset/type/size trong fixtures/wire.v0.2.json",
         "snapshotGap": "Đã chốt 0x0201: bit 9 phaseStartTick, bit 10 phaseDurationTicks"
       },
       "status": "verified",
       "missing": "Schema JSON chi tiết từng op RPC",
       "source": "05 §2.4, 01 §04",
-      "usedBy": ["server/rpc", "client/ui"]
+      "usedBy": [
+        "server/rpc",
+        "client/ui"
+      ]
     },
     {
       "id": "errorCodes",
-      "fields": ["code", "retryable", "reloadRequired", "messageKey"],
+      "fields": [
+        "code",
+        "retryable",
+        "reloadRequired",
+        "messageKey"
+      ],
       "known": "Danh sách đề xuất ở fixtures/ledger.v0.1.json",
       "status": "derived",
       "source": "01 §04",
-      "usedBy": ["server/rpc", "client/ui"]
+      "usedBy": [
+        "server/rpc",
+        "client/ui"
+      ]
     },
     {
       "id": "telemetry",
-      "fields": ["event", "requiredFields", "sampling"],
+      "fields": [
+        "event",
+        "requiredFields",
+        "sampling"
+      ],
       "known": {
-        "envelope": ["characterId", "sessionId", "buildId", "configVersion", "serverTick", "revision"],
-        "events": ["stage_start", "stage_complete", "level_up", "skill_learned", "death", "respawn", "dodge_attempt", "dodge_success", "hit_taken", "equip_change", "tooltip_open", "preview_open", "reroll_commit", "salvage", "repair", "arena_enter", "arena_end", "reward_claim", "login", "takeover", "rpc_retry", "rpc_error", "control_ready", "potion_used"]
+        "envelope": [
+          "characterId",
+          "sessionId",
+          "buildId",
+          "configVersion",
+          "serverTick",
+          "revision"
+        ],
+        "events": [
+          "stage_start",
+          "stage_complete",
+          "level_up",
+          "skill_learned",
+          "death",
+          "respawn",
+          "dodge_attempt",
+          "dodge_success",
+          "hit_taken",
+          "equip_change",
+          "tooltip_open",
+          "preview_open",
+          "reroll_commit",
+          "salvage",
+          "repair",
+          "arena_enter",
+          "arena_end",
+          "reward_claim",
+          "login",
+          "takeover",
+          "rpc_retry",
+          "rpc_error",
+          "control_ready",
+          "potion_used"
+        ]
       },
       "status": "known",
       "source": "01 phụ lục §6",
-      "usedBy": ["tools/qa", "client/ui", "server/*"]
+      "usedBy": [
+        "tools/qa",
+        "client/ui",
+        "server/*"
+      ]
     },
     {
       "id": "artBudget",
-      "fields": ["coldLoadWarnMb", "coldLoadFailMb", "dpr", "lights", "artScaleFormula"],
-      "known": { "warn": 2.5, "fail": 4, "dpr": [1, 1.25], "lights": 8, "artScale": "max(2, round(2*DPR))" },
+      "fields": [
+        "coldLoadWarnMb",
+        "coldLoadFailMb",
+        "dpr",
+        "lights",
+        "artScaleFormula"
+      ],
+      "known": {
+        "warn": 2.5,
+        "fail": 4,
+        "dpr": [
+          1,
+          1.25
+        ],
+        "lights": 8,
+        "artScale": "max(2, round(2*DPR))"
+      },
       "status": "known",
       "source": "02 §03, §7",
-      "usedBy": ["client/ui", "tools/qa"]
+      "usedBy": [
+        "client/ui",
+        "tools/qa"
+      ]
     },
     {
       "id": "palette",
-      "fields": ["tierColors", "hex", "lowObs", "blocked", "practiceSword"],
+      "fields": [
+        "tierColors",
+        "hex",
+        "lowObs",
+        "blocked",
+        "practiceSword"
+      ],
       "known": {
         "fixture": "palette.v0.1.json",
         "tiers": 3,
         "tokens": 51,
-        "practiceSword": ["#7a6a58", "#8b95a5"],
+        "practiceSword": [
+          "#7a6a58",
+          "#8b95a5"
+        ],
         "lowObs": "#574a3c",
         "blocked": "#1b2029"
       },
       "status": "known",
       "source": "Art Bible 1.1 §2",
-      "usedBy": ["client/ui", "tools/qa"]
+      "usedBy": [
+        "client/ui",
+        "tools/qa"
+      ]
     },
     {
       "id": "font",
-      "fields": ["family", "version", "licenseFile", "vietnameseCoverage"],
-      "status": "open",
+      "fields": [
+        "family",
+        "version",
+        "licenseFile",
+        "vietnameseCoverage"
+      ],
+      "status": "deferred_w5",
       "source": "Google Fonts",
-      "usedBy": ["client/ui"]
+      "usedBy": [
+        "client/ui"
+      ],
+      "note": "Q-18: chốt trước tuần 5."
     }
   ],
   "knownSummary": {
     "known": 8,
-    "verified": 2,
     "partial": 13,
-    "blocked": 3,
-    "open": 1,
+    "verified": 2,
+    "approved": 2,
+    "deferred_w4": 1,
+    "deferred_w5": 1,
     "derived": 1,
     "total": 28
   }

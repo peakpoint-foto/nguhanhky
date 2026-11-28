@@ -40,6 +40,7 @@
     "combat": "trong 100 tick kể từ sự kiện cuối (gây/nhận sát thương hoặc bị nhắm)",
     "outOfCombatTick": "lastCombatTick + 100",
     "firstRegenTick": "lastCombatTick + 160",
+    "freshSpawnFirstRegenTick": "clockStartTick + 60",
     "nextRegenTick": "firstRegenTick + 20 * k",
     "regenAmount": "max(1, floor(max * 5 / 100))",
     "order": "damage/death trước, regen sau",
@@ -47,10 +48,10 @@
     "arena": "tắt hồi tự nhiên HP và mana ở cả hai chế độ"
   },
   "statAssumptions": {
-    "status": "pending_dev_input",
+    "status": "approved",
     "hpMaxLevel10": 145,
     "manaMaxLevel10": 100,
-    "note": "HP 145 đã xác nhận từ 01 phụ lục §2. Mana 100 là giả định để chạy fixture; cần bảng max mana theo cấp từ Alpha 1.0."
+    "note": "HP 145 và mana 100 ở cấp 10 đã duyệt theo gap spec §1."
   },
   "scenarios": [
     {

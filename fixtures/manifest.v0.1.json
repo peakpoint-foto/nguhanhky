@@ -19,7 +19,8 @@
     "R-ART-08",
     "R-ART-09",
     "R-ART-10",
-    "R-ART-11"
+    "R-ART-11",
+    "R-WIRE-04"
   ],
   "sources": [
     {
@@ -35,8 +36,8 @@
   ],
   "schema": {
     "schemaVersion": "1.2.0",
-    "decision": "D-01",
-    "note": "Ba giá trị xuất hiện: 1.0.0 (Art 1.1), 1.1.0 (Art 1.3 phụ lục), 1.2.0 (Art 1.3 §02). Đề xuất 1.2.0 cho manifest mới; chờ dev chốt.",
+    "decision": "Q-03 = 1.2.0",
+    "note": "Đã chốt 28/11/2026: schemaVersion 1.2.0. Giá trị 1.0.0 (Art 1.1) và 1.1.0 (phụ lục Art 1.3) là lịch sử.",
     "animation": {
       "required": [
         "drive"
@@ -369,15 +370,21 @@
     ]
   },
   "projection": {
-    "screenX": "(wx - wy) * 0.7071",
-    "screenY": "(wx + wy) * 0.3536 - z * 0.6124",
-    "wuPerPxX": 0.7071,
-    "wuPerPxZ": 0.6124,
+    "screenX": "(wx - wy) * 0.75",
+    "screenY": "(wx + wy) * 0.375 - z * 0.9186",
+    "wuPerPxX": 0.75,
+    "wuPerPxZ": 0.9186,
+    "chosenSystem": "1,5× hệ Lõi/Art 1.1 trên cả ba trục",
+    "art13Superseded": {
+      "screenX": "(wx - wy) * 0.7071",
+      "screenY": "(wx + wy) * 0.3536 - z * 0.6124",
+      "note": "Hệ Art 1.3 chỉ dùng để tham chiếu lịch sử; không dùng khi dựng map."
+    },
     "coreProjection": {
       "screenX": "(wx - wy) / 2",
       "screenY": "(wx + wy) / 4",
       "source": "Lõi v1.3 §2.1 và Art 1.1 §1.2",
-      "note": "Hai tài liệu gốc dùng hệ này, tức 64 WU = 64×32 px."
+      "note": "Hệ gốc 64 WU = 64×32 px."
     },
     "worldCellWu": 64,
     "tilePxChosen": [
@@ -389,7 +396,6 @@
       32
     ],
     "scaleFactorVsCore": 1.5,
-    "projectionChosen": "screenX = (wx - wy) * 0.75; screenY = (wx + wy) * 0.375",
     "pivot": {
       "64": {
         "x": 32,
@@ -404,18 +410,18 @@
       "player": {
         "wu": 20,
         "footEllipsePx": [
-          28,
-          14
+          30,
+          15
         ]
       },
       "monster": {
         "wu": 24,
         "footEllipsePx": [
-          34,
-          17
+          36,
+          18
         ]
       },
-      "shape": "hình vuông footprint chiếu thành ellipse; hình dạng va chạm chốt là AABB vuông (D-17)"
+      "shape": "hình vuông footprint chiếu thành ellipse; va chạm là AABB vuông"
     },
     "bodyHeight": {
       "px": [
@@ -423,32 +429,17 @@
         40
       ],
       "wu": [
-        58.8,
-        65.3
+        39.2,
+        43.5
       ]
     },
     "decision": {
       "id": "D-17",
-      "status": "derived",
+      "status": "resolved",
       "chosen": "ô = 64 WU, tile vẽ 96×48 px (1,5×)",
-      "consequence": "Đã chốt Q-02b: chỉ tile 96×48; nhân vật/Elite giữ 64×64/96×96 và sẽ nhỏ hơn trong world so với tỉ lệ WU gốc.",
+      "consequence": "Chỉ tile 96×48; nhân vật/Elite giữ 64×64/96×96. Với hệ 1,5×, thân 36–40 px tương đương 39,2–43,5 WU, nhỏ hơn tỉ lệ gốc 59–65 WU; chấp nhận để giữ ngân sách 4 MB.",
       "sourceConflict": "Lõi v1.3 và Art 1.1 nói 64×32; quyết định dev chọn 96×48 (1,5×)."
     }
-  },
-  "globalArtScale": {
-    "factor": 1.5,
-    "status": "resolved",
-    "decision": "Q-02b = chỉ tile 96×48",
-    "chosen": "tile_only",
-    "characterFramePx": [
-      64,
-      64
-    ],
-    "eliteFramePx": [
-      96,
-      96
-    ],
-    "note": "Nhân vật/Elite giữ frame cũ; thân 36–40 px, nhỏ hơn tile 96×48 trong world. Chấp nhận để giữ ngân sách 4 MB."
   },
   "frameSizes": [
     {
@@ -839,11 +830,12 @@
     "note": "Đã nhập bảng hex; cần chốt 3 màu lưỡi Kiếm tập (#7a6a58, #8b95a5) và màu LOW_OBS/BLOCKED."
   },
   "font": {
-    "status": "open",
+    "status": "deferred_w5",
+    "decision": "Q-18 = hoãn tuần 5",
     "letters": 134,
     "stackedMarks": "không chạm dòng trên",
-    "deadline": "trước tuần 5",
-    "source": "Google Fonts"
+    "source": "Google Fonts",
+    "deadline": "trước tuần 5"
   },
   "validationRejects": [
     {
@@ -876,5 +868,12 @@
       "input": "drive phase nhưng có ticksPerFrame",
       "expected": "reject"
     }
-  ]
+  ],
+  "tileScale": {
+    "factor": 1.5,
+    "status": "resolved",
+    "decision": "Q-02b = chỉ tile 96×48",
+    "artScale": 1.0,
+    "note": "Chỉ tile scale 1,5×; frame nhân vật/Elite giữ cũ."
+  }
 }

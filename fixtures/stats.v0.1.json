@@ -3,72 +3,326 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-STAT-01", "R-STAT-02", "R-AFFIX-01", "R-AFFIX-02"],
+  "ruleIds": [
+    "R-STAT-01",
+    "R-STAT-02",
+    "R-AFFIX-01",
+    "R-AFFIX-02",
+    "R-TICK-12"
+  ],
   "sources": [
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "1.1", "quote": "Áp dụng công thức clamp((Base + ΣFlat) × (1 + ΣPct), Min, Max) với trần cứng Kháng ngũ hành 75% (âm không quá -50%), tốc đánh 0–200%, giảm thời gian hiệu ứng tối đa 80%, và TGPH áp vào công thức max(1, baseHitstun - floor(recoveryRating/25))." },
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "1.2", "quote": "4 Dòng hiện theo ô … 2 Dòng ẩn theo Ngũ Hành món đồ …" }
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "1.1",
+      "quote": "Áp dụng công thức clamp((Base + ΣFlat) × (1 + ΣPct), Min, Max) với trần cứng Kháng ngũ hành 75% (âm không quá -50%), tốc đánh 0–200%, giảm thời gian hiệu ứng tối đa 80%, và TGPH áp vào công thức max(1, baseHitstun - floor(recoveryRating/25))."
+    },
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "1.2",
+      "quote": "4 Dòng hiện theo ô … 2 Dòng ẩn theo Ngũ Hành món đồ …"
+    }
   ],
   "clampFormula": {
     "expression": "clamp((base + sumFlat) * (1 + sumPct), min, max)",
     "integerOnly": false,
     "note": "Khác với damage C8: chỉ số dùng clamp, damage dùng basis point và floor.",
     "cases": [
-      { "id": "STAT-CLAMP-BASE", "input": { "base": 100, "sumFlat": 0, "sumPct": 0, "min": 0, "max": 1000 }, "expected": 100, "status": "verified" },
-      { "id": "STAT-CLAMP-FLAT", "input": { "base": 100, "sumFlat": 25, "sumPct": 0, "min": 0, "max": 1000 }, "expected": 125, "status": "verified" },
-      { "id": "STAT-CLAMP-PCT", "input": { "base": 100, "sumFlat": 0, "sumPct": 0.1, "min": 0, "max": 1000 }, "expected": 110, "status": "verified" },
-      { "id": "STAT-CLAMP-BOTH", "input": { "base": 100, "sumFlat": 20, "sumPct": 0.1, "min": 0, "max": 1000 }, "expected": 132, "status": "verified" },
-      { "id": "STAT-CLAMP-MAX", "input": { "base": 100, "sumFlat": 100, "sumPct": 1, "min": 0, "max": 150 }, "expected": 150, "status": "verified" },
-      { "id": "STAT-CLAMP-MIN", "input": { "base": 10, "sumFlat": -50, "sumPct": 0, "min": 0, "max": 1000 }, "expected": 0, "status": "verified" }
+      {
+        "id": "STAT-CLAMP-BASE",
+        "input": {
+          "base": 100,
+          "sumFlat": 0,
+          "sumPct": 0,
+          "min": 0,
+          "max": 1000
+        },
+        "expected": 100,
+        "status": "verified"
+      },
+      {
+        "id": "STAT-CLAMP-FLAT",
+        "input": {
+          "base": 100,
+          "sumFlat": 25,
+          "sumPct": 0,
+          "min": 0,
+          "max": 1000
+        },
+        "expected": 125,
+        "status": "verified"
+      },
+      {
+        "id": "STAT-CLAMP-PCT",
+        "input": {
+          "base": 100,
+          "sumFlat": 0,
+          "sumPct": 0.1,
+          "min": 0,
+          "max": 1000
+        },
+        "expected": 110,
+        "status": "verified"
+      },
+      {
+        "id": "STAT-CLAMP-BOTH",
+        "input": {
+          "base": 100,
+          "sumFlat": 20,
+          "sumPct": 0.1,
+          "min": 0,
+          "max": 1000
+        },
+        "expected": 132,
+        "status": "verified"
+      },
+      {
+        "id": "STAT-CLAMP-MAX",
+        "input": {
+          "base": 100,
+          "sumFlat": 100,
+          "sumPct": 1,
+          "min": 0,
+          "max": 150
+        },
+        "expected": 150,
+        "status": "verified"
+      },
+      {
+        "id": "STAT-CLAMP-MIN",
+        "input": {
+          "base": 10,
+          "sumFlat": -50,
+          "sumPct": 0,
+          "min": 0,
+          "max": 1000
+        },
+        "expected": 0,
+        "status": "verified"
+      }
     ]
   },
   "caps": [
-    { "id": "CAP-RESIST", "stat": "kháng ngũ hành", "minPct": -50, "maxPct": 75, "status": "verified" },
-    { "id": "CAP-ATKSPEED", "stat": "tốc đánh", "minPct": 0, "maxPct": 200, "status": "verified" },
-    { "id": "CAP-EFFECT-DURATION", "stat": "giảm thời gian hiệu ứng", "maxPct": 80, "status": "verified" },
-    { "id": "CAP-TGPH", "stat": "TGPH", "formula": "max(1, baseHitstun - floor(recoveryRating / 25))", "status": "verified" }
+    {
+      "id": "CAP-RESIST",
+      "stat": "kháng ngũ hành",
+      "minPct": -50,
+      "maxPct": 75,
+      "status": "verified"
+    },
+    {
+      "id": "CAP-ATKSPEED",
+      "stat": "tốc đánh",
+      "minPct": 0,
+      "maxPct": 200,
+      "status": "verified"
+    },
+    {
+      "id": "CAP-EFFECT-DURATION",
+      "stat": "giảm thời gian hiệu ứng",
+      "maxPct": 80,
+      "status": "verified"
+    },
+    {
+      "id": "CAP-TGPH",
+      "stat": "TGPH",
+      "formula": "max(1, baseHitstun - floor(recoveryRating / 25))",
+      "status": "verified"
+    }
   ],
   "stamina": {
     "storage": "thang ×10",
     "max": 1000,
     "regenPerTick": 15,
-    "chillRegenPattern": [7, 8],
+    "chillRegenPattern": [
+      7,
+      8
+    ],
     "capAfterEachTick": true,
     "cases": [
-      { "id": "STAM-REGEN", "input": { "current": 500 }, "expected": 515, "status": "verified" },
-      { "id": "STAM-CAP", "input": { "current": 995 }, "expected": 1000, "status": "verified" },
-      { "id": "STAM-CHILL-FIRST", "input": { "current": 500, "chilled": true, "remainder": 0 }, "expected": 507, "status": "verified" },
-      { "id": "STAM-CHILL-SECOND", "input": { "current": 507, "chilled": true, "remainder": 1 }, "expected": 515, "status": "verified" },
-      { "id": "STAM-CHILL-CAP", "input": { "current": 998, "chilled": true }, "expected": 1000, "status": "verified" }
+      {
+        "id": "STAM-REGEN",
+        "input": {
+          "current": 500
+        },
+        "expected": 515,
+        "status": "verified"
+      },
+      {
+        "id": "STAM-CAP",
+        "input": {
+          "current": 995
+        },
+        "expected": 1000,
+        "status": "verified"
+      },
+      {
+        "id": "STAM-CHILL-FIRST",
+        "input": {
+          "current": 500,
+          "chilled": true,
+          "remainder": 0
+        },
+        "expected": 507,
+        "status": "verified"
+      },
+      {
+        "id": "STAM-CHILL-SECOND",
+        "input": {
+          "current": 507,
+          "chilled": true,
+          "remainder": 1
+        },
+        "expected": 515,
+        "status": "verified"
+      },
+      {
+        "id": "STAM-CHILL-CAP",
+        "input": {
+          "current": 998,
+          "chilled": true
+        },
+        "expected": 1000,
+        "status": "verified"
+      }
     ]
   },
   "visibleAffixTypes": {
-    "weapon": ["sát thương vật lý/nội công", "tốc đánh %", "chính xác", "sinh/nội lực"],
-    "armorHelmHeartMirror": ["sinh lực", "phòng thủ", "TGPH", "né tránh", "hồi sinh lực"],
-    "boots": ["tốc chạy %", "né tránh", "sinh lực", "thể lực", "TGPH"],
-    "bracerBelt": ["sinh lực", "nội lực", "phòng thủ", "chính xác", "TGPH"],
-    "amuletRingPendant": ["sinh/nội lực", "hồi nội lực", "chính xác", "may mắn", "kháng tất cả trên dây chuyền"],
+    "weapon": [
+      "sát thương vật lý/nội công",
+      "tốc đánh %",
+      "chính xác",
+      "sinh/nội lực"
+    ],
+    "armorHelmHeartMirror": [
+      "sinh lực",
+      "phòng thủ",
+      "TGPH",
+      "né tránh",
+      "hồi sinh lực"
+    ],
+    "boots": [
+      "tốc chạy %",
+      "né tránh",
+      "sinh lực",
+      "thể lực",
+      "TGPH"
+    ],
+    "bracerBelt": [
+      "sinh lực",
+      "nội lực",
+      "phòng thủ",
+      "chính xác",
+      "TGPH"
+    ],
+    "amuletRingPendant": [
+      "sinh/nội lực",
+      "hồi nội lực",
+      "chính xác",
+      "may mắn",
+      "kháng tất cả trên dây chuyền"
+    ],
     "noDuplicateTypeOnItem": true,
     "status": "verified"
   },
   "hiddenAffixTypes": {
-    "Kim": { "defenseAccessory": ["kháng độc %", "giảm trúng độc %", "phản đòn cận chiến"], "weapon": ["sát thương vật lý %", "hút sinh lực %", "phá giáp"] },
-    "Mộc": { "defenseAccessory": ["kháng lôi %", "giảm choáng %", "sinh lực tối đa"], "weapon": ["độc sát theo tick", "hút nội lực %", "bỏ qua né tránh"] },
-    "Thủy": { "defenseAccessory": ["kháng hỏa %", "giảm thời gian làm chậm %", "nội lực tối đa"], "weapon": ["băng sát", "hút sinh/nội lực %"] },
-    "Hỏa": { "defenseAccessory": ["kháng băng %", "giảm thời gian làm chậm %", "hồi thể lực"], "weapon": ["hỏa sát", "sát thương chí mạng %", "hút nội lực %"] },
-    "Thổ": { "defenseAccessory": ["kháng vật lý %", "CHSTTNL %", "giảm choáng %"], "weapon": ["lôi sát", "CHSTTNL %", "sát thương nội công %"] },
+    "Kim": {
+      "defenseAccessory": [
+        "kháng độc %",
+        "giảm trúng độc %",
+        "phản đòn cận chiến"
+      ],
+      "weapon": [
+        "sát thương vật lý %",
+        "hút sinh lực %",
+        "phá giáp"
+      ]
+    },
+    "Mộc": {
+      "defenseAccessory": [
+        "kháng lôi %",
+        "giảm choáng %",
+        "sinh lực tối đa"
+      ],
+      "weapon": [
+        "độc sát theo tick",
+        "hút nội lực %",
+        "bỏ qua né tránh"
+      ]
+    },
+    "Thủy": {
+      "defenseAccessory": [
+        "kháng hỏa %",
+        "giảm thời gian làm chậm %",
+        "nội lực tối đa"
+      ],
+      "weapon": [
+        "băng sát",
+        "hút sinh/nội lực %"
+      ]
+    },
+    "Hỏa": {
+      "defenseAccessory": [
+        "kháng băng %",
+        "giảm thời gian làm chậm %",
+        "hồi thể lực"
+      ],
+      "weapon": [
+        "hỏa sát",
+        "sát thương chí mạng %",
+        "hút nội lực %"
+      ]
+    },
+    "Thổ": {
+      "defenseAccessory": [
+        "kháng vật lý %",
+        "CHSTTNL %",
+        "giảm choáng %"
+      ],
+      "weapon": [
+        "lôi sát",
+        "CHSTTNL %",
+        "sát thương nội công %"
+      ]
+    },
     "status": "partial",
     "missing": "Trị số và trọng số từng dòng"
   },
   "tiers": [
-    { "tier": 1, "level": 10, "salvageTp": 1 },
-    { "tier": 2, "level": 30, "salvageTp": 3 },
-    { "tier": 3, "level": 50, "salvageTp": 8 },
-    { "tier": 4, "level": 70, "salvageTp": 20 },
-    { "tier": 5, "level": 90, "salvageTp": 50 }
+    {
+      "tier": 1,
+      "level": 10,
+      "salvageTp": 1
+    },
+    {
+      "tier": 2,
+      "level": 30,
+      "salvageTp": 3
+    },
+    {
+      "tier": 3,
+      "level": 50,
+      "salvageTp": 8
+    },
+    {
+      "tier": 4,
+      "level": 70,
+      "salvageTp": 20
+    },
+    {
+      "tier": 5,
+      "level": 90,
+      "salvageTp": 50
+    }
   ],
   "missing": {
-    "status": "blocked",
-    "fields": ["Giá trị Base/Flat/Pct theo cấp", "Trị số từng dòng hiện/ẩn", "Trọng số roll", "Giá trị theo Bậc"],
-    "source": "Closed Alpha 1.0"
+    "status": "approved",
+    "fields": [
+      "Giá trị Base/Flat/Pct theo cấp",
+      "Trị số từng dòng hiện/ẩn",
+      "Trọng số roll",
+      "Giá trị theo Bậc"
+    ],
+    "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+    "note": "Giá trị dùng placeholder đã duyệt; T-ECON sẽ chỉnh."
   }
 }

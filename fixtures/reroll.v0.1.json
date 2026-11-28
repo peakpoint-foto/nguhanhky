@@ -3,63 +3,144 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-REROLL-01", "R-REROLL-02", "R-REROLL-03", "R-REROLL-04", "R-REROLL-05", "R-REROLL-06", "R-REROLL-07"],
+  "ruleIds": [
+    "R-REROLL-01",
+    "R-REROLL-02",
+    "R-REROLL-03",
+    "R-REROLL-04",
+    "R-REROLL-05",
+    "R-REROLL-06",
+    "R-REROLL-07"
+  ],
   "sources": [
-    { "doc": "01-Closed-Alpha-1.2", "section": "04", "quote": "Preview tẩy cam kết ô, tập kết quả hợp lệ và phí ở revision đã xem; server chỉ roll khi apply, trong giao dịch." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục 2", "quote": "Giá tẩy lượt 1: min(1,15) TP + 20 tiền." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục C15", "quote": "Preview nói thẳng 'Loại mới sẽ là: Max Mana, trị số 3–8' thay vì 'ngẫu nhiên'." }
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "04",
+      "quote": "Preview tẩy cam kết ô, tập kết quả hợp lệ và phí ở revision đã xem; server chỉ roll khi apply, trong giao dịch."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục 2",
+      "quote": "Giá tẩy lượt 1: min(1,15) TP + 20 tiền."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục C15",
+      "quote": "Preview nói thẳng 'Loại mới sẽ là: Max Mana, trị số 3–8' thay vì 'ngẫu nhiên'."
+    }
   ],
   "prices": [
     {
       "rerollCount": 1,
       "tp": 1,
       "coin": 20,
-      "status": "derived",
-      "note": "Đọc 'min(1,15)' là 1 TP + 20 tiền. Đủ bằng thưởng thắng đầu 1 TP + 50 tiền.",
-      "decision": "D-04"
+      "status": "verified",
+      "note": "Lượt 1 = 1 TP + 20 tiền; Q-22.",
+      "decision": "Q-22"
     },
     {
       "rerollCount": 15,
-      "tp": null,
-      "coin": null,
-      "status": "blocked",
-      "source": "Closed Alpha 1.0 §4.1–4.2"
+      "tp": 8,
+      "coin": 160,
+      "status": "verified",
+      "source": "05-alpha-1.0-gap-spec.md §4, đã duyệt 28/11"
     },
     {
       "rerollCount": 16,
-      "tp": null,
-      "coin": null,
-      "status": "blocked",
-      "source": "Closed Alpha 1.0 §4.1–4.2"
+      "tp": 8,
+      "coin": 160,
+      "status": "verified",
+      "source": "05-alpha-1.0-gap-spec.md §4, đã duyệt 28/11"
     }
   ],
   "previewContract": {
-    "commits": ["itemId", "affixIndex", "revision", "configVersion"],
-    "returns": ["validAffixTypes", "valueRangePerType", "price", "currencyOptions"],
-    "mustNot": ["roll giá trị", "trừ phí", "đổi item"],
+    "commits": [
+      "itemId",
+      "affixIndex",
+      "revision",
+      "configVersion"
+    ],
+    "returns": [
+      "validAffixTypes",
+      "valueRangePerType",
+      "price",
+      "currencyOptions"
+    ],
+    "mustNot": [
+      "roll giá trị",
+      "trừ phí",
+      "đổi item"
+    ],
     "applyRule": "Chỉ roll trong transaction apply; kết quả xác định phải khớp preview khi revision chưa đổi."
   },
   "cases": [
     {
       "id": "REROLL-RESERVED-SLOT",
-      "ruleIds": ["R-REROLL-03"],
-      "input": { "affixIndex": 0, "secondAffixIndex": 1, "reservedAffixIndex": 0 },
-      "expected": { "firstAllowed": true, "secondAllowed": false, "error": "SLOT_RESERVED" },
+      "ruleIds": [
+        "R-REROLL-03"
+      ],
+      "input": {
+        "affixIndex": 0,
+        "secondAffixIndex": 1,
+        "reservedAffixIndex": 0
+      },
+      "expected": {
+        "firstAllowed": true,
+        "secondAllowed": false,
+        "error": "SLOT_RESERVED"
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-EXCLUDE-CURRENT-TYPE",
-      "ruleIds": ["R-REROLL-04"],
-      "input": { "currentType": "MaxHp", "pool": ["MaxHp", "MaxMana", "Atk", "Def", "Speed"] },
-      "expected": { "validTypes": ["MaxMana", "Atk", "Def", "Speed"] },
+      "ruleIds": [
+        "R-REROLL-04"
+      ],
+      "input": {
+        "currentType": "MaxHp",
+        "pool": [
+          "MaxHp",
+          "MaxMana",
+          "Atk",
+          "Def",
+          "Speed"
+        ]
+      },
+      "expected": {
+        "validTypes": [
+          "MaxMana",
+          "Atk",
+          "Def",
+          "Speed"
+        ]
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-SINGLE-CANDIDATE",
-      "ruleIds": ["R-REROLL-04"],
-      "input": { "slot": "armor", "usedTypes": ["MaxHp", "Atk", "Def", "Speed"], "pool": ["MaxHp", "MaxMana", "Atk", "Def", "Speed"] },
+      "ruleIds": [
+        "R-REROLL-04"
+      ],
+      "input": {
+        "slot": "armor",
+        "usedTypes": [
+          "MaxHp",
+          "Atk",
+          "Def",
+          "Speed"
+        ],
+        "pool": [
+          "MaxHp",
+          "MaxMana",
+          "Atk",
+          "Def",
+          "Speed"
+        ]
+      },
       "expected": {
-        "validTypes": ["MaxMana"],
+        "validTypes": [
+          "MaxMana"
+        ],
         "previewText": "Loại mới sẽ là: Max Mana, trị số 3–8",
         "charged": true
       },
@@ -67,69 +148,159 @@
     },
     {
       "id": "REROLL-POOL-EXHAUSTED",
-      "ruleIds": ["R-REROLL-05"],
-      "input": { "validTypes": [] },
-      "expected": { "error": "POOL_EXHAUSTED", "feeCharged": false, "revisionChanged": false },
+      "ruleIds": [
+        "R-REROLL-05"
+      ],
+      "input": {
+        "validTypes": []
+      },
+      "expected": {
+        "error": "POOL_EXHAUSTED",
+        "feeCharged": false,
+        "revisionChanged": false
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-INSUFFICIENT-TP",
-      "ruleIds": ["R-REROLL-07"],
-      "input": { "price": { "tp": 1, "coin": 20 }, "balances": { "tpLocked": 0, "tpOpen": 0, "coinLocked": 100, "coinOpen": 0 } },
-      "expected": { "error": "NOT_ENOUGH_FUNDS", "feeCharged": false },
+      "ruleIds": [
+        "R-REROLL-07"
+      ],
+      "input": {
+        "price": {
+          "tp": 1,
+          "coin": 20
+        },
+        "balances": {
+          "tpLocked": 0,
+          "tpOpen": 0,
+          "coinLocked": 100,
+          "coinOpen": 0
+        }
+      },
+      "expected": {
+        "error": "NOT_ENOUGH_FUNDS",
+        "feeCharged": false
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-INSUFFICIENT-COIN",
-      "ruleIds": ["R-REROLL-07"],
-      "input": { "price": { "tp": 1, "coin": 20 }, "feeSource": "coin_locked", "balances": { "tpLocked": 1, "tpOpen": 0, "coinLocked": 19, "coinOpen": 100 } },
-      "expected": { "error": "NOT_ENOUGH_FUNDS", "feeCharged": false, "note": "Nguồn phí đã chọn là coin_locked; không tự chuyển sang coin_open." },
+      "ruleIds": [
+        "R-REROLL-07"
+      ],
+      "input": {
+        "price": {
+          "tp": 1,
+          "coin": 20
+        },
+        "feeSource": "coin_locked",
+        "balances": {
+          "tpLocked": 1,
+          "tpOpen": 0,
+          "coinLocked": 19,
+          "coinOpen": 100
+        }
+      },
+      "expected": {
+        "error": "NOT_ENOUGH_FUNDS",
+        "feeCharged": false,
+        "note": "Nguồn phí đã chọn là coin_locked; không tự chuyển sang coin_open."
+      },
       "status": "derived"
     },
     {
       "id": "REROLL-FEE-SOURCE-HIDDEN",
-      "ruleIds": ["R-REROLL-07"],
-      "input": { "nonzeroBalanceKinds": ["tpLocked"] },
-      "expected": { "showFeeSourcePicker": false },
+      "ruleIds": [
+        "R-REROLL-07"
+      ],
+      "input": {
+        "nonzeroBalanceKinds": [
+          "tpLocked"
+        ]
+      },
+      "expected": {
+        "showFeeSourcePicker": false
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-FEE-SOURCE-SHOWN",
-      "ruleIds": ["R-REROLL-07"],
-      "input": { "nonzeroBalanceKinds": ["tpLocked", "tpOpen"] },
-      "expected": { "showFeeSourcePicker": true },
+      "ruleIds": [
+        "R-REROLL-07"
+      ],
+      "input": {
+        "nonzeroBalanceKinds": [
+          "tpLocked",
+          "tpOpen"
+        ]
+      },
+      "expected": {
+        "showFeeSourcePicker": true
+      },
       "status": "derived"
     },
     {
       "id": "REROLL-REVISION-STALE",
-      "ruleIds": ["R-REROLL-02", "R-RPC-03"],
-      "input": { "previewRevision": 7, "currentRevision": 8 },
-      "expected": { "error": "REVISION_MISMATCH", "feeCharged": false, "reloadRequired": true },
+      "ruleIds": [
+        "R-REROLL-02",
+        "R-RPC-03"
+      ],
+      "input": {
+        "previewRevision": 7,
+        "currentRevision": 8
+      },
+      "expected": {
+        "error": "REVISION_MISMATCH",
+        "feeCharged": false,
+        "reloadRequired": true
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-APPLY-MATCHES-PREVIEW",
-      "ruleIds": ["R-REROLL-02"],
-      "input": { "preview": { "type": "MaxMana", "range": [3, 8] }, "revision": 7 },
-      "expected": { "appliedType": "MaxMana", "appliedValueInRange": true },
+      "ruleIds": [
+        "R-REROLL-02"
+      ],
+      "input": {
+        "preview": {
+          "type": "MaxMana",
+          "range": [
+            3,
+            8
+          ]
+        },
+        "revision": 7
+      },
+      "expected": {
+        "appliedType": "MaxMana",
+        "appliedValueInRange": true
+      },
       "status": "verified"
     },
     {
       "id": "REROLL-COUNT-INCREMENT",
-      "ruleIds": ["R-REROLL-06"],
-      "input": { "rerollCountBefore": 1, "applySuccess": true },
-      "expected": { "rerollCountAfter": 2 },
+      "ruleIds": [
+        "R-REROLL-06"
+      ],
+      "input": {
+        "rerollCountBefore": 1,
+        "applySuccess": true
+      },
+      "expected": {
+        "rerollCountAfter": 2
+      },
       "status": "derived"
     }
   ],
   "missing": {
-    "status": "blocked",
+    "status": "approved",
     "fields": [
       "Bảng giá đầy đủ theo reroll_count (ít nhất lượt 1, 15, 16)",
       "Pool dòng theo ô và Bậc",
       "Trọng số từng loại và khoảng trị số",
       "Quy tắc nguồn phí khi cả hai loại số dư cùng khác 0"
     ],
-    "source": "Closed Alpha 1.0 §4.1–4.2"
+    "source": "05-alpha-1.0-gap-spec.md §3–4, đã duyệt 28/11"
   }
 }

@@ -3,10 +3,25 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-ECON-01", "R-ECON-02", "R-ECON-03", "R-ECON-04", "R-ECON-05", "R-EXP-07"],
+  "ruleIds": [
+    "R-ECON-01",
+    "R-ECON-02",
+    "R-ECON-03",
+    "R-ECON-04",
+    "R-ECON-05",
+    "R-EXP-07"
+  ],
   "sources": [
-    { "doc": "01-Closed-Alpha-1.2", "section": "03", "quote": "T-ECON chạy 1.000 nhân vật × 20 lượt với seed lưu lại; báo phân vị 10/50/90 của số dư, lượt tẩy khả dụng và thời gian tính bằng số lượt tới TGPH ≥25, kể cả số chưa đạt sau 20 lượt." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "03", "quote": "Kiểm cứng mọi số dư không âm, bảo hiểm tối đa 3 lượt đủ điều kiện/món và đủ phí theo tuyến hướng dẫn." }
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "03",
+      "quote": "T-ECON chạy 1.000 nhân vật × 20 lượt với seed lưu lại; báo phân vị 10/50/90 của số dư, lượt tẩy khả dụng và thời gian tính bằng số lượt tới TGPH ≥25, kể cả số chưa đạt sau 20 lượt."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "03",
+      "quote": "Kiểm cứng mọi số dư không âm, bảo hiểm tối đa 3 lượt đủ điều kiện/món và đủ phí theo tuyến hướng dẫn."
+    }
   ],
   "simulation": {
     "characters": 1000,
@@ -14,28 +29,106 @@
     "seed": "TBD-D-18",
     "configVersion": "content-0.1.0",
     "status": "blocked",
-    "blockedBy": ["drop table", "reroll price table", "salvage values", "affix pool", "arena reward table"],
+    "blockedBy": [
+      "drop table",
+      "reroll price table",
+      "salvage values",
+      "affix pool",
+      "arena reward table"
+    ],
     "metrics": [
-      { "id": "balance_p10", "description": "phân vị 10 số dư cuối", "status": "blocked" },
-      { "id": "balance_p50", "description": "trung vị số dư cuối", "status": "blocked" },
-      { "id": "balance_p90", "description": "phân vị 90 số dư cuối", "status": "blocked" },
-      { "id": "affordableRerolls_p10", "description": "số lượt tẩy đủ tiền", "status": "blocked" },
-      { "id": "affordableRerolls_p50", "description": "số lượt tẩy đủ tiền", "status": "blocked" },
-      { "id": "affordableRerolls_p90", "description": "số lượt tẩy đủ tiền", "status": "blocked" },
-      { "id": "runsToTgph25_p10", "description": "số lượt tới TGPH >= 25", "status": "blocked" },
-      { "id": "runsToTgph25_p50", "description": "số lượt tới TGPH >= 25", "status": "blocked" },
-      { "id": "runsToTgph25_p90", "description": "số lượt tới TGPH >= 25", "status": "blocked" },
-      { "id": "unreachedAfter20", "description": "số nhân vật chưa đạt TGPH >= 25 sau 20 lượt", "status": "blocked" }
+      {
+        "id": "balance_p10",
+        "description": "phân vị 10 số dư cuối",
+        "status": "blocked"
+      },
+      {
+        "id": "balance_p50",
+        "description": "trung vị số dư cuối",
+        "status": "blocked"
+      },
+      {
+        "id": "balance_p90",
+        "description": "phân vị 90 số dư cuối",
+        "status": "blocked"
+      },
+      {
+        "id": "affordableRerolls_p10",
+        "description": "số lượt tẩy đủ tiền",
+        "status": "blocked"
+      },
+      {
+        "id": "affordableRerolls_p50",
+        "description": "số lượt tẩy đủ tiền",
+        "status": "blocked"
+      },
+      {
+        "id": "affordableRerolls_p90",
+        "description": "số lượt tẩy đủ tiền",
+        "status": "blocked"
+      },
+      {
+        "id": "runsToTgph25_p10",
+        "description": "số lượt tới TGPH >= 25",
+        "status": "blocked"
+      },
+      {
+        "id": "runsToTgph25_p50",
+        "description": "số lượt tới TGPH >= 25",
+        "status": "blocked"
+      },
+      {
+        "id": "runsToTgph25_p90",
+        "description": "số lượt tới TGPH >= 25",
+        "status": "blocked"
+      },
+      {
+        "id": "unreachedAfter20",
+        "description": "số nhân vật chưa đạt TGPH >= 25 sau 20 lượt",
+        "status": "blocked"
+      }
     ]
   },
   "hardChecks": [
-    { "id": "ECON-NO-NEGATIVE", "ruleIds": ["R-ECON-02"], "assertion": "mọi số dư >= 0 ở mọi bước", "status": "verified" },
-    { "id": "ECON-INSURANCE-CAP", "ruleIds": ["R-ECON-02", "R-ECON-04"], "assertion": "bảo hiểm tối đa 3 lần thử đủ điều kiện mỗi món", "status": "verified" },
-    { "id": "ECON-GUIDE-AFFORDABLE", "ruleIds": ["R-ECON-02", "R-ECON-03"], "assertion": "tuyến hướng dẫn đủ phí tẩy lượt đầu", "status": "verified" },
-    { "id": "ECON-FIRST-WIN-FEE", "ruleIds": ["R-ECON-03"], "assertion": "1 TP + 50 tiền >= 1 TP + 20 tiền", "status": "verified" }
+    {
+      "id": "ECON-NO-NEGATIVE",
+      "ruleIds": [
+        "R-ECON-02"
+      ],
+      "assertion": "mọi số dư >= 0 ở mọi bước",
+      "status": "verified"
+    },
+    {
+      "id": "ECON-INSURANCE-CAP",
+      "ruleIds": [
+        "R-ECON-02",
+        "R-ECON-04"
+      ],
+      "assertion": "bảo hiểm tối đa 3 lần thử đủ điều kiện mỗi món",
+      "status": "verified"
+    },
+    {
+      "id": "ECON-GUIDE-AFFORDABLE",
+      "ruleIds": [
+        "R-ECON-02",
+        "R-ECON-03"
+      ],
+      "assertion": "tuyến hướng dẫn đủ phí tẩy lượt đầu",
+      "status": "verified"
+    },
+    {
+      "id": "ECON-FIRST-WIN-FEE",
+      "ruleIds": [
+        "R-ECON-03"
+      ],
+      "assertion": "1 TP + 50 tiền >= 1 TP + 20 tiền",
+      "status": "verified"
+    }
   ],
   "lootModel": {
-    "ruleIds": ["R-ECON-04"],
+    "ruleIds": [
+      "R-ECON-04"
+    ],
     "pDropPerAttempt": 0.5,
     "guaranteeAfterMisses": 2,
     "maxAttemptsPerItem": 3,
@@ -46,20 +139,63 @@
     "naming": "Dùng 'lần thử' (attempt), không dùng 'lượt' để tránh lẫn với lượt cửa ải. D-05."
   },
   "pity": {
-    "ruleIds": ["R-ARENA-07", "R-ARENA-08"],
+    "ruleIds": [
+      "R-ARENA-07",
+      "R-ARENA-08"
+    ],
     "missesBeforeGuarantee": 2,
     "cases": [
-      { "id": "PITY-SEQ-A", "attemptResults": ["miss", "miss", "guaranteed"], "expectedDrop": true, "status": "verified" },
-      { "id": "PITY-SEQ-B", "attemptResults": ["hit"], "expectedDrop": true, "status": "verified" },
-      { "id": "PITY-SEQ-C", "attemptResults": ["miss", "hit"], "expectedDrop": true, "status": "verified" }
+      {
+        "id": "PITY-SEQ-A",
+        "attemptResults": [
+          "miss",
+          "miss",
+          "guaranteed"
+        ],
+        "expectedDrop": true,
+        "status": "verified"
+      },
+      {
+        "id": "PITY-SEQ-B",
+        "attemptResults": [
+          "hit"
+        ],
+        "expectedDrop": true,
+        "status": "verified"
+      },
+      {
+        "id": "PITY-SEQ-C",
+        "attemptResults": [
+          "miss",
+          "hit"
+        ],
+        "expectedDrop": true,
+        "status": "verified"
+      }
     ],
-    "granularity": { "status": "blocked", "decision": "D-06" }
+    "granularity": {
+      "status": "blocked",
+      "decision": "D-06"
+    }
   },
   "firstReroll": {
-    "ruleIds": ["R-ECON-03"],
-    "price": { "tp": 1, "coin": 20 },
-    "firstWinReward": { "tp": 1, "coin": 50 },
-    "surplusAfterReroll": { "tp": 0, "coin": 30 },
+    "ruleIds": [
+      "R-ECON-03"
+    ],
+    "price": {
+      "tp": 1,
+      "coin": 20
+    },
+    "firstWinReward": {
+      "tp": 1,
+      "coin": 50,
+      "tpSource": "salvage_guaranteed_item",
+      "guaranteedItem": true
+    },
+    "surplusAfterReroll": {
+      "tp": 0,
+      "coin": 30
+    },
     "status": "derived"
   },
   "missing": {
@@ -72,6 +208,6 @@
       "Bảng giá tẩy đầy đủ",
       "Bảng thưởng cửa ải"
     ],
-    "source": "Closed Alpha 1.0"
+    "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11"
   }
 }

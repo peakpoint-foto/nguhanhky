@@ -7,7 +7,7 @@
 Đã nhập thêm ba tài liệu gốc: **Thiết Kế Lõi v1.3**, **Thiết Kế Lõi v1.1** (lịch sử) và **Art Bible 1.1**. Ba tài liệu này giải quyết phần lớn hạng mục kế thừa của 03 §03:
 
 - **Đã có**: layout từng trường wire, 7 cổng G0 và ngưỡng, bảng 5 cặp liên kết, điều kiện Dòng ẩn 2, palette hex, 6 kiểm asset đầu, công thức combat 20 TPS, caps chỉ số, 5 Bậc và giá phân giải.
-- **Còn thiếu**: **Closed Alpha 1.0** — bảng EXP theo cấp, max mana, pool trị số/trọng số, bảng giá tẩy đầy đủ, drop table, preset cửa ải, quy tắc Bài B.
+- **Alpha 1.0 không có**: đã lập đặc tả thay thế cho bảng EXP, max mana, pool trị số/trọng số, giá tẩy, drop table, preset cửa ải, Bài B; đang chờ duyệt.
 - **Đã chốt**: tile 96×48 px (1,5×), protocol 0x0201, trừ bền khi chết theo Alpha 1.2.
 - **Còn mở**: phiên bản manifest (1.0.0 / 1.1.0 / 1.2.0). Q-02b đã chốt: chỉ tile.
 
@@ -36,11 +36,11 @@ Thứ tự quyền lực:
 | ---: | --- | --- | --- | --- | --- |
 | 1 | Layout từng trường wire | Lõi 1.3 | **Đã có** | §2.4, bảng opcode + entity bits | `fixtures/wire.v0.2.json` |
 | 2 | Bảy cổng G0 + ngưỡng | Lõi 1.3 | **Đã có** | §3 | `fixtures/gates.v0.1.json` |
-| 3 | Quy tắc Bài B | Alpha 1.0 | **Thiếu** | Chỉ có kết luận 13/10 | `attack-timing` để blocked |
-| 4 | Bảng EXP/pool | Alpha 1.0 | **Thiếu một phần** | Có mốc EXP, 5 Bậc, loại dòng; thiếu bảng cấp, trị số, trọng số, giá tẩy | `progress`, `reroll`, `economy` |
+| 3 | Quy tắc Bài B | Gap spec §7 | **Chờ duyệt** | Khung đo đề xuất | `attack-timing` |
+| 4 | Bảng EXP/pool | Gap spec §1–5 | **Chờ duyệt** | Đã có đề xuất cụ thể | `progress`, `reroll`, `economy` |
 | 5 | Palette | Art 1.1 | **Đã có** | §2.2 | `fixtures/palette.v0.1.json` |
 | 6 | Sáu kiểm asset đầu | Art 1.1 | **Đã có** | §6.2 | `manifest.assetCi` đủ 14 |
-| 7 | Closed Alpha 1.0 | Alpha 1.0 | **Thiếu** | — | Chặn W05, W07–W09 |
+| 7 | Đặc tả thay thế Alpha 1.0 | Gap spec | **Chờ duyệt** | `05-alpha-1.0-gap-spec.md` | W05, W07–W09 |
 | 8 | Lõi v1.3 | Lõi 1.3 | **Đã có** | Toàn bộ | Nguồn chuẩn |
 | 9 | Art 1.1 | Art 1.1 | **Đã có** | Toàn bộ | Chỉ nhập phần còn hiệu lực |
 
@@ -72,7 +72,7 @@ Thứ tự quyền lực:
 
 | Mảng | Thiếu | Gói bị chặn |
 | --- | --- | --- |
-| Alpha 1.0 | **Không có tài liệu**; cần đặc tả thay thế cho EXP, mana, trị số dòng, giá tẩy, drop, preset, Bài B | W05, W07–W09, W11 |
+| Alpha 1.0 | **Không có tài liệu**; gap spec đã soạn, chờ duyệt | W05, W07–W09, W11 |
 | Bài B | Timeline từng cơ hội phản công, điều kiện đòn hợp lệ | W04 |
 | Tẩy | Bảng giá đầy đủ theo `reroll_count`; biết tăng lũy tiến và chạm trần lần 15 | W05, W09 |
 | Trang bị | Trị số/trọng số dòng hiện và ẩn; độ bền gốc; giá sửa | W05, W09 |
@@ -81,7 +81,7 @@ Thứ tự quyền lực:
 | RPC | Schema JSON từng op; mã lỗi | W05 |
 | Đối soát | Bảng `ledger_entries` hay mở rộng `operations` | W05 |
 | Tất định | Thuật toán RNG, seed, stream | W01 exit |
-| Hạ tầng | Máy benchmark, GPU, trình duyệt, DPR, CI, Postgres | W01 gate |
+| Hạ tầng | **Đã chốt**: GitHub Actions, Postgres 16, macOS/Chrome; còn ghi CPU/GPU/DPR vào log | W01 gate |
 | Art | Font cụ thể; ba màu kiếm tập đã có nhưng cần xác nhận; tỉ lệ tile/projection | W01/W05 |
 
 ## 5. Xung đột và mơ hồ
@@ -121,7 +121,7 @@ Thứ tự quyền lực:
 
 ### A-10 · Bình và tài sản khi vào/ra cửa ải
 - **Vị trí:** Alpha 1.2 §02.
-- **Đề xuất:** snapshot/restore số bình, hạn hiệu lực, vật phẩm, độ bền. → **D-09**
+- **Đã chốt 28/11/2026:** snapshot/restore số bình, hạn hiệu lực, vật phẩm, độ bền. → **D-09**
 
 ### A-11 · Vùng an toàn có xóa hiệu lực bình
 - **Đề xuất:** giữ hiệu lực; vào vùng an toàn đã đầy máu/mana. Gộp **D-09**.
@@ -142,16 +142,16 @@ Thứ tự quyền lực:
 - **Trạng thái:** quyết định mở có chủ đích, chốt ở W08.
 
 ### A-17 · Phân bổ +5 TGPH
-- **Đề xuất:** 3 món × +5 = 15. → **D-13**
+- **Đã chốt 28/11/2026:** 3 món × +5 = 15. → **D-13**
 
 ### A-18 · Bài B
 - **Trạng thái:** thiếu; fixture blocked. → **D-14**
 
 ### A-19 · Mã lỗi RPC
-- **Đề xuất:** bộ mã trong `ledger.v0.1.json`. → **D-15**
+- **Đã chốt 28/11/2026:** duyệt bộ 13 mã trong `ledger.v0.1.json`. → **D-15**
 
 ### A-20 · Bảng ghi đối soát
-- **Đề xuất:** thêm `ledger_entries` append-only. → **D-16**
+- **Đã chốt 28/11/2026:** thêm `ledger_entries` append-only. → **D-16**
 
 ### A-21 · Protocol 0x0102 / 0x0200 / 0x0201
 - **Vị trí:** Lõi 1.3 §2.4 dùng subprotocol `nhk.v1.2`, version field `0x0102`; Alpha 1.2 §4 nâng lên `0x0200` vì thêm RPC.
@@ -176,7 +176,7 @@ W01 vẫn có thể đóng phần lớn:
 2. **G0**: đã có 7 cổng; còn máy benchmark.
 3. **Fixture số**: C8, nhịp đánh, hitstun, thể lực, tiến trình, liên kết, palette, manifest đã có.
 4. **Hợp đồng ledger/arena**: không đổi.
-5. **Content**: đã có cấu trúc; giá trị trị số/EXP/pool còn chờ Alpha 1.0.
+5. **Content**: đã có cấu trúc; giá trị trị số/EXP/pool chờ duyệt gap spec.
 6. **Art**: đã có palette, 14 tiêu chí, frame size/pivot; còn chốt tile/projection và font.
 
 ## 7. Việc cần dev quyết ngay

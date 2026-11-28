@@ -40,12 +40,12 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-REGEN-04 | Vùng an toàn: ngoài giao tranh, đầy HP/mana ngay, nạp hai ô bình lên 5; ưu tiên cao nhất | 01 §02 | `server/world` | T-REGEN | `regen` | W05 | verified |
 | R-REGEN-05 | Cả hai chế độ cửa ải tắt hồi tự nhiên HP và mana | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-REGEN-06 | Spawn/rời thành không có quái nhắm: hồi đầu tại `clockStart + 60`; nếu đã có giao tranh thì `lastCombatTick + 160` | 01 §02, Q-04 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
-| R-REGEN-07 | Chết xóa hiệu lực; hồi sinh sau 60 tick tại điểm an toàn; không trừ EXP/bền do chết; hao bền đòn kết liễu vẫn tính | 01 §02 | `server/world` | T-REGEN, T-DUR | `regen`, `durability` | W05 | verified |
+| R-REGEN-07 | Chết xóa hiệu lực; hồi sinh sau 60 tick tại điểm an toàn; không trừ EXP/bền do chết; hao bền đòn kết liễu vẫn tính | 01 §02 | `server/world` | T-REGEN, T-DUR | `regen` | W05 | verified |
 | R-POTION-01 | Hai ô bình ngoài túi 24 ô, mỗi ô tối đa 5; cấp sẵn 5 HP + 5 mana; lưu trên hồ sơ | 01 phụ lục Q3 | `shared/content`, `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-02 | Uống hợp lệ tại `u` tiêu 1 bình; cộng +1 mỗi tick từ `u+1` đến `u+60`; chặn trần; mỗi loại tối đa +1/tick | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-03 | Uống lại trước khi hết tạo cửa sổ 60 tick mới; lịch còn lại bị thay | 01 §02, Lõi 1.3 §1.2, Q-05 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
 | R-POTION-04 | Từ chối khi hết bình, hitstun, đã chết hoặc ở đối chứng; không tiêu bình | 01 §02 | `shared/rules` | T-REGEN | `regen` | W05 | verified |
-| R-POTION-05 | Đối chứng xóa hiệu lực trước tick đầu và khóa bình; lượt có thưởng dùng bình thật; kết thúc trả trạng thái thật | 01 §02 | `server/world` | T-REGEN, T-ARENA | `regen`, `arena` | W08 | derived — D-09 |
+| R-POTION-05 | Đối chứng snapshot/restore bình, hạn hiệu lực, vật phẩm, độ bền; khóa bình; lượt có thưởng dùng bình thật | 01 §02, Q-08 | `server/world` | T-REGEN, T-ARENA | `regen`, `arena` | W08 | verified |
 | R-POTION-06 | Xử lý sát thương/chết trước hồi; dùng mã thao tác để retry không uống hai lần; hạn hiệu lực theo đồng hồ server, reconnect không kéo dài | 01 §02 | `shared/rules`, `server/ledger` | T-REGEN, T-OWN | `regen`, `ledger` | W05 | verified |
 
 ## 3. Sát thương và nhịp đánh
@@ -60,7 +60,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-ATK-01 | Chu kỳ đánh = `floor(2000 / speedPercent)` tick; Nhanh 143% → 13, Nặng 101% → 19 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-02 | Bài A Nhanh: `ceil(600/48)=13` đòn; đòn 13 bắt đầu tick 156, active tick 159 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-03 | Bài A Nặng: `ceil(600/61)=10` đòn; đòn 10 bắt đầu tick 171, active tick 174 | 01 phụ lục §2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
-| R-ATK-04 | Bài B: 13 cửa sổ vs 10 cửa sổ → Nặng thắng; phải ghi timeline từng cơ hội phản công | 01 §03 | `shared/rules`, `tools/qa` | T-DMG | `attack-timing` | W04 | blocked — D-14 |
+| R-ATK-04 | Bài B: bia 600 HP, mỗi đòn mở cửa sổ phản công tại hit+20/impact+30, damage 10, hitstun 3; mục tiêu 13/10 cửa sổ, Nặng thắng | 01 §03, Gap spec §7 | `shared/rules`, `tools/qa` | T-DMG | `attack-timing` | W04 | proposed — chờ replay |
 | R-ATK-05 | TGPH thuộc {5,10,15,20,25}; giảm hitstun `floor(TGPH/25)` tick; 25 → hitstun Elite 3→2 | 01 phụ lục C7 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-06 | Giảm thời gian Băng Sát: `ceil(base × (10000 − min(bp,8000)) / 10000)` | 01 phụ lục C8 | `shared/rules` | T-DMG | `damage` | W04 | verified |
 | R-ATK-07 | Chu kỳ chiêu Elite 60 tick; phương án 80 chỉ bật nếu replay A/B chứng minh | 01 §7 | `shared/content` | T-DMG, T-ARENA | `attack-timing` | W08 | open |
@@ -74,7 +74,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-EXP-03 | Cấp 10 có 27 điểm tiềm năng (9 cấp × 3) | 01 phụ lục §2 | `shared/rules` | T-EXP | `progress` | W05 | verified |
 | R-EXP-04 | HP gốc cấp 10 = `100 + 9×5 = 145` | 01 phụ lục §2 | `shared/content` | T-EXP | `progress` | W05 | verified |
 | R-EXP-05 | Trần cấp 12; chết giữ EXP; kill lặp cùng `spawn_id` không cộng | 01 §01, §6 | `shared/rules`, `server/ledger` | T-EXP | `progress` | W05 | verified |
-| R-EXP-06 | Bảng EXP theo cấp 1–12, max mana theo cấp, tăng trưởng chỉ số và cách tiêu điểm tiềm năng | Alpha 1.0 | `shared/content` | T-EXP | `progress` | W05 | blocked — D-12 |
+| R-EXP-06 | Bảng EXP theo cấp 1–12, max mana theo cấp, tăng trưởng chỉ số và cách tiêu điểm tiềm năng | Gap spec §1–2, chờ duyệt | `shared/content` | T-EXP | `progress` | W05 | proposed — D-12 |
 | R-EXP-07 | Mục tiêu nhịp: sân tập 3–5 phút; cấp 10 trong 8–15 phút; build 2 trong 15–25; tẩy đầu trong 60 phút | 01 phụ lục C9 | `tools/qa` | T-EXP, T-ECON | `progress` | W11 | verified |
 | R-EXP-08 | Phương án B (`12×25+140`, `12×30+180`) chỉ bật khi trung vị dưới 8 phút; giữ tổng hai khu | 01 §03 | `shared/content` | T-EXP | `progress` | W07 | open |
 
@@ -87,13 +87,13 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-LINK-03 | Ma trận 0/1/2 nguồn × hợp lệ/sai ô/thiếu cấp/bền 0; hai đích khác Hành cùng cặp | 01 §6 T-LINK | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-04 | Áo Hỏa → Mũ Thổ; dòng ẩn Áo cần Cặp 5 (Thắt lưng/Nhẫn dưới), chỉ kiểm bằng fixture GM; tooltip ghi "mở ở mốc sau" | 01 phụ lục C4 | `shared/rules`, `client/ui` | T-LINK | `links` | W05 | verified |
 | R-LINK-05 | Hộ Tâm Kính Thủy bật dòng ẩn 2 của Kiếm | 01 §6 T-LINK | `shared/rules` | T-LINK | `links` | W05 | blocked — D-10 |
-| R-LINK-06 | Bảng cặp liên kết 1–5 và định nghĩa "cùng cặp" | Alpha 1.0 | `shared/content` | T-LINK | `links` | W05 | blocked — D-11 |
+| R-LINK-06 | Bảng cặp liên kết 1–5 và định nghĩa "cùng cặp" | Lõi 1.3 §1.1 + Gap spec §3 | `shared/content` | T-LINK | `links` | W05 | partial — cặp verified, trị số chờ duyệt |
 | R-LINK-07 | Hai Dây chuyền ngẫu nhiên, mỗi món 1/5 Hỏa → xác suất ít nhất một món Hỏa = 36% | 01 phụ lục C5 | `shared/rules` | T-LINK | `links` | W05 | verified |
 | R-LINK-08 | Bền 0 tắt liên kết; sửa xong bật lại | 01 §6 T-LINK | `shared/rules` | T-LINK, T-DUR | `links`, `durability` | W05 | verified |
 | R-DUR-01 | 10 đòn trúng → −1 bền vũ khí; 10 đòn nhận → −1 bền mỗi món vòng ngoài | 01 phụ lục C3 | `shared/rules` | T-DUR | `durability` | W05 | verified |
 | R-DUR-02 | Chết không trừ bền; hao bền của đòn kết liễu vẫn tính; luật −10% của v1.3 hoãn sau Alpha | 01 phụ lục C3 | `shared/rules` | T-DUR | `durability` | W05 | verified |
 | R-DUR-03 | Bền về 0 → mất chỉ số sau tick đó; sửa miễn phí trước lần thắng cửa ải đầu | 01 §6 T-DUR, C12 | `shared/rules`, `server/ledger` | T-DUR | `durability` | W05 | verified |
-| R-DUR-04 | Độ bền gốc từng món và giá sửa | Alpha 1.0 | `shared/content` | T-DUR | `durability` | W05 | blocked |
+| R-DUR-04 | Độ bền gốc từng món và giá sửa | Gap spec §9, chờ duyệt | `shared/content` | T-DUR | `durability` | W05 | proposed |
 
 ## 6. Tẩy và lây khóa
 
@@ -109,7 +109,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-LOCK-01 | Bốn số dư `coin_locked`, `coin_open`, `tp_locked`, `tp_open`; tẩy bằng TP khóa → kết quả khóa | 01 §04, §6 T-LOCK | `shared/rules` | T-LOCK | `lock` | W05 | verified |
 | R-LOCK-02 | Sửa bằng tiền khóa → khóa; sửa bằng Tiền Vạn → giữ mở; phân giải đồ khóa → Tinh Phách khóa | 01 §6 T-LOCK | `shared/rules` | T-LOCK | `lock` | W05 | verified |
 | R-LOCK-03 | Fixture GM cấp đồ mở; Alpha ẩn chọn nguồn phí khi chỉ một loại số dư | 01 phụ lục C6 | `tools/qa` | T-LOCK | `lock` | W10 | verified |
-| R-LOCK-04 | Lan khóa khi gộp/tách/ghép vật phẩm | chưa có | `shared/rules` | T-LOCK | `lock` | W09 | open |
+| R-LOCK-04 | Lan khóa khi gộp/tách/ghép: kết quả khóa nếu bất kỳ thành phần nào khóa | Q-28 | `shared/rules` | T-LOCK | `lock` | W09 | verified |
 
 ## 7. Sở hữu, phiên, RPC, cửa ải
 
@@ -127,9 +127,9 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-OWN-06 | Tên nhân vật: NFC + casefold, chỉ chữ và số, cho dấu tiếng Việt, không khoảng trắng, unique toàn server | 01 §04 | `server/ledger` | T-OWN | `ledger` | W07 | verified |
 | R-OWN-07 | Property test: mỗi item đúng một chủ và một vị trí; tổng tài sản chỉ đổi theo log | 01 §4 quy trình | `tools/qa` | T-OWN | `ledger` | W10 | verified |
 | R-OWN-08 | Đối soát hằng đêm theo loại số dư, itemId, phí, nguồn cấp, nguồn tiêu, quyền thưởng; lệch = dừng mời | 01 §04, §4 | `tools/qa` | T-OWN | `ledger` | W10 | verified |
-| R-OWN-09 | Bảng ghi đối soát có cột nguồn/thu truy vấn được; `operations.result` JSON không đủ | 01 §04 | `server/ledger` | T-OWN | `ledger` | W05 | derived — D-16 |
+| R-OWN-09 | Bảng `ledger_entries` append-only có cột nguồn/thu truy vấn được; `operations.result` JSON không đủ | 01 §04, Q-13 | `server/ledger` | T-OWN | `ledger` | W05 | verified |
 | R-ARENA-01 | Trạng thái RUNNING → WON/LOST/ABANDONED; cả hai chết cùng tick → LOST; chuyển trạng thái bằng `UPDATE … WHERE state='RUNNING'` | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
-| R-ARENA-02 | Thắng có thưởng: trong một transaction khóa nhân vật, chuyển WON một lần, cập nhật `first_arena_win`, pity một lần, tạo `reward_claim` duy nhất theo runId kèm roll/tiền/đồ; tiền và đồ ở trạng thái chờ | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
+| R-ARENA-02 | Thắng có thưởng: trong một transaction khóa nhân vật, chuyển WON một lần, cập nhật `first_arena_win`, pity tối đa một lần cho mỗi `(character, item_slot)`, tạo `reward_claim` duy nhất theo runId kèm roll/tiền/đồ; tiền và đồ ở trạng thái chờ | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
 | R-ARENA-03 | Lượt đối chứng chỉ ghi kết quả bài thử; LOST/ABANDONED không cấp quyền; đối chứng không đổi pity | 01 §04, §6 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
 | R-ARENA-04 | Preset là trạng thái tạm: mỗi bài bắt đầu cùng preset, đầy tài nguyên, hết hiệu ứng; không ghi vào túi, không ghi hao bền đồ thật; kết thúc trả tài sản thật | 01 §02 | `server/world` | T-ARENA | `arena` | W08 | verified |
 | R-ARENA-05 | Ngắt phiên: tick thắng đã phân xử thì xử lý trước ngắt; bỏ trước tick phân xử → ABANDONED | 01 §04 | `server/ledger` | T-ARENA | `arena` | W08 | verified |
@@ -145,7 +145,7 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | R-ECON-02 | Kiểm cứng: mọi số dư không âm; bảo hiểm tối đa 3 lượt đủ điều kiện/món; đủ phí theo tuyến hướng dẫn | 01 §03 | `shared/rules` | T-ECON | `economy` | W11 | verified |
 | R-ECON-03 | Thắng lần đầu nhận 1 TP + 50 tiền, đủ phí tẩy lượt 1 (1 TP + 20 tiền) | 01 phụ lục §2 | `shared/content` | T-ECON | `economy` | W11 | verified |
 | R-ECON-04 | Kỳ vọng 4/7 món mỗi lần thử; tối đa 3 lần/món; 50% mỗi lần, bảo đảm sau 2 lần trượt | 01 phụ lục §2 | `shared/rules` | T-ECON | `economy` | W11 | verified |
-| R-ECON-05 | Drop table, giá trị phân giải, nguồn thu, trọng số roll | Alpha 1.0 | `shared/content` | T-ECON | `economy` | W11 | blocked |
+| R-ECON-05 | Drop table, giá trị phân giải, nguồn thu, trọng số roll | Gap spec §4–6, chờ duyệt | `shared/content` | T-ECON | `economy` | W11 | proposed |
 
 ## 9. Wire và giao thức
 
@@ -182,14 +182,14 @@ Quy tắc: một luật chỉ thuộc **một** module sở hữu. Module khác 
 | ID | Luật | Nguồn | Module | Test | Fixture | Tuần | TT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R-CONTENT-01 | Một tệp nguồn số duy nhất trong `shared/content`, có `configVersion`; tài liệu trỏ tới tệp thay vì lặp số | 01 phụ lục §1 | `shared/content` | T-CONTENT | `content-requirements` | W01 | verified |
-| R-CONTENT-02 | `configVersion` dạng semver + hash; mọi RPC và telemetry mang giá trị này | 01 §04, phụ lục §1 | `shared/content`, `server/rpc` | T-CONTENT, T-OWN | `content-requirements` | W01 | derived — D-21 |
-| R-REPLAY-01 | Cùng seed + cùng input + cùng configVersion → cùng chuỗi trạng thái; không dùng `Math.random`, đồng hồ thực, thứ tự object không xác định | 03 §02 W01 | `tools/qa` | T-REPLAY | `determinism` | W01 | derived — D-18 |
+| R-CONTENT-02 | `configVersion` dạng `content-<semver>+<8 hash>`; mọi RPC và telemetry mang chuỗi đầy đủ | 01 §04, phụ lục §1, Q-12 | `shared/content`, `server/rpc` | T-CONTENT, T-OWN | `content-requirements` | W01 | verified |
+| R-REPLAY-01 | Cùng seed + cùng input + cùng configVersion → cùng chuỗi trạng thái; PCG32, seed 64-bit, 3 stream; cấm `Math.random`, đồng hồ thực, thứ tự object không xác định | 03 §02 W01, Q-10 | `tools/qa` | T-REPLAY | `determinism` | W01 | verified |
 
 ## 12. Tổng hợp theo module
 
 | Module | Số luật | Test chính | Ghi chú |
 | --- | ---: | --- | --- |
-| `shared/content` | 9 | T-EXP, T-REROLL, T-CONTENT | Phần lớn `blocked` vì thiếu Alpha 1.0 |
+| `shared/content` | 9 | T-EXP, T-REROLL, T-CONTENT | Phần lớn chờ duyệt gap spec |
 | `shared/rules` | 34 | T-DMG, T-REGEN, T-LINK, T-DUR, T-REROLL, T-LOCK, T-EXP | Nơi chạy mutation ≥ 80% |
 | `server/world` | 12 | T-TICK, T-REGEN, T-ARENA | Instance, AI, spawn |
 | `server/ledger` | 17 | T-OWN, T-ARENA, T-REROLL | Nơi chạy mutation ≥ 80%; cần Postgres thật |
@@ -225,7 +225,7 @@ W01 ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng k
 
 | Hạng mục W01 | Luật liên quan | Trạng thái fixture |
 | --- | --- | --- |
-| Nhập nguồn, ghi phiên bản/vị trí | — | Đã nhập Lõi v1.1, Lõi v1.3, Art 1.1; còn Closed Alpha 1.0 |
+| Nhập nguồn, ghi phiên bản/vị trí | — | Đã nhập Lõi 1.1/1.3, Art 1.1; Alpha 1.0 không có, đang duyệt gap spec |
 | Ma trận luật → module → test | tất cả | Bản này |
 | Fixture số và lịch tick | T-DMG, T-REGEN, T-EXP, T-TICK, T-DUR, T-LINK, T-REROLL, T-LOCK, T-ARENA, T-ECON | Bộ `fixtures/` v0.1 |
 | `configVersion` | R-CONTENT-01/02 | Đề xuất, chờ duyệt |
@@ -262,7 +262,7 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | R-TICK-11 | Player radius 20 WU, mob 24 WU; thực thể đi xuyên nhau; va chạm cứng chỉ với BLOCKED/LOW_OBS/biên; trượt theo từng trục | Lõi 1.3 §2.1 | `server/world` | T-TICK | `ticks` | W03 | verified |
 | R-TICK-12 | Đi bộ 11 WU/tick; Băng Sát −35% tốc; thể lực thang ×10 max 1000, +15/tick, khi Băng Sát luân phiên +7/+8 | Lõi 1.3 §2.1, §2.2 | `shared/rules` | T-TICK | `ticks`, `stats` | W03 | verified |
 | R-TICK-13 | Spatial grid 256 WU; AOI 768 WU; mở rộng truy vấn cung theo bán kính collider mục tiêu 24 WU | Lõi 1.3 §2.3 | `server/world` | T-TICK | `ticks` | W03 | verified |
-| R-TICK-14 | Buffer 3 tick; tối đa 25 message/giây/socket; giữ 32 lệnh; hiệu chỉnh <2 WU bỏ, 2–48 WU mượt 100 ms, >48 WU snap; nội suy 100 ms | Lõi 1.3 §2.4 | `client/ui`, `server/rpc` | T-TICK, T-WIRE | `ticks`, `wire` | W04 | verified |
+| R-TICK-14 | Buffer 3 tick; tối đa 25 message/giây/socket; giữ 32 lệnh; hiệu chỉnh <2 WU bỏ, 2–48 WU mượt 100 ms, >48 WU snap; nội suy 100 ms | Lõi 1.3 §2.4 | `client/ui`, `server/rpc` | T-TICK, T-WIRE | `ticks` | W04 | verified |
 | R-ATK-08 | Đánh thường: windup 3, active 1, recovery = chu kỳ − 4; cung 96 WU/60°, 45 sát thương, 4 hitstun | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-09 | Trảm Phong: windup 10, active 2, recovery 4; cung 180 WU/45°, 140 sát thương, 6 hitstun, Băng Sát 60 tick, 25 mana, cooldown 80 | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
 | R-ATK-10 | Khinh Công: active 5, mỗi bước ≤48 WU, recovery 1, tổng 240 WU, 40 thể lực, cooldown 30, không i-frame | Lõi 1.3 §2.2 | `shared/rules` | T-DMG | `attack-timing` | W04 | verified |
@@ -302,7 +302,7 @@ Nguồn mới: `docs/source/05-Thiet-Ke-Loi-v1.3.md`, `docs/source/06-Art-Bible-
 | Hạng mục | Trước | Sau |
 | --- | ---: | ---: |
 | Luật trong ma trận | 113 | 133 |
-| Nguồn gốc đã nhập | 3 | 5 (thêm Lõi 1.1, Lõi 1.3, Art 1.1; còn Alpha 1.0) |
+| Nguồn gốc đã nhập | 3 | 5 (Lõi 1.1/1.3, Art 1.1; Alpha 1.0 không có, gap spec chờ duyệt) |
 | Cổng G0 có ngưỡng | 4 tên, rời rạc | 7/7 |
 | Kích thước gói wire có layout | 0/6 | 6/6 + 4 gói C2S + snapshot |
 | Tiêu chí asset CI | 8/14 | 14/14 |

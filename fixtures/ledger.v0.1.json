@@ -20,7 +20,8 @@
     "R-ARENA-01",
     "R-ARENA-02",
     "R-ARENA-05",
-    "R-ARENA-06"
+    "R-ARENA-06",
+    "R-POTION-06"
   ],
   "sources": [
     {
@@ -186,8 +187,8 @@
           "delta != 0",
           "index (character_id, asset)"
         ],
-        "status": "derived",
-        "decision": "D-16"
+        "status": "verified",
+        "decision": "Q-13 = duyệt đề xuất"
       },
       "pity_counters": {
         "columns": [
@@ -207,8 +208,8 @@
     }
   },
   "errorCodes": {
-    "status": "derived",
-    "decision": "D-15",
+    "status": "verified",
+    "decision": "Q-13 = duyệt đề xuất",
     "proposed": [
       "REVISION_MISMATCH",
       "CONFIG_MISMATCH",

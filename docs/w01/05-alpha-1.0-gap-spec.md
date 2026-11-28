@@ -1,6 +1,6 @@
 # W01 · Đặc tả thay thế cho phần thiếu của Closed Alpha 1.0
 
-**Trạng thái:** đề xuất, chờ dev duyệt · **Lý do:** dev xác nhận không có tệp Closed Alpha 1.0.
+**Trạng thái:** đã duyệt phần lớn 28/11; Bài B chờ replay · **Lý do:** dev xác nhận không có tệp Closed Alpha 1.0.
 
 Theo 03 §03, phần thiếu tài liệu phải có đặc tả thay thế cụ thể được dev duyệt trước khi code. Tài liệu này chỉ chứa **đề xuất**, không phải nguồn gốc. Giá trị nào dev duyệt sẽ được đưa vào `shared/content` với `configVersion` và fixture tương ứng.
 
@@ -75,7 +75,7 @@ Kiểm:
 | Tốc đánh | 1–3% | 5 |
 | Chính xác | 2–5 | 6 |
 | Né tránh | 1–3% | 5 |
-| TGPH | 5–15 (domain 5/10/15) | 5 |
+| TGPH | Bậc 1: 5/10/15; domain đầy đủ 5/10/15/20/25 | 5 |
 | Hồi sinh lực | 1–3/tick | 4 |
 | Tốc chạy | 1–3% | 4 |
 | Thể lực | 5–15 | 5 |
@@ -139,37 +139,44 @@ Kiểm: lượt 1 = 1 TP + 20 tiền; trần lần 15; lần 16 = lần 15. Kh�
 - Mỗi lần thử: 50% rơi; sau 2 lần trượt, lần thứ 3 bảo đảm; tối đa 3 lần/món.
 - Pity theo `(character_id, item_slot)`, bảng `pity_counters`.
 - Pool Bậc 1: Kiếm, Áo, Mũ, Dây chuyền, Hộ Tâm Kính; trọng số bằng nhau 20%.
-- Thắng cửa ải lần đầu: 1 TP + 50 tiền + **1 món bảo đảm** từ pool.
-- Phân giải Bậc 1: 1 Tinh Phách.
+- Mỗi lần thử chọn **một ô** theo trọng số trước, rồi mới tung 50% cho ô đó; pity tính theo ô đã chọn. Không tung độc lập cho cả 5 ô trong cùng một lần.
+- Thắng cửa ải lần đầu: **50 tiền + 1 món bảo đảm** từ pool.
+- Phân giải Bậc 1: 1 Tinh Phách. Món bảo đảm của lần thắng đầu phân giải thành 1 TP; 1 TP này là nguồn TP của tuyến hướng dẫn, không cộng thêm TP thưởng.
 - Các lần thắng sau: roll 50% + pity; tiền theo bảng thưởng (chưa chốt).
 
-Kiểm tuyến hướng dẫn: 1 TP (thưởng) + 1 TP (phân giải món) + 50 tiền ≥ 1 TP + 20 tiền phí tẩy đầu. Đạt.
+Kiểm tuyến hướng dẫn: 1 TP (phân giải món bảo đảm) + 50 tiền ≥ 1 TP + 20 tiền phí tẩy đầu. Đạt.
 
 ## 6. Preset cửa ải
 
 Đề xuất hai preset, cùng 5 món Bậc 1, đầy tài nguyên, không ghi vào túi:
 
-| Preset | Tốc đánh | Sát thương | Ẩn | Ghi chú |
-| --- | ---: | ---: | --- | --- |
-| Nhanh | +43% | 48 | +10% sát thương ẩn | Vượt trần tốc đánh 12% |
-| Nặng | +1% | 61 | +10% sát thương ẩn | Vượt trần ẩn 8% |
+| Preset | Tốc đánh | Sát thương gốc | Ẩn | Sát thương sau ẩn | Ghi chú |
+| --- | ---: | ---: | --- | ---: | --- |
+| Nhanh | +43% | 48 | +10% | **53** | Vượt trần tốc đánh 12% |
+| Nặng | +1% | 61 | +10% | **67** | Vượt trần ẩn 8% |
 
 - HP 145, mana 100, thể lực 100.
+- 48/61 là sát thương trước ẩn, khớp fixture C8 với bp = 1000 (Thân pháp 20). Preset cộng +10% ẩn → bp = 2000, sát thương 53/67. Fixture A/B dùng 53/67; fixture C8 giữ 48/61.
 - Nhãn HUD: "Preset thử nghiệm — vượt đồ Bậc 1".
 - Đối chứng khóa bình, xóa hiệu lực trước tick đầu, không đổi pity, không cấp quyền.
 - Lượt có thưởng dùng đồ thật.
 
 ## 7. Bài B
 
-Chưa thể chốt luật chỉ từ kết luận "13 cửa sổ vs 10 cửa sổ → Nặng thắng". Đề xuất khung đo, cần dev duyệt:
+Đề xuất luật cụ thể, chờ dev duyệt và replay xác nhận:
 
-- Bia 600 HP, không đánh trả trong 5 tick đầu.
-- Mỗi chu kỳ 60 tick, bia mở cửa sổ phản công 10 tick; đòn trúng trong cửa sổ được tính.
-- Ghi timeline từng cơ hội: `windowIndex`, `startTick`, `endTick`, `hitTick`, `damage`, `valid`.
-- Kết luận thắng/thua theo tổng sát thương hợp lệ trước khi hết 13 cửa sổ (Nhanh) hoặc 10 cửa sổ (Nặng).
-- Replay cùng seed phải cho cùng timeline.
+- Bia 600 HP, đứng yên, không chết trong bài; người chơi dùng đánh thường.
+- Mỗi đòn trúng lên bia mở một cửa sổ phản công:
+  - Telegraph bắt đầu tại `hitTick + 20`, kéo dài 10 tick.
+  - Impact tại `hitTick + 30`, active 2 tick.
+  - Sát thương phản công 10, hitstun 3 tick.
+- Người chơi đứng trong cung phản công và không né; mọi cửa sổ đều hợp lệ.
+- Ghi timeline từng cửa sổ: `windowIndex`, `hitTick`, `telegraphStartTick`, `impactTick`, `damage`, `valid`, `playerHpAfter`.
+- Kết thúc khi bia về 0 HP hoặc người chơi chết. Nếu cả hai cùng đạt, xếp theo HP còn lại.
+- Mục tiêu cân bằng: Nhanh có **13 cửa sổ**, Nặng có **10 cửa sổ**; Nặng thắng nhờ nhận ít phản công hơn.
+- Replay cùng seed phải cho cùng timeline và cùng người thắng.
 
-**Cần dev chốt:** số cửa sổ, độ dài cửa sổ, điều kiện đòn hợp lệ, bia có gây choáng không.
+Tham số cần replay xác nhận: sát thương phản công 10, hitstun 3, cửa sổ 20/10/2 tick. Nếu hitstun làm lệch số đòn, điều chỉnh hitstun hoặc damage trước khi khóa.
 
 ## 8. Elite
 
@@ -182,19 +189,37 @@ Chưa thể chốt luật chỉ từ kết luận "13 cửa sổ vs 10 cửa s�
 | Hitstun | 3 |
 | Chu kỳ chiêu | 60 tick (phương án 80) |
 | Tầm | 172 WU |
-| Kích thước frame | 96×96 (hoặc 144×144 nếu scale 1,5×) |
+| Kích thước frame | 96×96 |
 
-## 9. Bảng duyệt
+## 9. Độ bền và sửa
+
+Đề xuất Bậc 1:
+
+| Mục | Giá trị |
+| --- | ---: |
+| Độ bền gốc mỗi món | 100 |
+| Số đòn mất 1 bền | 10 |
+| Mất bền khi chết | 0 |
+| Giá sửa | 1 tiền/điểm bền |
+| Miễn phí sửa | đến lần thắng cửa ải đầu |
+| Bộ đếm 10 đòn | reset khi sửa món đó; không reset khi đổi đồ |
+
+- Sửa từ 0 khôi phục chỉ số và liên kết.
+- Đòn kết liễu vẫn tính hao bền.
+- Luật −10% khi chết của Lõi 1.3 hoãn sau Alpha.
+
+## 10. Bảng duyệt
 
 | Mục | Đề xuất | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| Bảng cấp/EXP/HP/mana | Mục 1 | chờ duyệt | khớp 4 mốc |
-| Tăng trưởng chỉ số | Mục 2 | chờ duyệt | Thân pháp 20 ở cấp 10 |
-| Trị số dòng | Mục 3 | chờ duyệt | placeholder cân bằng |
-| Giá tẩy | Mục 4 | chờ duyệt | trần lần 15 |
-| Drop/pity | Mục 5 | chờ duyệt | first win bảo đảm 1 món |
-| Preset | Mục 6 | chờ duyệt | Nhanh/Nặng |
-| Bài B | Mục 7 | chờ thiết kế | cần dev chốt luật |
-| Elite | Mục 8 | chờ duyệt | HP 600 |
+| Bảng cấp/EXP/HP/mana | Mục 1 | **đã duyệt 28/11** | khớp 4 mốc |
+| Tăng trưởng chỉ số | Mục 2 | **đã duyệt 28/11** | 10+level; Thân pháp 20 ở cấp 10 |
+| Trị số dòng | Mục 3 | **đã duyệt placeholder 28/11** | T-ECON sẽ chỉnh |
+| Giá tẩy | Mục 4 | **đã duyệt 28/11** | trần lần 15 |
+| Drop/pity | Mục 5 | **đã duyệt 28/11** | first win 50 tiền + 1 món bảo đảm |
+| Preset | Mục 6 | **đã duyệt 28/11** | Nhanh 53, Nặng 67 sau ẩn |
+| Bài B | Mục 7 | **đã soạn, chờ duyệt/replay** | 13/10 cửa sổ, Nặng thắng |
+| Elite | Mục 8 | **đã duyệt 28/11** | HP 600, 61 dmg, cycle 60 |
+| Độ bền/sửa | Mục 9 | **đã duyệt 28/11** | max 100, 1 tiền/điểm, reset khi sửa |
 
 Mỗi mục duyệt xong sẽ tạo fixture riêng và tăng `configVersion`.

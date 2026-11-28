@@ -64,7 +64,7 @@
         "coinsPending": true,
         "itemsPending": true,
         "firstArenaWinSet": true,
-        "pityAdvancedOnce": true
+        "pityAdvancedPerItemSlotOnce": true
       },
       "status": "verified"
     },
@@ -164,7 +164,9 @@
         "buffClearedBeforeTick1": true,
         "potionUseAllowed": false,
         "potionHpAfterRun": 3,
-        "realPotionDeadlineUnchanged": true
+        "realPotionDeadlineUnchanged": true,
+        "snapshotRestore": true,
+        "note": "Bình, hạn hiệu lực, vật phẩm và độ bền thật được snapshot/restore."
       },
       "status": "verified"
     },
@@ -332,8 +334,10 @@
       "R-ECON-03"
     ],
     "tp": 1,
+    "tpSource": "salvage_guaranteed_item",
     "coin": 50,
-    "source": "01 phụ lục §2: 1 TP từ Dây chuyền, 50 tiền",
+    "guaranteedItem": true,
+    "source": "01 phụ lục §2: 1 TP từ Dây chuyền (phân giải món bảo đảm), 50 tiền",
     "status": "verified"
   },
   "open": [
@@ -342,15 +346,17 @@
         "R-ATK-07"
       ],
       "question": "Chu kỳ chiêu Elite 60 hay 80 tick",
-      "status": "open"
+      "status": "resolved",
+      "answer": "60 tick (Q-26)"
     },
     {
       "ruleIds": [
         "R-ARENA-02"
       ],
       "question": "Preset đầy đủ gồm những món/chỉ số nào",
-      "status": "blocked",
-      "source": "Closed Alpha 1.0"
+      "status": "approved",
+      "source": "05-alpha-1.0-gap-spec.md, đã duyệt 28/11",
+      "answer": "Nhanh 53 dmg / Nặng 67 dmg sau ẩn; HP 145, mana 100"
     }
   ],
   "pityKey": "(character_id, item_slot)"

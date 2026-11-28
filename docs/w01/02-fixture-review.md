@@ -39,7 +39,7 @@
 | `determinism.v0.1.json` | Seed, replay, cấm nguồn bất định, golden | 5 | 0 | 2 | 3 | **Có** (hợp đồng) |
 | `content-requirements.v0.1.json` | Danh mục 28 bảng content cần nhập | 28 | 2 + 8 known | 1 | 3 blocked + 1 open + 13 partial | **Có** (checklist) |
 
-Tổng theo trạng thái: **242 verified**, **36 derived**, **25 blocked**, **7 open**; thêm 8 bảng content `known`, 15 `partial`, 3 `resolved`, 1 `superseded` và 8 mục metadata `pending_*`/`required`. Toàn bộ khoảng **346 mục**.
+Tổng theo trạng thái: **250 verified**, **32 derived**, **13 blocked**, **0 open**; thêm 1 `proposed` (Bài B chờ replay), 11 `resolved`, 9 `approved`, 8 bảng content `known`, 15 `partial`, 1 `deferred_w4`, 2 `deferred_w5`, 1 `deferred_w7`, 1 `pending_code`, 1 `superseded`. Toàn bộ khoảng **346 mục**.
 
 ## 3. Phạm vi duyệt ngay (P0 cho W01)
 

@@ -3,13 +3,25 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-GATE-01", "R-GATE-02", "R-TICK-08"],
+  "ruleIds": [
+    "R-GATE-01",
+    "R-GATE-02",
+    "R-TICK-08"
+  ],
   "sources": [
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "3", "quote": "Đạt cả bảy cổng trên cùng một build ứng viên. Chạy mạng sạch và hồ sơ 80 ms RTT, jitter ±15 ms, mất gói IP 1%." }
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "3",
+      "quote": "Đạt cả bảy cổng trên cùng một build ứng viên. Chạy mạng sạch và hồ sơ 80 ms RTT, jitter ±15 ms, mất gói IP 1%."
+    }
   ],
   "networkProfile": {
     "clean": "mạng sạch, ghi RTT thực tế",
-    "target": { "rttMs": 80, "jitterMs": 15, "packetLossPct": 1 },
+    "target": {
+      "rttMs": 80,
+      "jitterMs": 15,
+      "packetLossPct": 1
+    },
     "notes": [
       "Ghi RTT thực tế, kiểu jitter và chiều áp dụng",
       "Dùng netem để bao phủ truy lại TCP và chờ đúng thứ tự",
@@ -31,7 +43,11 @@
         "Dash 240 WU đúng trên đường trống",
         "Hitstun và Băng Sát đúng tỷ lệ"
       ],
-      "fixture": ["attack-timing", "determinism", "ticks"],
+      "fixture": [
+        "attack-timing",
+        "determinism",
+        "ticks"
+      ],
       "status": "verified"
     },
     {
@@ -45,7 +61,10 @@
         "Không xuyên tường",
         "Gateway xử lý quá tải theo cấu hình và ngắt kết nối khi vượt ngưỡng"
       ],
-      "fixture": ["wire", "ledger"],
+      "fixture": [
+        "wire",
+        "ledger"
+      ],
       "status": "verified"
     },
     {
@@ -57,7 +76,10 @@
         "Báo số mẫu và tỷ lệ input đến muộn",
         "Khóa ngưỡng độ trễ và hiệu chỉnh sau chạy thăm dò, trước nghiệm thu"
       ],
-      "fixture": ["ticks", "determinism"],
+      "fixture": [
+        "ticks",
+        "determinism"
+      ],
       "status": "verified"
     },
     {
@@ -71,7 +93,9 @@
         "Báo riêng tick trễ lịch, hàng gửi và ngắt kết nối",
         "Chạy thêm chu kỳ kết nối/ngắt để tìm xu hướng giữ bộ nhớ"
       ],
-      "fixture": ["ticks"],
+      "fixture": [
+        "ticks"
+      ],
       "status": "verified"
     },
     {
@@ -84,7 +108,10 @@
         "Tải lạnh từ mở trang đến điều khiển được nhân vật dưới 4 MB byte truyền",
         "Ghi model, GPU, browser, độ phân giải, DPR"
       ],
-      "fixture": ["manifest", "ticks"],
+      "fixture": [
+        "manifest",
+        "ticks"
+      ],
       "status": "verified"
     },
     {
@@ -96,7 +123,10 @@
         "Điểm neo chân giữa các frame lệch 0 px trong cảnh chuẩn",
         "Telegraph vẫn đọc được khi hiệu ứng và đèn hoạt động đồng thời"
       ],
-      "fixture": ["manifest", "palette"],
+      "fixture": [
+        "manifest",
+        "palette"
+      ],
       "status": "verified"
     },
     {
@@ -119,14 +149,14 @@
     "status": "verified"
   },
   "machineProfile": {
-    "status": "pending_dev_input",
+    "status": "resolved",
+    "decision": "Q-11 = GitHub Actions + Postgres 16",
+    "ci": "GitHub Actions ubuntu-latest, pnpm, Node LTS",
+    "database": "Postgres 16 service container",
+    "benchmark": "macOS + Chrome; thêm laptop Windows văn phòng nếu có",
+    "network": "80 ms RTT, jitter ±15 ms, mất gói 1%",
     "required": [
-      "CPU, RAM, OS của máy benchmark chính",
-      "GPU tích hợp của laptop tham chiếu",
-      "Trình duyệt và phiên bản",
-      "DPR màn hình (1 và 1,25)",
-      "Công cụ netem và cấu hình",
-      "Nơi lưu log từng cổng"
+      "Ghi CPU/RAM/OS/GPU/trình duyệt/DPR vào log từng cổng"
     ]
   }
 }

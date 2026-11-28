@@ -6,32 +6,32 @@
 
 | Mã | Trạng thái | Nội dung |
 | --- | --- | --- |
-| D-00 | **đã trả lời** | Không có Alpha 1.0; chuyển sang đặc tả thay thế |
+| D-00 | **đã duyệt phần lớn** | Gap spec được duyệt; Bài B đang soạn luật |
 | D-01 | mở | Manifest có ba giá trị 1.0.0 / 1.1.0 / 1.2.0 |
 | D-02 | **đã chốt** | +60 từ spawn/rời thành |
 | D-03 | **đã chốt** | Cửa sổ 60 tick mới |
-| D-04 | một phần | Biết lượt 1 và trần lần 15; chưa có bảng giá |
+| D-04 | **đã chốt** | Công thức giá tẩy Q-22 |
 | D-05 | **đã giải quyết** | 4/7 món/lần thử |
 | D-06 | **đã chốt** | Pity theo món; `pity_counters(character_id, item_slot)` |
 | D-07 | **đã giải quyết** | 96 WU cung + 24 WU quái = 120 WU |
 | D-08 | **đã giải quyết** | Đủ 7 cổng G0 và ngưỡng |
-| D-09 | mở | Snapshot bình khi vào/ra cửa ải |
-| D-10 | một phần | Điều kiện Dòng ẩn 2 đã rõ; trị số còn thiếu |
-| D-11 | một phần | 5 cặp đã rõ; trị số/cộng dồn còn thiếu |
-| D-12 | một phần | 5 Bậc + phân giải đã rõ; bảng EXP/max mana còn thiếu |
-| D-13 | mở | 3 món × +5 TGPH |
-| D-14 | chặn | Bài B cần Alpha 1.0 |
-| D-15 | mở | Bộ mã lỗi RPC |
-| D-16 | mở | Bảng `ledger_entries` |
+| D-09 | **đã chốt** | Snapshot/restore bình và tài sản |
+| D-10 | **đã chốt** | Điều kiện + placeholder trị số Q-21 |
+| D-11 | **đã chốt** | 5 cặp + placeholder trị số Q-21 |
+| D-12 | **đã chốt** | Bảng EXP/mana/chỉ số Q-19/Q-20 |
+| D-13 | **đã chốt** | 3 món × +5 = 15 TGPH |
+| D-14 | **đang soạn** | Dev yêu cầu soạn luật ngay |
+| D-15 | **đã chốt** | Duyệt bộ 13 mã lỗi |
+| D-16 | **đã chốt** | Thêm `ledger_entries` append-only |
 | D-17 | **đã chốt** | Ô 64 WU, tile 96×48 (1,5×); Q-02b chỉ tile |
-| D-18 | mở | RNG |
-| D-19 | một phần | Hồ sơ mạng đã có; còn máy/CI/DB |
+| D-18 | **đã chốt** | PCG32, seed 64-bit, 3 stream |
+| D-19 | **đã chốt** | GitHub Actions + Postgres 16; macOS/Chrome |
 | D-20 | **đã chốt** | 0x0201, thêm bit 9/10 |
-| D-21 | mở | Định dạng configVersion |
+| D-21 | **đã chốt** | Semver + 8 ký tự hash |
 | D-22 | **đã chốt** | 96×48; Q-02b chỉ tile, frame giữ cũ |
 | D-23 | **đã chốt** | Giữ `nhk.v1.2` |
 
-Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D-20, D-22, D-23 đã được dev chốt ngày 28/11/2026. Chỉ còn các mục cần đặc tả thay thế Alpha 1.0 và các quyết định P1/P2 trong Q&A.
+Các mục D-02, D-03, D-06, D-09, D-13, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23 đã được dev chốt ngày 28/11/2026. Đặc tả thay thế Alpha 1.0 đã duyệt phần lớn; chỉ còn Bài B chờ replay và T-ECON chờ code.
 
 ## 0. Ưu tiên
 
@@ -39,8 +39,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 | --- | --- | --- |
 | P0 | D-00 tài liệu gốc | Wire, G0, pool, palette, Art CI |
 | P1 | Q-02b đã chốt chỉ tile; kiểm lại tỉ lệ hiển thị khi dựng map | W03, art |
-| P1 | D-02, D-03, D-04, D-06, D-09 | T-REGEN, T-REROLL, T-ARENA |
-| P1 | D-18, D-19 | W01 exit |
+| P1 | D-04 | T-REROLL |
+| P1 | D-04 | T-REROLL |
 | P2 | D-01, D-05, D-07, D-13, D-15, D-16, D-21 | Manifest, đặt tên, RPC, đối soát |
 | P3 | D-08, D-10, D-11, D-12, D-14, D-20 | W04–W11 |
 
@@ -67,6 +67,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-01 · Phiên bản schema manifest
+
+**Đã chốt 28/11/2026:** `schemaVersion: "1.2.0"`.
 
 **Câu hỏi:** `schemaVersion` của manifest là `1.2.0` hay `1.1.0`?
 
@@ -125,6 +127,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-04 · Giá tẩy
+
+**Đã chốt 28/11/2026:** công thức Q-22; lượt 1 = 1 TP + 20, trần lần 15 = 8 TP + 160.
 
 **Câu hỏi:** bảng giá theo `reroll_count` là gì?
 
@@ -212,6 +216,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-09 · Bình và tài sản khi vào/ra cửa ải
 
+**Đã chốt 28/11/2026:** snapshot/restore số bình, hạn hiệu lực, vật phẩm và độ bền thật.
+
 **Câu hỏi:** đối chứng có tiêu bình thật không? Hạn hiệu lực thật có đổi không? Ra thì khôi phục thế nào?
 
 **Lựa chọn:**
@@ -228,6 +234,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-10 · Dòng ẩn 2 của Kiếm
 
+**Đã chốt 28/11/2026:** điều kiện Lõi 1.3; trị số dùng placeholder Q-21.
+
 **Câu hỏi:** Hộ Tâm Kính Thủy bật dòng ẩn 2 của Kiếm — dòng đó là gì, trị số bao nhiêu?
 
 **Lựa chọn:**
@@ -240,6 +248,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-11 · Bảng cặp liên kết
+
+**Đã chốt 28/11/2026:** 5 cặp Hỏa/Thổ/Kim/Thủy/Mộc; trị số dùng placeholder Q-21.
 
 **Câu hỏi:** cặp 1–5 gồm những ô nào; "hai đích khác Hành cùng cặp" cộng dồn ra sao?
 
@@ -256,6 +266,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-12 · Bảng EXP theo cấp, mana, chỉ số
 
+**Đã chốt 28/11/2026:** bảng EXP/mana Q-19 và tăng trưởng 10+level Q-20.
+
 **Câu hỏi:** bảng EXP 1–12, max mana/lực, tăng trưởng chỉ số, cách tiêu điểm tiềm năng?
 
 **Hiện có:** bốn mốc cộng dồn; HP 145; 27 điểm.
@@ -270,6 +282,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-13 · Phân bổ +5 TGPH
+
+**Đã chốt 28/11/2026:** 3 món thưởng × +5 TGPH = 15.
 
 **Câu hỏi:** "+5 TGPH (tổng 15)" là 3 món × +5 hay một món +15?
 
@@ -287,6 +301,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-14 · Quy tắc Bài B
 
+**Đang soạn 28/11/2026:** dev yêu cầu soạn luật cụ thể ngay (Q-25).
+
 **Câu hỏi:** timeline từng cơ hội phản công, điều kiện đòn hợp lệ, cửa sổ mở/đóng?
 
 **Hiện có:** 13 cửa sổ Nhanh vs 10 cửa sổ Nặng → Nặng thắng.
@@ -302,6 +318,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-15 · Mã lỗi RPC
 
+**Đã chốt 28/11/2026:** duyệt bộ 13 mã trong `ledger.v0.1.json`.
+
 **Câu hỏi:** dùng bộ mã đề xuất trong `fixtures/ledger.v0.1.json` hay bộ khác?
 
 **Đề xuất:** `REVISION_MISMATCH`, `CONFIG_MISMATCH`, `SESSION_INVALID`, `REQUEST_CONFLICT`, `NOT_ENOUGH_FUNDS`, `POOL_EXHAUSTED`, `SLOT_RESERVED`, `NOT_IN_SAFE_ZONE`, `IN_COMBAT`, `DURABILITY_ZERO`, `CLAIM_ALREADY_DONE`, `RUN_ALREADY_RUNNING`, `VALIDATION_ERROR`.
@@ -313,6 +331,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-16 · Bảng ghi đối soát
+
+**Đã chốt 28/11/2026:** thêm bảng `ledger_entries` append-only.
 
 **Câu hỏi:** thêm `ledger_entries` hay mở rộng `operations`?
 
@@ -331,6 +351,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-17 · Tỉ lệ ô/WU và hình dạng collider
+
+**Các lựa chọn dưới đây là lịch sử; quyết định hiện hành ở dòng 'Đã chốt'.**
 
 **Đã chốt 28/11/2026:** ô = **64 WU**, tile vẽ **96×48 px** (1,5×). Q-02b: chỉ tile, frame nhân vật/Elite giữ cũ.
 
@@ -360,6 +382,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-18 · RNG và tất định
 
+**Đã chốt 28/11/2026:** PCG32, seed 64-bit, ba stream loot/combat/AI.
+
 **Câu hỏi:** dùng PRNG nào, seed bao nhiêu bit, mấy stream?
 
 **Lựa chọn:**
@@ -375,6 +399,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-19 · Hạ tầng benchmark, CI, DB thử
+
+**Đã chốt 28/11/2026:** GitHub Actions ubuntu-latest, Postgres 16 service, Node LTS, pnpm; benchmark macOS + Chrome, thêm Windows văn phòng nếu có.
 
 **Câu hỏi:** chốt máy/mạng benchmark, CI provider, Postgres.
 
@@ -392,6 +418,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-20 · Snapshot phase fields và 0x0201
+
+**Các lựa chọn dưới đây là lịch sử; quyết định hiện hành ở dòng 'Đã chốt'.**
 
 **Đã chốt 28/11/2026:** lên **0x0201**, thêm bit 9 `phaseStartTick` (u32) và bit 10 `phaseDurationTicks` (u16).
 
@@ -411,6 +439,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 
 ## D-21 · Định dạng configVersion
 
+**Đã chốt 28/11/2026:** `content-<semver>+<8 ký tự hash>`, ví dụ `content-0.1.0+ab12cd34`.
+
 **Câu hỏi:** `configVersion` chỉ là semver hay kèm hash?
 
 **Lựa chọn:**
@@ -426,6 +456,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-22 · Tile 96×48 và phép chiếu
+
+**Các lựa chọn dưới đây là lịch sử; quyết định hiện hành ở dòng 'Đã chốt'.**
 
 **Đã chốt 28/11/2026:** tile **96×48 px** (1,5×), giữ lưới pixel nguyên. **Q-02b:** chỉ tile; nhân vật/Elite giữ 64×64/96×96.
 
@@ -453,6 +485,8 @@ Các mục D-05, D-07, D-08 đã đủ bằng chứng. D-02, D-03, D-06, D-17, D
 ---
 
 ## D-23 · Tên subprotocol
+
+**Các lựa chọn dưới đây là lịch sử; quyết định hiện hành ở dòng 'Đã chốt'.**
 
 **Đã chốt 28/11/2026:** giữ `nhk.v1.2`, version field `0x0201`.
 

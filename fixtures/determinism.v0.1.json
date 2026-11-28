@@ -3,43 +3,115 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-REPLAY-01", "R-TICK-02", "R-TICK-07", "R-CONTENT-02"],
+  "ruleIds": [
+    "R-REPLAY-01",
+    "R-TICK-02",
+    "R-TICK-07",
+    "R-CONTENT-02"
+  ],
   "sources": [
-    { "doc": "03-Ke-hoach-ban-giao-agent", "section": "02 · W01", "quote": "Ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng kết quả." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "04 · C14", "quote": "Thứ tự xử lý tick theo instance ID tăng dần để giữ tất định." }
+    {
+      "doc": "03-Ke-hoach-ban-giao-agent",
+      "section": "02 · W01",
+      "quote": "Ra khi clean checkout chạy fixture mẫu và replay cùng seed cho cùng kết quả."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "04 · C14",
+      "quote": "Thứ tự xử lý tick theo instance ID tăng dần để giữ tất định."
+    }
   ],
   "contract": {
-    "inputs": ["seed", "configVersion", "contentHash", "inputLog", "startState"],
-    "outputs": ["finalStateHash", "eventLogHash", "tickCount"],
+    "inputs": [
+      "seed",
+      "configVersion",
+      "contentHash",
+      "inputLog",
+      "startState"
+    ],
+    "outputs": [
+      "finalStateHash",
+      "eventLogHash",
+      "tickCount"
+    ],
     "assertion": "Cùng inputs → cùng outputs, trên mọi máy và sau restart.",
     "status": "derived",
     "decision": "D-18"
   },
   "rng": {
-    "status": "pending_dev_choice",
-    "candidates": ["PCG32", "xoshiro128**"],
+    "status": "resolved",
+    "decision": "Q-10 = PCG32",
+    "algorithm": "PCG32",
     "seedBits": 64,
     "seedStorage": "fixtures/seed.json hoặc cột DB; không sinh từ thời gian thực",
-    "streams": "Một stream cho loot, một cho combat, một cho AI; thứ tự tiêu thụ cố định",
-    "forbidden": ["Math.random", "Date.now", "performance.now", "crypto.randomUUID trong luật", "thứ tự object không xác định", "locale-dependent sort"]
+    "streams": [
+      "loot",
+      "combat",
+      "ai"
+    ],
+    "forbidden": [
+      "Math.random",
+      "Date.now",
+      "performance.now",
+      "crypto.randomUUID trong luật",
+      "thứ tự object không xác định",
+      "locale-dependent sort"
+    ]
   },
   "tickOrder": {
-    "ruleIds": ["R-TICK-02"],
+    "ruleIds": [
+      "R-TICK-02"
+    ],
     "order": "instance ID tăng dần; trong mỗi instance theo thứ tự hệ thống đã chốt ở fixtures/ticks",
     "stable": true
   },
   "forbiddenNondeterminism": [
-    { "id": "ND-RANDOM", "risk": "Math.random", "guard": "lint rule cấm trong packages/shared/rules và server" },
-    { "id": "ND-CLOCK", "risk": "đồng hồ thực", "guard": "chỉ dùng tick; thời gian thực chỉ ở lớp I/O" },
-    { "id": "ND-FLOAT", "risk": "số thực trong damage/regen/economy", "guard": "integer/basis point; property test" },
-    { "id": "ND-OBJECT-ORDER", "risk": "duyệt object/Map không sắp xếp", "guard": "sort theo khóa trước khi xử lý" },
-    { "id": "ND-ASYNC", "risk": "Promise chạy song song trong tick", "guard": "tick tuần tự; await theo thứ tự" },
-    { "id": "ND-DB-ID", "risk": "auto-increment ảnh hưởng thứ tự", "guard": "không dùng ID DB trong luật; dùng UUID/seed index" },
-    { "id": "ND-LOCALE", "risk": "locale sort/casefold", "guard": "ICU cố định + test" }
+    {
+      "id": "ND-RANDOM",
+      "risk": "Math.random",
+      "guard": "lint rule cấm trong packages/shared/rules và server"
+    },
+    {
+      "id": "ND-CLOCK",
+      "risk": "đồng hồ thực",
+      "guard": "chỉ dùng tick; thời gian thực chỉ ở lớp I/O"
+    },
+    {
+      "id": "ND-FLOAT",
+      "risk": "số thực trong damage/regen/economy",
+      "guard": "integer/basis point; property test"
+    },
+    {
+      "id": "ND-OBJECT-ORDER",
+      "risk": "duyệt object/Map không sắp xếp",
+      "guard": "sort theo khóa trước khi xử lý"
+    },
+    {
+      "id": "ND-ASYNC",
+      "risk": "Promise chạy song song trong tick",
+      "guard": "tick tuần tự; await theo thứ tự"
+    },
+    {
+      "id": "ND-DB-ID",
+      "risk": "auto-increment ảnh hưởng thứ tự",
+      "guard": "không dùng ID DB trong luật; dùng UUID/seed index"
+    },
+    {
+      "id": "ND-LOCALE",
+      "risk": "locale sort/casefold",
+      "guard": "ICU cố định + test"
+    }
   ],
   "replayLog": {
     "format": "JSONL, mỗi dòng một input đã chuẩn hóa",
-    "fields": ["tick", "instanceId", "actorId", "op", "params", "requestId"],
+    "fields": [
+      "tick",
+      "instanceId",
+      "actorId",
+      "op",
+      "params",
+      "requestId"
+    ],
     "ordering": "tick tăng dần, trong tick theo instanceId rồi actorId",
     "checksum": "sha256 của toàn tệp",
     "status": "derived"
@@ -48,11 +120,37 @@
     "status": "pending_code",
     "description": "Sau khi có code, mỗi fixture chạy hai lần trong tiến trình sạch và so hash. Hash vàng được duyệt cùng PR đầu tiên.",
     "cases": [
-      { "id": "REPLAY-DAMAGE", "input": "fixtures/damage.v0.1.json", "runs": 2, "expectSameHash": true },
-      { "id": "REPLAY-REGEN", "input": "fixtures/regen.v0.1.json", "runs": 2, "expectSameHash": true },
-      { "id": "REPLAY-ARENA", "input": "fixtures/arena.v0.1.json", "runs": 2, "expectSameHash": true },
-      { "id": "REPLAY-ECON-SMALL", "input": "10 nhân vật × 20 lượt, cùng seed", "runs": 2, "expectSameHash": true },
-      { "id": "REPLAY-TWO-INSTANCES", "input": "hai instance cùng seed, khác instanceId", "runs": 1, "expectSamePerInstance": true, "expectNoEntityLeak": true }
+      {
+        "id": "REPLAY-DAMAGE",
+        "input": "fixtures/damage.v0.1.json",
+        "runs": 2,
+        "expectSameHash": true
+      },
+      {
+        "id": "REPLAY-REGEN",
+        "input": "fixtures/regen.v0.1.json",
+        "runs": 2,
+        "expectSameHash": true
+      },
+      {
+        "id": "REPLAY-ARENA",
+        "input": "fixtures/arena.v0.1.json",
+        "runs": 2,
+        "expectSameHash": true
+      },
+      {
+        "id": "REPLAY-ECON-SMALL",
+        "input": "10 nhân vật × 20 lượt, cùng seed",
+        "runs": 2,
+        "expectSameHash": true
+      },
+      {
+        "id": "REPLAY-TWO-INSTANCES",
+        "input": "hai instance cùng seed, khác instanceId",
+        "runs": 1,
+        "expectSamePerInstance": true,
+        "expectNoEntityLeak": true
+      }
     ]
   },
   "cleanCheckout": {
@@ -65,6 +163,7 @@
       "chạy unit/property",
       "chạy T-OWN trên Postgres sạch"
     ],
-    "status": "pending_infra"
+    "status": "resolved",
+    "decision": "Q-11 = GitHub Actions + Postgres 16"
   }
 }

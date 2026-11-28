@@ -3,18 +3,52 @@
   "version": "0.2.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-ATK-01", "R-ATK-02", "R-ATK-03", "R-ATK-04", "R-ATK-05", "R-ATK-06", "R-ATK-07", "R-ATK-08", "R-ATK-09", "R-ATK-10", "R-ATK-11", "R-ATK-12", "R-ATK-13", "R-ATK-14"],
+  "ruleIds": [
+    "R-ATK-01",
+    "R-ATK-02",
+    "R-ATK-03",
+    "R-ATK-04",
+    "R-ATK-05",
+    "R-ATK-06",
+    "R-ATK-07",
+    "R-ATK-08",
+    "R-ATK-09",
+    "R-ATK-10",
+    "R-ATK-11",
+    "R-ATK-12",
+    "R-ATK-13",
+    "R-ATK-14"
+  ],
   "sources": [
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "2.2", "quote": "Đánh thường: Windup 3 tick, active 1 tick, phần còn lại là recovery. Cung bán kính 96 WU, nửa góc 60°, 45 sát thương và 4 tick hitstun cơ sở." },
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "2.2", "quote": "Trảm Phong Kiếm: Windup 10 tick, active 2 tick, recovery 4 tick. Cung bán kính 180 WU, nửa góc 45°, 140 sát thương, 6 tick hitstun cơ sở, Băng Sát 60 tick. 25 mana, cooldown 80 tick." },
-    { "doc": "05-Thiet-Ke-Loi-v1.3", "section": "2.2", "quote": "Khinh Công: Active 5 tick, mỗi bước tối đa 48 WU theo hướng khóa, rồi recovery 1 tick … 40 thể lực, cooldown 30 tick." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục 2", "quote": "Chu kỳ Kiếm Nhanh (+43%) floor(2000/143) = 13 tick; Kiếm Nặng (+1%) floor(2000/101) = 19 tick." }
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "2.2",
+      "quote": "Đánh thường: Windup 3 tick, active 1 tick, phần còn lại là recovery. Cung bán kính 96 WU, nửa góc 60°, 45 sát thương và 4 tick hitstun cơ sở."
+    },
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "2.2",
+      "quote": "Trảm Phong Kiếm: Windup 10 tick, active 2 tick, recovery 4 tick. Cung bán kính 180 WU, nửa góc 45°, 140 sát thương, 6 tick hitstun cơ sở, Băng Sát 60 tick. 25 mana, cooldown 80 tick."
+    },
+    {
+      "doc": "05-Thiet-Ke-Loi-v1.3",
+      "section": "2.2",
+      "quote": "Khinh Công: Active 5 tick, mỗi bước tối đa 48 WU theo hướng khóa, rồi recovery 1 tick … 40 thể lực, cooldown 30 tick."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục 2",
+      "quote": "Chu kỳ Kiếm Nhanh (+43%) floor(2000/143) = 13 tick; Kiếm Nặng (+1%) floor(2000/101) = 19 tick."
+    }
   ],
   "constants": {
     "ticksPerSecond": 20,
     "baseCycleUnit": 2000,
     "baseCycleTicks": 20,
-    "speedPercent": { "fast": 143, "heavy": 101 },
+    "speedPercent": {
+      "fast": 143,
+      "heavy": 101
+    },
     "windupTicks": 3,
     "activeTicks": 1,
     "attackSpeedMinPct": 0,
@@ -28,32 +62,116 @@
     "note": "Nếu đánh số tick từ 1, mọi giá trị +1. Fixture dùng gốc 0 để khớp 156/159 và 171/174."
   },
   "attackSpeedBreakpoints": [
-    { "pct": 0, "cycleTicks": 20 },
-    { "pct": 1, "cycleTicks": 19 },
-    { "pct": 6, "cycleTicks": 18 },
-    { "pct": 12, "cycleTicks": 17 },
-    { "pct": 18, "cycleTicks": 16 },
-    { "pct": 26, "cycleTicks": 15 },
-    { "pct": 34, "cycleTicks": 14 },
-    { "pct": 43, "cycleTicks": 13 },
-    { "pct": 54, "cycleTicks": 12 },
-    { "pct": 67, "cycleTicks": 11 },
-    { "pct": 82, "cycleTicks": 10 },
-    { "pct": 101, "cycleTicks": 9 },
-    { "pct": 123, "cycleTicks": 8 },
-    { "pct": 151, "cycleTicks": 7 }
+    {
+      "pct": 0,
+      "cycleTicks": 20
+    },
+    {
+      "pct": 1,
+      "cycleTicks": 19
+    },
+    {
+      "pct": 6,
+      "cycleTicks": 18
+    },
+    {
+      "pct": 12,
+      "cycleTicks": 17
+    },
+    {
+      "pct": 18,
+      "cycleTicks": 16
+    },
+    {
+      "pct": 26,
+      "cycleTicks": 15
+    },
+    {
+      "pct": 34,
+      "cycleTicks": 14
+    },
+    {
+      "pct": 43,
+      "cycleTicks": 13
+    },
+    {
+      "pct": 54,
+      "cycleTicks": 12
+    },
+    {
+      "pct": 67,
+      "cycleTicks": 11
+    },
+    {
+      "pct": 82,
+      "cycleTicks": 10
+    },
+    {
+      "pct": 101,
+      "cycleTicks": 9
+    },
+    {
+      "pct": 123,
+      "cycleTicks": 8
+    },
+    {
+      "pct": 151,
+      "cycleTicks": 7
+    }
   ],
   "cycles": [
-    { "id": "ATK-CYCLE-FAST", "input": { "speedPercent": 143 }, "expected": { "cycleTicks": 13 }, "derivation": "floor(2000 / 143) = 13", "status": "verified" },
-    { "id": "ATK-CYCLE-HEAVY", "input": { "speedPercent": 101 }, "expected": { "cycleTicks": 19 }, "derivation": "floor(2000 / 101) = 19", "status": "verified" },
-    { "id": "ATK-CYCLE-MIN", "input": { "speedPercent": 200 }, "expected": { "cycleTicks": 7 }, "derivation": "max(7, floor(2000/300)) = 7", "status": "verified" },
-    { "id": "ATK-CYCLE-BASE", "input": { "speedPercent": 0 }, "expected": { "cycleTicks": 20 }, "derivation": "floor(2000/100) = 20", "status": "verified" }
+    {
+      "id": "ATK-CYCLE-FAST",
+      "input": {
+        "speedPercent": 143
+      },
+      "expected": {
+        "cycleTicks": 13
+      },
+      "derivation": "floor(2000 / 143) = 13",
+      "status": "verified"
+    },
+    {
+      "id": "ATK-CYCLE-HEAVY",
+      "input": {
+        "speedPercent": 101
+      },
+      "expected": {
+        "cycleTicks": 19
+      },
+      "derivation": "floor(2000 / 101) = 19",
+      "status": "verified"
+    },
+    {
+      "id": "ATK-CYCLE-MIN",
+      "input": {
+        "speedPercent": 200
+      },
+      "expected": {
+        "cycleTicks": 7
+      },
+      "derivation": "max(7, floor(2000/300)) = 7",
+      "status": "verified"
+    },
+    {
+      "id": "ATK-CYCLE-BASE",
+      "input": {
+        "speedPercent": 0
+      },
+      "expected": {
+        "cycleTicks": 20
+      },
+      "derivation": "floor(2000/100) = 20",
+      "status": "verified"
+    }
   ],
   "skills": [
     {
       "id": "SWORD_BASIC",
       "name": "Đánh thường",
-      "ruleIds": ["R-ATK-08"],
+      "ruleIds": [
+        "R-ATK-08"
+      ],
       "manaCost": 0,
       "staminaCost": 0,
       "cooldownTicks": 0,
@@ -71,7 +189,9 @@
     {
       "id": "SWORD_ARC",
       "name": "Trảm Phong Kiếm",
-      "ruleIds": ["R-ATK-09"],
+      "ruleIds": [
+        "R-ATK-09"
+      ],
       "manaCost": 25,
       "staminaCost": 0,
       "cooldownTicks": 80,
@@ -90,7 +210,9 @@
     {
       "id": "KHINH_CONG",
       "name": "Khinh Công",
-      "ruleIds": ["R-ATK-10"],
+      "ruleIds": [
+        "R-ATK-10"
+      ],
       "manaCost": 0,
       "staminaCost": 40,
       "cooldownTicks": 30,
@@ -106,7 +228,10 @@
     }
   ],
   "hitstun": {
-    "ruleIds": ["R-ATK-05", "R-ATK-12"],
+    "ruleIds": [
+      "R-ATK-05",
+      "R-ATK-12"
+    ],
     "formula": "max(1, baseHitstun - floor(recoveryRating / 25))",
     "behaviour": [
       "Khóa đi bộ, cast và dash",
@@ -116,29 +241,119 @@
       "Nhiều hitstun/Băng Sát lấy thời hạn kết thúc xa nhất"
     ],
     "cases": [
-      { "id": "HITSTUN-BASIC-00", "base": 4, "recoveryRating": 0, "expected": 4 },
-      { "id": "HITSTUN-BASIC-25", "base": 4, "recoveryRating": 25, "expected": 3 },
-      { "id": "HITSTUN-BASIC-75", "base": 4, "recoveryRating": 75, "expected": 1 },
-      { "id": "HITSTUN-ARC-50", "base": 6, "recoveryRating": 50, "expected": 4 },
-      { "id": "HITSTUN-ARC-200", "base": 6, "recoveryRating": 200, "expected": 1 }
+      {
+        "id": "HITSTUN-BASIC-00",
+        "base": 4,
+        "recoveryRating": 0,
+        "expected": 4
+      },
+      {
+        "id": "HITSTUN-BASIC-25",
+        "base": 4,
+        "recoveryRating": 25,
+        "expected": 3
+      },
+      {
+        "id": "HITSTUN-BASIC-75",
+        "base": 4,
+        "recoveryRating": 75,
+        "expected": 1
+      },
+      {
+        "id": "HITSTUN-ARC-50",
+        "base": 6,
+        "recoveryRating": 50,
+        "expected": 4
+      },
+      {
+        "id": "HITSTUN-ARC-200",
+        "base": 6,
+        "recoveryRating": 200,
+        "expected": 1
+      }
     ],
-    "eliteHitstun": { "baseTicks": 3, "atTgph25": 2, "derivation": "3 − floor(25/25) = 2" },
+    "eliteHitstun": {
+      "baseTicks": 3,
+      "atTgph25": 2,
+      "derivation": "3 − floor(25/25) = 2"
+    },
     "status": "verified"
   },
   "tgph": {
-    "ruleIds": ["R-ATK-05"],
-    "domain": [5, 10, 15, 20, 25],
+    "ruleIds": [
+      "R-ATK-05"
+    ],
+    "domain": [
+      5,
+      10,
+      15,
+      20,
+      25
+    ],
     "reductionFormula": "floor(tgph / 25)",
     "cases": [
-      { "id": "TGPH-05", "input": { "tgph": 5 }, "expected": { "hitstunReductionTicks": 0 }, "status": "verified" },
-      { "id": "TGPH-10", "input": { "tgph": 10 }, "expected": { "hitstunReductionTicks": 0 }, "status": "verified" },
-      { "id": "TGPH-15", "input": { "tgph": 15 }, "expected": { "hitstunReductionTicks": 0 }, "status": "verified" },
-      { "id": "TGPH-20", "input": { "tgph": 20 }, "expected": { "hitstunReductionTicks": 0 }, "status": "verified" },
-      { "id": "TGPH-25", "input": { "tgph": 25 }, "expected": { "hitstunReductionTicks": 1 }, "status": "verified" }
-    ]
+      {
+        "id": "TGPH-05",
+        "input": {
+          "tgph": 5
+        },
+        "expected": {
+          "hitstunReductionTicks": 0
+        },
+        "status": "verified"
+      },
+      {
+        "id": "TGPH-10",
+        "input": {
+          "tgph": 10
+        },
+        "expected": {
+          "hitstunReductionTicks": 0
+        },
+        "status": "verified"
+      },
+      {
+        "id": "TGPH-15",
+        "input": {
+          "tgph": 15
+        },
+        "expected": {
+          "hitstunReductionTicks": 0
+        },
+        "status": "verified"
+      },
+      {
+        "id": "TGPH-20",
+        "input": {
+          "tgph": 20
+        },
+        "expected": {
+          "hitstunReductionTicks": 0
+        },
+        "status": "verified"
+      },
+      {
+        "id": "TGPH-25",
+        "input": {
+          "tgph": 25
+        },
+        "expected": {
+          "hitstunReductionTicks": 1
+        },
+        "status": "verified"
+      }
+    ],
+    "rewardDistribution": {
+      "items": 3,
+      "perItem": 5,
+      "total": 15,
+      "decision": "Q-14"
+    }
   },
   "hitRules": {
-    "ruleIds": ["R-ATK-13"],
+    "ruleIds": [
+      "R-ATK-13"
+    ],
     "rules": [
       "Một mục tiêu nhận tối đa một cú trúng mỗi lần thi triển",
       "Mục tiêu bước vào ở tick active thứ hai của Trảm Phong vẫn có thể trúng",
@@ -150,7 +365,9 @@
     "status": "verified"
   },
   "resourceRules": {
-    "ruleIds": ["R-ATK-14"],
+    "ruleIds": [
+      "R-ATK-14"
+    ],
     "rules": [
       "Chỉ tiêu tài nguyên và bắt đầu cooldown ở tick thực thi",
       "Lệnh bị từ chối hoặc hết hạn buffer giữ nguyên tài nguyên",
@@ -159,7 +376,9 @@
     "status": "verified"
   },
   "cancelRules": {
-    "ruleIds": ["R-ATK-10"],
+    "ruleIds": [
+      "R-ATK-10"
+    ],
     "rules": [
       "Dash có thể hủy recovery của hai đòn Kiếm nếu đủ điều kiện",
       "Hitstun ngắt dash và windup",
@@ -172,28 +391,88 @@
     "builds": [
       {
         "id": "BAI-A-FAST",
-        "ruleIds": ["R-ATK-02"],
-        "input": { "damagePerHit": 48, "cycleTicks": 13 },
+        "ruleIds": [
+          "R-ATK-02"
+        ],
+        "input": {
+          "damagePerHit": 48,
+          "cycleTicks": 13
+        },
         "expected": {
           "hitCount": 13,
           "lastHitStartTick": 156,
           "lastHitActiveTick": 159,
-          "hitStarts": [0, 13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 143, 156],
-          "hitActives": [3, 16, 29, 42, 55, 68, 81, 94, 107, 120, 133, 146, 159]
+          "hitStarts": [
+            0,
+            13,
+            26,
+            39,
+            52,
+            65,
+            78,
+            91,
+            104,
+            117,
+            130,
+            143,
+            156
+          ],
+          "hitActives": [
+            3,
+            16,
+            29,
+            42,
+            55,
+            68,
+            81,
+            94,
+            107,
+            120,
+            133,
+            146,
+            159
+          ]
         },
         "derivation": "ceil(600/48)=13; 12×13=156; 156+3=159",
         "status": "verified"
       },
       {
         "id": "BAI-A-HEAVY",
-        "ruleIds": ["R-ATK-03"],
-        "input": { "damagePerHit": 61, "cycleTicks": 19 },
+        "ruleIds": [
+          "R-ATK-03"
+        ],
+        "input": {
+          "damagePerHit": 61,
+          "cycleTicks": 19
+        },
         "expected": {
           "hitCount": 10,
           "lastHitStartTick": 171,
           "lastHitActiveTick": 174,
-          "hitStarts": [0, 19, 38, 57, 76, 95, 114, 133, 152, 171],
-          "hitActives": [3, 22, 41, 60, 79, 98, 117, 136, 155, 174]
+          "hitStarts": [
+            0,
+            19,
+            38,
+            57,
+            76,
+            95,
+            114,
+            133,
+            152,
+            171
+          ],
+          "hitActives": [
+            3,
+            22,
+            41,
+            60,
+            79,
+            98,
+            117,
+            136,
+            155,
+            174
+          ]
         },
         "derivation": "ceil(600/61)=10; 9×19=171; 171+3=174",
         "status": "verified"
@@ -201,17 +480,45 @@
     ]
   },
   "baiB": {
-    "status": "blocked",
-    "ruleIds": ["R-ATK-04"],
-    "known": { "fastWindows": 13, "heavyWindows": 10, "winner": "heavy" },
-    "missing": "Quy tắc Bài B, thời điểm mở cửa sổ phản công, điều kiện đòn hợp lệ và timeline từng cơ hội. Cần Closed Alpha 1.0.",
-    "cases": []
+    "status": "proposed",
+    "ruleIds": [
+      "R-ATK-04"
+    ],
+    "rule": "Bia 600 HP; mỗi đòn trúng mở cửa sổ phản công tại hit+20 (telegraph 10 tick), impact hit+30, active 2, damage 10, hitstun 3; người chơi đứng yên.",
+    "target": {
+      "fastWindows": 13,
+      "heavyWindows": 10,
+      "winner": "heavy"
+    },
+    "timeline": [
+      {
+        "windowIndex": 1,
+        "hitTick": 0,
+        "telegraphStartTick": 20,
+        "impactTick": 30,
+        "damage": 10,
+        "valid": true
+      },
+      {
+        "windowIndex": 13,
+        "hitTick": 156,
+        "telegraphStartTick": 176,
+        "impactTick": 186,
+        "damage": 10,
+        "valid": true
+      }
+    ],
+    "derivation": "Nhanh 13 đòn → 13 cửa sổ, nhận 130; Nặng 10 đòn → 10 cửa sổ, nhận 100; Nặng còn nhiều HP hơn.",
+    "missing": "Replay xác nhận hitstun không làm lệch số đòn; nếu lệch, chỉnh hitstun/damage trước khi khóa.",
+    "source": "05-alpha-1.0-gap-spec.md §7, đã soạn, chờ replay"
   },
   "eliteCycle": {
-    "ruleIds": ["R-ATK-07"],
-    "status": "open",
+    "ruleIds": [
+      "R-ATK-07"
+    ],
+    "status": "resolved",
     "currentTicks": 60,
     "alternativeTicks": 80,
-    "decision": "Chỉ đổi nếu replay A/B chứng minh số đòn hợp lệ trong cửa sổ đổi đúng hướng; chốt ở W08."
+    "decision": "Q-26 = 60 tick"
   }
 }

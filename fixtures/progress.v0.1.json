@@ -3,124 +3,288 @@
   "version": "0.1.0",
   "status": "draft_for_dev_approval",
   "configVersion": "content-0.1.0",
-  "ruleIds": ["R-EXP-01", "R-EXP-02", "R-EXP-03", "R-EXP-04", "R-EXP-05", "R-EXP-06", "R-EXP-07", "R-EXP-08", "R-TICK-06"],
+  "ruleIds": [
+    "R-EXP-01",
+    "R-EXP-02",
+    "R-EXP-03",
+    "R-EXP-04",
+    "R-EXP-05",
+    "R-EXP-06",
+    "R-EXP-07",
+    "R-EXP-08",
+    "R-TICK-06"
+  ],
   "sources": [
-    { "doc": "01-Closed-Alpha-1.2", "section": "phụ lục 2 · kiểm toán số học", "quote": "EXP Sân tập 60 + 0 → 60, cấp 2. EXP Ngoại Thành 160 + 8×35 = +440 → 500, cấp 6. EXP Khe Đá 180 + 8×45 = +540 → 1.040, cấp 9. EXP Elite 110 + 130 = +240 → 1.280, cấp 10." },
-    { "doc": "01-Closed-Alpha-1.2", "section": "03", "quote": "Giữ EXP cuối chặng 60/500/1.040/1.280." }
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "phụ lục 2 · kiểm toán số học",
+      "quote": "EXP Sân tập 60 + 0 → 60, cấp 2. EXP Ngoại Thành 160 + 8×35 = +440 → 500, cấp 6. EXP Khe Đá 180 + 8×45 = +540 → 1.040, cấp 9. EXP Elite 110 + 130 = +240 → 1.280, cấp 10."
+    },
+    {
+      "doc": "01-Closed-Alpha-1.2",
+      "section": "03",
+      "quote": "Giữ EXP cuối chặng 60/500/1.040/1.280."
+    }
   ],
   "stages": [
     {
       "id": "STAGE-PRACTICE",
       "label": "Sân tập",
-      "ruleIds": ["R-EXP-01"],
+      "ruleIds": [
+        "R-EXP-01"
+      ],
       "formula": "60 + 0",
-      "expected": { "stageExp": 60, "cumulativeExp": 60, "level": 2 },
+      "expected": {
+        "stageExp": 60,
+        "cumulativeExp": 60,
+        "level": 2
+      },
       "status": "verified"
     },
     {
       "id": "STAGE-OUTER",
       "label": "Ngoại Thành",
-      "ruleIds": ["R-EXP-01"],
+      "ruleIds": [
+        "R-EXP-01"
+      ],
       "formula": "160 + 8 × 35",
-      "expected": { "stageExp": 440, "cumulativeExp": 500, "level": 6 },
+      "expected": {
+        "stageExp": 440,
+        "cumulativeExp": 500,
+        "level": 6
+      },
       "status": "verified"
     },
     {
       "id": "STAGE-ROCK",
       "label": "Khe Đá",
-      "ruleIds": ["R-EXP-01"],
+      "ruleIds": [
+        "R-EXP-01"
+      ],
       "formula": "180 + 8 × 45",
-      "expected": { "stageExp": 540, "cumulativeExp": 1040, "level": 9 },
+      "expected": {
+        "stageExp": 540,
+        "cumulativeExp": 1040,
+        "level": 9
+      },
       "status": "verified"
     },
     {
       "id": "STAGE-ELITE",
       "label": "Elite",
-      "ruleIds": ["R-EXP-01"],
+      "ruleIds": [
+        "R-EXP-01"
+      ],
       "formula": "110 + 130",
-      "expected": { "stageExp": 240, "cumulativeExp": 1280, "level": 10 },
+      "expected": {
+        "stageExp": 240,
+        "cumulativeExp": 1280,
+        "level": 10
+      },
       "status": "verified"
     }
   ],
   "checkpoints": [
-    { "id": "EXP-CP-02", "ruleIds": ["R-EXP-02"], "cumulativeExp": 60, "level": 2, "potentialPoints": 3, "status": "verified" },
-    { "id": "EXP-CP-06", "ruleIds": ["R-EXP-02", "R-EXP-03"], "cumulativeExp": 500, "level": 6, "potentialPoints": 15, "status": "verified" },
-    { "id": "EXP-CP-09", "ruleIds": ["R-EXP-02", "R-EXP-03"], "cumulativeExp": 1040, "level": 9, "potentialPoints": 24, "status": "verified" },
-    { "id": "EXP-CP-10", "ruleIds": ["R-EXP-02", "R-EXP-03", "R-EXP-04"], "cumulativeExp": 1280, "level": 10, "potentialPoints": 27, "hpMax": 145, "status": "verified" }
+    {
+      "id": "EXP-CP-02",
+      "ruleIds": [
+        "R-EXP-02"
+      ],
+      "cumulativeExp": 60,
+      "level": 2,
+      "potentialPoints": 3,
+      "status": "verified"
+    },
+    {
+      "id": "EXP-CP-06",
+      "ruleIds": [
+        "R-EXP-02",
+        "R-EXP-03"
+      ],
+      "cumulativeExp": 500,
+      "level": 6,
+      "potentialPoints": 15,
+      "status": "verified"
+    },
+    {
+      "id": "EXP-CP-09",
+      "ruleIds": [
+        "R-EXP-02",
+        "R-EXP-03"
+      ],
+      "cumulativeExp": 1040,
+      "level": 9,
+      "potentialPoints": 24,
+      "status": "verified"
+    },
+    {
+      "id": "EXP-CP-10",
+      "ruleIds": [
+        "R-EXP-02",
+        "R-EXP-03",
+        "R-EXP-04"
+      ],
+      "cumulativeExp": 1280,
+      "level": 10,
+      "potentialPoints": 27,
+      "hpMax": 145,
+      "status": "verified"
+    }
   ],
   "levelCap": {
-    "ruleIds": ["R-EXP-05"],
+    "ruleIds": [
+      "R-EXP-05"
+    ],
     "maxLevel": 12,
-    "expected": { "expBeyondCapIgnored": true, "levelStays": 12 },
+    "expected": {
+      "expBeyondCapIgnored": true,
+      "levelStays": 12
+    },
     "status": "verified"
   },
   "killCredit": {
-    "ruleIds": ["R-EXP-05", "R-TICK-06"],
+    "ruleIds": [
+      "R-EXP-05",
+      "R-TICK-06"
+    ],
     "cases": [
       {
         "id": "KILL-FIRST",
-        "input": { "characterId": "c1", "spawnId": "uuid-a", "stageId": "STAGE-OUTER" },
-        "expected": { "expGranted": true, "creditRows": 1 },
+        "input": {
+          "characterId": "c1",
+          "spawnId": "uuid-a",
+          "stageId": "STAGE-OUTER"
+        },
+        "expected": {
+          "expGranted": true,
+          "creditRows": 1
+        },
         "status": "verified"
       },
       {
         "id": "KILL-REPEAT-SAME-SPAWN",
-        "input": { "characterId": "c1", "spawnId": "uuid-a", "stageId": "STAGE-OUTER" },
-        "expected": { "expGranted": false, "creditRows": 1 },
+        "input": {
+          "characterId": "c1",
+          "spawnId": "uuid-a",
+          "stageId": "STAGE-OUTER"
+        },
+        "expected": {
+          "expGranted": false,
+          "creditRows": 1
+        },
         "status": "verified"
       },
       {
         "id": "KILL-SAME-ID-AFTER-RESTART",
-        "input": { "characterId": "c1", "spawnId": "uuid-a", "serverRestarted": true },
-        "expected": { "expGranted": false, "creditRows": 1 },
+        "input": {
+          "characterId": "c1",
+          "spawnId": "uuid-a",
+          "serverRestarted": true
+        },
+        "expected": {
+          "expGranted": false,
+          "creditRows": 1
+        },
         "status": "verified"
       },
       {
         "id": "KILL-NEW-SPAWN",
-        "input": { "characterId": "c1", "spawnId": "uuid-b", "stageId": "STAGE-OUTER" },
-        "expected": { "expGranted": true, "creditRows": 2 },
+        "input": {
+          "characterId": "c1",
+          "spawnId": "uuid-b",
+          "stageId": "STAGE-OUTER"
+        },
+        "expected": {
+          "expGranted": true,
+          "creditRows": 2
+        },
         "status": "verified"
       }
     ]
   },
   "death": {
-    "ruleIds": ["R-EXP-05", "R-REGEN-07"],
-    "input": { "cumulativeExp": 1040, "level": 9 },
-    "expected": { "cumulativeExp": 1040, "level": 9, "durabilityLostFromDeath": 0 },
+    "ruleIds": [
+      "R-EXP-05",
+      "R-REGEN-07"
+    ],
+    "input": {
+      "cumulativeExp": 1040,
+      "level": 9
+    },
+    "expected": {
+      "cumulativeExp": 1040,
+      "level": 9,
+      "durabilityLostFromDeath": 0
+    },
     "status": "verified"
   },
   "routeTargets": {
-    "ruleIds": ["R-EXP-07"],
-    "practiceMinutes": [3, 5],
-    "level10Minutes": [8, 15],
-    "secondBuildMinutes": [15, 25],
-    "firstRerollMinutes": [0, 60],
+    "ruleIds": [
+      "R-EXP-07"
+    ],
+    "practiceMinutes": [
+      3,
+      5
+    ],
+    "level10Minutes": [
+      8,
+      15
+    ],
+    "secondBuildMinutes": [
+      15,
+      25
+    ],
+    "firstRerollMinutes": [
+      0,
+      60
+    ],
     "status": "verified"
   },
   "planB": {
-    "ruleIds": ["R-EXP-08"],
-    "status": "open",
+    "ruleIds": [
+      "R-EXP-08"
+    ],
+    "status": "deferred_w7",
     "condition": "Chỉ bật nếu trung vị tới cấp 10 dưới 8 phút.",
     "comparison": [
       {
         "stageId": "STAGE-OUTER",
-        "current": { "formula": "8 × 35 + 160", "stageExp": 440 },
-        "planB": { "formula": "12 × 25 + 140", "stageExp": 440 },
+        "current": {
+          "formula": "8 × 35 + 160",
+          "stageExp": 440
+        },
+        "planB": {
+          "formula": "12 × 25 + 140",
+          "stageExp": 440
+        },
         "effect": "Nhiều quái hơn, EXP mỗi kill thấp hơn, thưởng quest cao hơn; tổng chặng không đổi."
       },
       {
         "stageId": "STAGE-ROCK",
-        "current": { "formula": "8 × 45 + 180", "stageExp": 540 },
-        "planB": { "formula": "12 × 30 + 180", "stageExp": 540 },
+        "current": {
+          "formula": "8 × 45 + 180",
+          "stageExp": 540
+        },
+        "planB": {
+          "formula": "12 × 30 + 180",
+          "stageExp": 540
+        },
         "effect": "Nhiều quái hơn, EXP mỗi kill thấp hơn; tổng chặng không đổi."
       }
     ],
-    "expectedCumulative": [60, 500, 1040, 1280],
+    "expectedCumulative": [
+      60,
+      500,
+      1040,
+      1280
+    ],
     "note": "Phương án B chỉ đổi nhịp lên cấp giữa khu, không đổi bốn mốc cộng dồn. Cần bảng EXP theo cấp để mô phỏng nhịp."
   },
   "missing": {
-    "status": "blocked",
-    "ruleIds": ["R-EXP-06"],
+    "status": "approved",
+    "ruleIds": [
+      "R-EXP-06"
+    ],
     "fields": [
       "Bảng EXP theo cấp 1–12",
       "Max mana theo cấp",
@@ -128,6 +292,6 @@
       "Tiêu điểm tiềm năng: loại chỉ số, giá mỗi điểm, có hoàn lại không",
       "EXP quái từng loại và EXP quest"
     ],
-    "source": "Closed Alpha 1.0"
+    "source": "05-alpha-1.0-gap-spec.md §1–2, đã duyệt 28/11"
   }
 }
