@@ -1,6 +1,6 @@
 # W01 · Bằng chứng chạy
 
-**Commit:** `4b60f6d` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
+**Commit:** `a8f6eeb` · **Ngày:** 28/11/2026 · **Người viết:** DeepSeek V4.1 Flash
 
 ## 1. Clean checkout
 
@@ -123,4 +123,4 @@ services:
   - Token HMAC ràng buộc `runId + outcome + traceDigest`; so `timingSafeEqual`; bỏ `traceForRun` public.
   - `startArenaRpc` chỉ trả DTO `{id, mode, state}`.
   - `spendLocked` từ chối giá âm/NaN/phân số.
-- Vòng 8: đang chạy lại trên `4b60f6d`.
+- Vòng 8: **PASS**, không còn BLOCKER/MAJOR. 3 MINOR đã dọn: token không phải chuỗi → `false`; secret lặp ký tự yếu bị từ chối; `traceDigest` placeholder được ghi rõ sẽ thay bằng hash trace thật ở W04/W08.
