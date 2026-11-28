@@ -27,7 +27,8 @@ fixtures/      Fixture số, lịch tick, wire, cổng G0, palette, manifest
 5. `docs/w01/05-alpha-1.0-gap-spec.md` — đặc tả thay thế cho phần Alpha 1.0 bị thiếu.
 6. `docs/w01/03-open-decisions.md` — quyết định gốc và trạng thái.
 7. `docs/w01/06-code-plan.md` — kiến trúc code và acceptance criteria.
-8. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
+8. `docs/w01/07-w01-evidence.md` — bằng chứng clean checkout + gate.
+9. `fixtures/APPROVALS.md` — biên bản duyệt và hash.
 
 ## Nguồn
 
